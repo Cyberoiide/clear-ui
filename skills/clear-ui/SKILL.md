@@ -62,6 +62,10 @@ how the four reference products behave. The ones that shape structure most:
   become sorted bars, stages become a funnel, and one to three numbers stay numbers. A chart has to
   answer a question the rows cannot; the rows stay below it for acting. Draw the chart in the
   wireframe.
+- **Generated content in fixed blocks:** when a model writes what a panel says, it returns data
+  and the app draws it with its own components, one block per question, with facts the app read
+  itself marked apart from facts the model reports. See "Generated panel" in `references/ux.md`
+  section 8.
 
 Skip Part 1 only when the user asks to go straight to the UI, or when the task changes the look of
 an existing screen without changing its structure. Say that you are skipping it.
