@@ -335,7 +335,8 @@ library only when the chart needs zoom, many series or live data.
 configure it to these rules instead of keeping its defaults:
 
 - Canvas charts cannot read `var(--…)`. Read each token with `getComputedStyle` when the chart is
-  drawn, and redraw when `prefers-color-scheme` changes, or dark mode keeps the light colours.
+  drawn, and redraw when the theme changes (`prefers-color-scheme`, or `data-theme` on `<html>`),
+  or dark mode keeps the light colours.
 - Turn off the entry animation: libraries animate on load by default, and nothing animates on load.
 - The library tooltip becomes the tooltip component: ink background, 12px text, 6px radius, no
   colour boxes for a single series.
