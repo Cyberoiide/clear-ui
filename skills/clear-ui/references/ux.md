@@ -245,6 +245,8 @@ it. [Benchmark run of this skill; reference dashboards supplied by the author, s
 | One measure over time | Is it going up or down | Columns or a line, with the current period marked |
 | Stages something passes through | Where does it drop off | One bar per stage, in order, each with its count and share |
 | Progress toward a limit | How much is left | One bar, with "x of y" in words |
+| One item moving through fixed steps | How far is it, what is next | The steps in one row, in order, the done ones marked and the current one in ink |
+| Two or three answers to one question | Which one | The answers side by side on the same lines, one button each |
 | Things that must be true: checks, a definition of done | Is it really done, which one is missing | One tick or cross per item with where the proof comes from, and "x of y" above |
 | One thing that changes | What is different after | Before and after side by side, the new part marked |
 | Events with a time and an actor | What happened, who did it | A log: time, who, one line each, oldest first |
@@ -326,7 +328,7 @@ already know how they work.
   the user), the model returns data for a fixed set of blocks and the app draws them with its own
   components. The app never renders model-written HTML or markdown. The first line is the outcome
   or the question, in one sentence. Under it, each block answers one question in its shape (see
-  "Show data in its shape"): stages, proof, numbers, before and after, options, a log. A block the
+  "Show data in its shape"): steps, proof, numbers, before and after, options, a log. A block the
   model has no data for is left out. Each fact carries where it comes from, and a fact the app read
   itself ("read from the pipeline") is marked apart from one the model reports, because the user
   decides on it. Buttons and what they do come from the app, not from the model. [Docket: the
