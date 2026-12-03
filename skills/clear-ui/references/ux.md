@@ -312,7 +312,11 @@ already know how they work.
 - **Context menu:** act on a row, card or selection in place. Group common actions first, offer
   a visible entry point, and keep the action target clear. See [Context menus](context-menus.md).
 - **Command menu:** one search box that reaches every screen and action, opened by one shortcut,
-  aware of what is under the cursor.
+  aware of what is under the cursor. Each result says where it lives ("Sprint 12 · Next", "Not on
+  your board"), and opening one keeps the user where they were: an item the page lists becomes its
+  selected row; any other opens as a peek in the side panel whose top line says where it really
+  is, with a link there, and Esc returns to the page as it was. Searching from the sprint does not
+  add the ticket to the sprint; the peek offers "Add to sprint" instead. [Linear; Docket]
 - **Conversation:** one centred column of about 720 to 768px, the input fixed at the bottom and
   kept in every mode, the user's turn in a light bubble on the right, the answer as plain text. One
   button slot on the right of the input changes role: voice when empty, send with text, stop while
