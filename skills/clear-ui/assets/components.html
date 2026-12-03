@@ -169,6 +169,17 @@
                 <button class="menu-item" role="menuitemradio" aria-checked="false">Platform<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               </div>
             </div>
+            <div class="command" style="display:flex;flex-direction:column;margin:0;width:100%" role="dialog" aria-label="Search tickets">
+              <div class="command-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="invoice" aria-label="Search"></div>
+              <div class="command-list">
+                <div class="command-group">Your invoices</div>
+                <button class="command-item" aria-selected="true"><span class="command-label">INV-0139 · Northwind Traders</span><span class="command-meta">Draft</span></button>
+                <button class="command-item"><span class="command-label">INV-0131 · Contoso</span><span class="command-meta">Paid · 12 Nov</span></button>
+                <div class="command-group">Everyone</div>
+                <button class="command-item"><span class="command-label">INV-0127 · Fabrikam</span><span class="command-meta">Marie · Overdue</span></button>
+              </div>
+              <div class="command-foot"><span><span class="kbd">↑</span><span class="kbd">↓</span> Move</span><span><span class="kbd">↵</span> Open</span><span><span class="kbd">esc</span> Close</span></div>
+            </div>
             <div class="dialog" style="width:100%">
               <h3 class="t-heading">Delete invoice INV-0139?</h3>
               <p class="t-small" style="margin-top:8px">The draft and its 4 line items will be removed. This can't be undone.</p>

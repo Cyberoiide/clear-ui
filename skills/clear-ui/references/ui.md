@@ -353,6 +353,21 @@ configure it to these rules instead of keeping its defaults:
 radius, 8px padding, soft fill on hover. Shortcuts sit at the right in key caps. Destructive items
 are red and last, after a separator.
 
+**Command menu** (`.command`). One search box over the page, opened by Cmd/Ctrl K from anywhere and
+by a "Search" row with its key cap at the top of the sidebar (an icon button in the phone top bar).
+A modal dialog 13vh from the top, up to 640 wide and 480 high, `--bg-raised`, 12px radius,
+`--shadow-dialog`, over a lighter backdrop than a dialog (black at 20%) so the page stays readable.
+The input is 48 high with no border, 16px text and a hairline below; results sit under 12px group
+headings in `--text-3` ("Your tickets", "Everyone · from Linear"). Rows are 40 high, 8px radius:
+icon, a fixed-width ID column in `--text-3`, the label, and at the right one fact in `--text-3`
+that answers the question the user brings, usually where the item lives ("Sprint 12 · Next",
+"Alex Doe · Todo"). The caret stays in the box: arrows move the active row (`aria-selected`, soft
+fill), Enter opens it, Esc closes. A footer with key caps teaches the keys; drop it on touch. With
+nothing typed, show what moved last instead of an empty box. Results that need the server appear
+under their own heading with "Searching…" while they load, so local results never wait. On a phone
+it fills the screen with 48-high rows. Opening a result shows it beside the current page (see
+"Command menu" in `ux.md` section 8) instead of navigating away.
+
 **Picker menu.** A menu whose items are choices, not commands: each item is
 `role="menuitemradio"` with `aria-checked`, and the current one shows a 16px tick at the right. The
 button names the current choice ("Any team", "Core"). Open it below the button, or above when the
