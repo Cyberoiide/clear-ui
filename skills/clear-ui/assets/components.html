@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>clear-ui component reference</title>
 <!-- Visual reference for Part 2 (UI). Open in a browser next to tokens.css.
      Add data-theme="dark" on <html> to see the dark theme. -->
@@ -11,37 +11,50 @@
 <link rel="stylesheet" href="tokens.css">
 <style>
   /* Page-only layout helpers; not part of the system. */
-  .stack { display: grid; gap: var(--space-10); max-width: 960px; }
-  .group { display: grid; gap: var(--space-3); }
+  .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); max-width: 960px; }
+  .group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+  /* auto-fit with a minimum in rem: columns drop as the window narrows or the text grows. */
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-4); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-6); align-items: start; }
   .card.flush { padding: 0; overflow-x: auto; } /* a wide table scrolls inside its own card on phones */
-  @media (max-width: 800px) { .shell { grid-template-columns: 1fr; } .sidebar { display: none; } .grid-3, .grid-2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
+<!-- The tab bar comes first: in both of its places (top or bottom) it is the first thing the keyboard reaches. -->
+<nav class="tabbar" aria-label="Main">
+  <a class="tabbar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a class="tabbar-item" href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Invoices</a>
+  <a class="tabbar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>Clients</a>
+  <a class="tabbar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>Reports</a>
+  <a class="tabbar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</a>
+</nav>
+
 <div class="shell">
 
   <nav class="sidebar" aria-label="Main">
-    <div class="nav-item" style="color:var(--text); font-weight:500"><span class="avatar">A</span> Acme Studio</div>
-    <div class="nav-item" style="margin:4px 0 8px; background:var(--bg); box-shadow:inset 0 0 0 1px var(--border)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <button class="nav-item" style="color:var(--text); font-weight:500" aria-haspopup="menu"><span class="avatar">A</span> Acme Studio</button>
+    <button class="nav-item nav-search" aria-keyshortcuts="Meta+K">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       Search <span class="kbd" style="margin-left:auto">⌘K</span>
-    </div>
-    <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> Home</a>
-    <a class="nav-item" href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l4 4v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg> Invoices <span class="count">12</span></a>
-    <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg> Clients</a>
-    <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg> Reports</a>
+    </button>
+    <a class="nav-item" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> Home</a>
+    <a class="nav-item" href="#" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l4 4v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg> Invoices <span class="count">12</span></a>
+    <a class="nav-item" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg> Clients</a>
+    <a class="nav-item" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg> Reports</a>
     <div class="nav-label">Workspace</div>
-    <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg> Settings</a>
+    <a class="nav-item" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg> Settings</a>
   </nav>
 
   <main>
     <header class="topbar">
+      <button class="btn btn-ghost btn-icon narrow-only" aria-label="Switch workspace: Acme Studio"><span class="avatar">A</span></button>
       <h1>Invoices</h1>
-      <button class="btn btn-ghost">Export</button>
-      <button class="btn">New invoice</button>
+      <button class="btn btn-ghost btn-icon narrow-only" aria-label="Search" aria-keyshortcuts="Meta+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <!-- On a phone the bar keeps one row: Export moves into More, and the primary keeps its icon (its name stays in aria-label). -->
+      <button class="btn btn-ghost wide-only">Export</button>
+      <button class="btn btn-ghost btn-icon narrow-only" aria-label="More actions" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+      <button class="btn" aria-label="New invoice"><svg class="narrow-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="wide-only">New invoice</span></button>
     </header>
 
     <div class="content">
@@ -61,7 +74,8 @@
             <button class="tab" role="tab" aria-selected="false">Unpaid</button>
             <button class="tab" role="tab" aria-selected="false">Drafts</button>
           </div>
-          <div class="card flush">
+          <!-- A scroll container is focusable, so the keyboard can scroll it in Safari too. -->
+          <div class="card flush" tabindex="0" role="region" aria-label="Invoices">
             <table class="table">
               <thead><tr><th>Invoice</th><th>Client</th><th>Status</th><th>Due</th><th class="num">Amount</th></tr></thead>
               <tbody>
@@ -79,7 +93,8 @@
           <div class="grid-2">
             <div class="card">
               <h3 class="t-heading">Today</h3>
-              <div class="timeline" style="margin-top:12px" role="img" aria-label="Today's work, 8:00 to 18:00">
+              <div class="timeline-wrap" style="margin-top:12px" tabindex="0" role="region" aria-label="Today, scrolls sideways">
+              <div class="timeline" role="img" aria-label="Today's work, 8:00 to 18:00: Northwind 9:00 to 11:12, Halcyon Labs 11:30 to 12:30, Northwind 13:30 to 15:18, Maple &amp; Co 15:30 to 16:24">
                 <div class="span data-1" style="left:10%; width:22%" title="Northwind, 9:00 to 11:12">Northwind</div>
                 <div class="span data-2" style="left:35%; width:10%" title="Halcyon Labs, 11:30 to 12:30">Halcyon</div>
                 <div class="span data-1" style="left:55%; width:18%" title="Northwind, 13:30 to 15:18">Northwind</div>
@@ -87,6 +102,7 @@
                 <div class="now" style="left:86%"></div>
               </div>
               <div class="timeline-axis"><span>8:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span></div>
+              </div>
             </div>
             <div class="card">
               <h3 class="t-heading">This week by client</h3>
@@ -146,7 +162,9 @@
               <span class="hint">Optional. The client sees this.</span>
             </div>
             <label class="inline"><input type="checkbox" class="checkbox" checked> Send a copy to me</label>
-            <label class="inline"><input type="checkbox" class="switch" checked> Remind the client 3 days before the due date</label>
+            <label class="inline"><input type="checkbox" class="checkbox"> Remind the client 3 days before the due date</label>
+            <!-- A switch applies at once, so it lives in a settings row, not in a form that is submitted. -->
+            <div class="card flush"><label class="row" style="justify-content:space-between; border-bottom:0">Email me when an invoice is paid <input type="checkbox" class="switch" role="switch" checked></label></div>
             <div class="inline">
               <div class="segmented"><button aria-pressed="true">Monthly</button><button aria-pressed="false">Yearly</button></div>
             </div>
@@ -154,43 +172,51 @@
 
           <div class="group">
             <h2 class="t-heading">Floating surfaces</h2>
-            <div class="menu" style="width:220px">
-              <div class="menu-item" data-active>Open <span class="kbd">↵</span></div>
-              <div class="menu-item">Duplicate <span class="kbd">D</span></div>
-              <div class="menu-item">Download PDF</div>
-              <div class="menu-sep"></div>
-              <div class="menu-item" style="color:var(--danger)">Delete</div>
+            <div class="menu" role="menu" aria-label="Invoice actions" style="width:220px">
+              <!-- data-active marks the row the arrow keys (or the pointer) are on: ink, so it can be seen. -->
+              <button class="menu-item" role="menuitem" data-active>Open <span class="kbd">↵</span></button>
+              <button class="menu-item" role="menuitem">Duplicate <span class="kbd">D</span></button>
+              <button class="menu-item" role="menuitem">Rename…</button>
+              <button class="menu-item" role="menuitem" aria-disabled="true">Paste <span class="kbd">⌘V</span></button>
+              <div class="menu-sep" role="separator"></div>
+              <button class="menu-item menu-item-danger" role="menuitem">Delete</button>
             </div>
             <div>
               <button class="select" aria-haspopup="menu" aria-label="Team: Core" style="width:220px">Core</button>
               <div class="menu" role="menu" aria-label="Team" style="width:220px;margin-top:4px">
-                <button class="menu-item" role="menuitemradio" aria-checked="false">Any team<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
-                <button class="menu-item" role="menuitemradio" aria-checked="true">Core<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
-                <button class="menu-item" role="menuitemradio" aria-checked="false">Platform<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+                <button class="menu-item" role="menuitemradio" aria-checked="false">Any team<svg aria-hidden="true" class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+                <button class="menu-item" role="menuitemradio" aria-checked="true">Core<svg aria-hidden="true" class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+                <button class="menu-item" role="menuitemradio" aria-checked="false">Platform<svg aria-hidden="true" class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               </div>
             </div>
-            <div class="command" style="display:flex;flex-direction:column;margin:0;width:100%" role="dialog" aria-label="Search tickets">
-              <div class="command-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="invoice" aria-label="Search"></div>
-              <div class="command-list">
-                <div class="command-group">Your invoices</div>
-                <button class="command-item" aria-selected="true"><span class="command-label">INV-0139 · Northwind Traders</span><span class="command-meta">Draft</span></button>
-                <button class="command-item"><span class="command-label">INV-0131 · Contoso</span><span class="command-meta">Paid · 12 Nov</span></button>
-                <div class="command-group">Everyone</div>
-                <button class="command-item"><span class="command-label">INV-0127 · Fabrikam</span><span class="command-meta">Marie · Overdue</span></button>
+            <div class="command" style="display:flex;flex-direction:column;margin:0;width:100%;height:auto;max-height:none;border-radius:var(--radius-xl)" role="dialog" aria-label="Search tickets">
+              <!-- The caret stays in the box: the input is a combobox and points at the active option, so a screen reader reads each row the arrows reach. -->
+              <div class="command-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="invoice" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" aria-activedescendant="cmd-1"><button class="btn btn-ghost btn-xs command-cancel" command="close" commandfor="command-menu">Cancel</button></div>
+              <div class="command-list" id="cmd-list" role="listbox" aria-label="Results">
+                <div role="group" aria-labelledby="cmd-g1">
+                  <div class="command-group" id="cmd-g1">Your invoices</div>
+                  <div class="command-item" id="cmd-1" role="option" aria-selected="true"><span class="command-id">INV-0139</span><span class="command-label">Northwind Traders</span><span class="command-meta">Draft</span></div>
+                  <div class="command-item" id="cmd-2" role="option" aria-selected="false"><span class="command-id">INV-0131</span><span class="command-label">Contoso</span><span class="command-meta">Paid · 12 Nov</span></div>
+                </div>
+                <div role="group" aria-labelledby="cmd-g2">
+                  <div class="command-group" id="cmd-g2">Everyone</div>
+                  <div class="command-item" id="cmd-3" role="option" aria-selected="false"><span class="command-id">INV-0127</span><span class="command-label">Fabrikam</span><span class="command-meta">Marie · Overdue</span></div>
+                </div>
               </div>
-              <div class="command-foot"><span><span class="kbd">↑</span><span class="kbd">↓</span> Move</span><span><span class="kbd">↵</span> Open</span><span><span class="kbd">esc</span> Close</span></div>
+              <div class="command-foot" aria-hidden="true"><span><span class="kbd">↑</span><span class="kbd">↓</span> Move</span><span><span class="kbd">↵</span> Open</span><span><span class="kbd">esc</span> Close</span></div>
             </div>
-            <div class="dialog" style="width:100%">
+            <!-- A real <dialog>: open with showModal() in a product. Shown in place here. -->
+            <dialog class="dialog" open style="position:static;width:100%;margin:0">
               <h3 class="t-heading">Delete invoice INV-0139?</h3>
               <p class="t-small" style="margin-top:8px">The draft and its 4 line items will be removed. This can't be undone.</p>
               <div class="dialog-actions">
                 <button class="btn btn-ghost">Cancel</button>
                 <button class="btn btn-danger-solid">Delete invoice</button>
               </div>
-            </div>
+            </dialog>
             <div class="inline">
               <span class="tooltip">Copy link</span>
-              <div class="toast">Invoice sent to Northwind Traders <button class="btn btn-ghost btn-xs">Undo</button></div>
+              <div class="toast" role="status">Invoice sent to Northwind Traders <button class="btn btn-ghost btn-xs">Undo</button></div>
             </div>
           </div>
         </section>
@@ -213,7 +239,7 @@
             <div class="msg-assistant">One invoice is overdue: INV-0140 for Halcyon Labs, €1,470.00, due on 3 November. Two more are due within the next week.</div>
           </div>
           <div class="composer">
-            <textarea rows="1" placeholder="Ask about your invoices"></textarea>
+            <textarea rows="1" placeholder="Ask about your invoices" aria-label="Message"></textarea>
             <button class="btn btn-icon" aria-label="Send">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
             </button>
@@ -224,5 +250,6 @@
     </div>
   </main>
 </div>
+
 </body>
 </html>
