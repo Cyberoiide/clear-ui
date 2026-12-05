@@ -221,7 +221,9 @@ gap before reaching for a divider or a box.
 640. Dialogs 480. Marketing container 1120 to 1280 with 24px gutters. Product content can run full
 width for tables and lists, but text and forms inside it keep their own maximum.
 
-**Breakpoints.** 640, 800, 1120, 1440. Below 800: the sidebar becomes a `.tabbar` at the bottom,
+**Breakpoints.** 640, 800, 1120, 1440, written in `em` (40em, 50em, 70em, 90em) so a larger text
+setting reaches them sooner. Below 800 (`tokens.css` does this for `.shell`): the sidebar becomes a
+`.tabbar` at the bottom,
 grids become one column, button pairs stack full width with 8px between, wide tables scroll inside
 their own container or become stacked rows.
 
@@ -357,6 +359,8 @@ the primary last.
 
 **Card.** `--bg`, 1px `--border`, 16px radius, 20px padding, no shadow. A clickable card darkens its
 border on hover; it does not lift. Cards in a grid do not need to be identical: let content decide.
+A grid of cards uses `repeat(auto-fit, minmax(min(100%, 14rem), 1fr))`, so columns drop as the window
+narrows or the text grows, and numbers never run into the next card.
 
 **Table.** Header row 36 high, 13px, weight 500, `--text-2`, sentence case. Body rows 44 high with
 hairlines between them and none after the last. Numbers right-aligned in tabular figures. Row hover
