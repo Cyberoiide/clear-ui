@@ -59,8 +59,8 @@ summarised in `sources.md`, with the full teardowns in `research/ui/`.
 | Text, tertiary | `--text-3` | `#6e6e6e` | Meta, timestamps, counts |
 | Placeholder | `--text-placeholder` | `#8f8f8f` | Placeholders and disabled text only |
 | Border | `--border` | ink at 8% | Dividers, cards, table rules |
-| Border, strong | `--border-strong` | ink at 16% | Inputs, outlined buttons |
-| Control outline | `--border-control` | `#858585` | Checkbox and switch outlines (3.1:1 or more on every light surface), so an empty control can be seen |
+| Border, strong | `--border-strong` | ink at 16% | Outlined buttons |
+| Control outline | `--border-control` | `#858585` | Field, composer, checkbox and switch outlines (3.1:1 or more on every light surface), so an empty control can be seen |
 | Meta on ink | `--on-ink-2` | `#c4c4c4` | Shortcuts and meta inside an ink row (11:1) |
 
 Ink is `#0d0d0d` and not `#000000` because pure black on pure white is harsh at text sizes. Borders
@@ -77,7 +77,7 @@ Both are system settings, and the tokens answer both; build with the tokens and 
 
 - **Increase Contrast** (`prefers-contrast: more`, set on macOS and iOS): status text gets one step
   darker in light, borders go to ink at 24%,
-  inputs take the control outline, `--text-3` becomes `--text-2`, the soft fills darken, floating
+  outlined buttons take the control outline, fields a darker one, `--text-3` becomes `--text-2`, the soft fills darken, floating
   surfaces get a visible ring and chart marks get an edge.
 - **Forced colours** (Windows high contrast): the system removes shadows and replaces colours.
   Anything whose edge or state is drawn with a shadow or a pale fill gets an outline or a system
@@ -325,7 +325,7 @@ Rules:
 ## 8. Form controls
 
 **Text input.** The same shell as the button of the same size: 40 high, 12px radius, 12px
-horizontal padding, 14px text, `--border-strong`. Use 32 (`input-sm`) in toolbars and filters, 48
+horizontal padding, 14px text, a `--border-control` edge (3.7:1, so an empty field can be seen). Use 32 (`input-sm`) in toolbars and filters, 48
 (`input-lg`) on marketing pages and phones. On touch devices the text is 16px so iOS does not zoom.
 
 - **Label:** 13px, weight 500, above the field, 6px gap. Always visible; a placeholder is not a label.
@@ -501,7 +501,7 @@ characters per line, and a 40px primary button. No illustration needed.
 
 **Conversation.** A 768 column (the answer's lines stop at 37.5rem, under about 75 characters). The user's turn is a right-aligned bubble (`--bg-soft`, 20px radius,
 10×16 padding, at most 70% wide). The answer has no bubble and reads as page text at 16/26. 32px
-between turns. The composer is fixed at the bottom of the column, above the bottom safe area: `--bg-raised`, `--border-strong`,
+between turns. The composer is fixed at the bottom of the column, above the bottom safe area: `--bg-raised`, `--border-control`,
 20px radius, 10px padding, with secondary controls on the left and a round 32px ink send button on
 the right.
 
@@ -583,7 +583,7 @@ Keep the project's existing stack and conventions; map the tokens onto them.
 - **shadcn/ui:** set its theme variables from these tokens. `--background` → `--bg`, `--foreground`
   → `--text`, `--primary` → `--ink`, `--primary-foreground` → `--on-ink`, `--secondary` and
   `--muted` and `--accent` → `--bg-soft`, `--muted-foreground` → `--text-2`, `--border` →
-  `--border`, `--input` → `--border-strong`, `--ring` → `--focus`, `--destructive` → `--danger`,
+  `--border`, `--input` → `--border-control`, `--ring` → `--focus`, `--destructive` → `--danger`,
   `--card` and `--popover` → `--bg` and `--bg-raised`. Then adjust the component files: button
   heights and radii to the table in section 7, remove `shadow-sm` from Card and Input, give the
   popover and dialog the two shadow tokens. Check the variable names and colour format against the
@@ -633,9 +633,8 @@ Look at a screenshot of the result, at desktop and phone width, in light and dar
    than unrelated ones?
 6. Do controls have the fixed heights and matching radii from the tables?
 7. Can everything be reached and seen with the keyboard, with a visible focus outline?
-8. Does readable text pass 4.5:1, in both themes? Do empty checkboxes and switches and the active menu row
-   pass 3:1 against what is around them? (Text fields keep a faint edge by design: the visible label
-   above each one names it, and Increase Contrast raises the edge to 3:1.)
+8. Does readable text pass 4.5:1, in both themes? Do empty fields, checkboxes and switches and the active
+   menu row pass 3:1 against what is around them?
 9. Does it work at 390px wide with nothing clipped and touch targets of at least 44px?
 10. With the browser's text size at 200%, does every label still show in full? With Increase
     Contrast and with forced colours on, can every edge, selected row and control state still be

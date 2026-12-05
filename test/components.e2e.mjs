@@ -104,6 +104,8 @@ async function stateContrast(page, label) {
       }
       box.remove();
     }
+    for (const sel of ['#client', '#note', '.composer']) { const e = document.querySelector(sel); const bg = bgOf(e.parentElement); // an empty field's edge
+      out[`field edge ${sel}`] = cr(over(parse(getComputedStyle(e).borderTopColor), bg), bg); }
     const seg = document.querySelector('.segmented button[aria-pressed="true"]');
     const ring = getComputedStyle(seg).boxShadow.match(/(rgba?\([^)]+\)|color\([^)]+\))/)[0]; const track = bgOf(seg.parentElement);
     out.segmentRing = cr(over(parse(ring), track), track);

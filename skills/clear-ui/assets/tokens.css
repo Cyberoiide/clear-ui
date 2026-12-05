@@ -29,8 +29,8 @@
 
   /* Borders are ink at low opacity, so they sit correctly on any surface. */
   --border: rgba(13, 13, 13, 0.08);        /* dividers, cards */
-  --border-strong: rgba(13, 13, 13, 0.16); /* inputs, outlined buttons */
-  --border-control: #858585;               /* checkbox and switch outlines: 3.1:1 or more on every light surface */
+  --border-strong: rgba(13, 13, 13, 0.16); /* outlined buttons */
+  --border-control: #858585;               /* field, checkbox and switch outlines: 3.1:1 or more on every light surface */
   --ring: rgba(13, 13, 13, 0.12);          /* soft halo behind a focused input */
   --focus: #0d0d0d;                        /* keyboard focus outline */
 
@@ -244,7 +244,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 /* .select styles a button that opens a .menu picker, not a native <select>: the browser draws that list. */
 .input, .select, .textarea {
   width: 100%; min-height: 2.5rem; padding: 0 12px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-xl);
+  border: 1px solid var(--border-control); border-radius: var(--radius-xl); /* an empty field's edge reads at 3:1 */
   background: var(--bg-raised); color: var(--text);
   font: var(--weight-regular) var(--text-base)/var(--lh-base) var(--font-sans);
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
@@ -477,7 +477,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .thread { width: min(48rem, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 .msg-user { justify-self: end; max-width: 70%; padding: 10px 16px; border-radius: var(--radius-3xl); background: var(--bg-soft); }
 .msg-assistant { max-width: 37.5rem; font-size: var(--text-md); line-height: 1.625rem; } /* no bubble: the answer is the page; under about 75 characters a line */
-.composer { display: flex; align-items: flex-end; gap: 8px; width: min(48rem, 100%); margin: 0 auto; padding: 10px; background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-3xl); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.composer { display: flex; align-items: flex-end; gap: 8px; width: min(48rem, 100%); margin: 0 auto; padding: 10px; background: var(--bg-raised); border: 1px solid var(--border-control); border-radius: var(--radius-3xl); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
 .composer:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px var(--ring); }
 .composer textarea { flex: 1; min-height: 2rem; padding: 6px 4px; border: 0; outline: 0; resize: none; background: none; color: var(--text); font: var(--weight-regular) var(--text-md)/1.25rem var(--font-sans); }
 .composer .btn { border-radius: 50%; } /* the send button is the one round button */
