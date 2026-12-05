@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="tokens.css">
 <style>
   /* Page-only layout helpers; not part of the system. */
-  .stack { display: grid; gap: var(--space-10); max-width: 960px; }
-  .group { display: grid; gap: var(--space-3); }
+  .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); max-width: 960px; }
+  .group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
   .card.flush { padding: 0; overflow-x: auto; } /* a wide table scrolls inside its own card on phones */
-  @media (max-width: 800px) { .shell { grid-template-columns: 1fr; } .sidebar { display: none; } .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .shell, .grid-3, .grid-2 { grid-template-columns: minmax(0, 1fr); } .sidebar { display: none; } } /* minmax(0, …): a wide table scrolls in its card, not the page */
 </style>
 </head>
 <body>
@@ -80,7 +80,7 @@
             <div class="card">
               <h3 class="t-heading">Today</h3>
               <div class="timeline-wrap" style="margin-top:12px">
-              <div class="timeline" role="img" aria-label="Today's work, 8:00 to 18:00">
+              <div class="timeline" role="img" aria-label="Today's work, 8:00 to 18:00: Northwind 9:00 to 11:12, Halcyon Labs 11:30 to 12:30, Northwind 13:30 to 15:18, Maple &amp; Co 15:30 to 16:24">
                 <div class="span data-1" style="left:10%; width:22%" title="Northwind, 9:00 to 11:12">Northwind</div>
                 <div class="span data-2" style="left:35%; width:10%" title="Halcyon Labs, 11:30 to 12:30">Halcyon</div>
                 <div class="span data-1" style="left:55%; width:18%" title="Northwind, 13:30 to 15:18">Northwind</div>
@@ -148,7 +148,7 @@
               <span class="hint">Optional. The client sees this.</span>
             </div>
             <label class="inline"><input type="checkbox" class="checkbox" checked> Send a copy to me</label>
-            <label class="inline"><input type="checkbox" class="switch" checked> Remind the client 3 days before the due date</label>
+            <label class="inline"><input type="checkbox" class="switch" role="switch" checked> Remind the client 3 days before the due date</label>
             <div class="inline">
               <div class="segmented"><button aria-pressed="true">Monthly</button><button aria-pressed="false">Yearly</button></div>
             </div>
@@ -221,7 +221,7 @@
             <div class="msg-assistant">One invoice is overdue: INV-0140 for Halcyon Labs, €1,470.00, due on 3 November. Two more are due within the next week.</div>
           </div>
           <div class="composer">
-            <textarea rows="1" placeholder="Ask about your invoices"></textarea>
+            <textarea rows="1" placeholder="Ask about your invoices" aria-label="Message"></textarea>
             <button class="btn btn-icon" aria-label="Send">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
             </button>

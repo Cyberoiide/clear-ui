@@ -54,16 +54,27 @@ async function stateContrast(page, label) {
 async function clipping(page, label) {
   const bad = await page.evaluate(() => [...document.querySelectorAll('.btn,.menu-item,.nav-item,.tab,.badge,.kbd,.command-item,.input,.select,.segmented button,.topbar,.avatar,.toast,.tooltip,.command-group,.command-input')]
     .filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
-    .filter(e => e.scrollHeight > e.clientHeight + 1 || (e.scrollWidth > e.clientWidth + 1 && !e.matches('.command-input,.input,.select')))
+    .filter(e => e.scrollHeight > e.clientHeight + 1 || (e.scrollWidth > e.clientWidth + 1 && !e.matches('.command-input,.input,.select,.tab')))
     .map(e => `${e.className} "${e.textContent.trim().slice(0,25)}" ${e.scrollWidth}x${e.scrollHeight} in ${e.clientWidth}x${e.clientHeight}`));
   bad.forEach(b => fail(`${label} clipped ${b}`));
 }
 
 async function targets(page, label) {
-  const bad = await page.evaluate(() => [...document.querySelectorAll('.btn,.menu-item,.nav-item,.tab,.command-item,.input,.select,.segmented,label:has(> .checkbox, > .switch)')]
+  const bad = await page.evaluate(() => [...document.querySelectorAll('.btn,.menu-item,.nav-item,.tab,.command-item,.input,.select,.segmented button,.composer textarea,label:has(> .checkbox, > .switch)')]
     .filter(e => e.getClientRects().length).map(e => [e, e.getBoundingClientRect()])
     .filter(([, r]) => r.height < 43.5).map(([e, r]) => `${e.className || e.tagName} "${e.textContent.trim().slice(0,20)}" ${r.height.toFixed(1)}px`));
   bad.forEach(b => fail(`${label} target ${b}`));
+}
+
+async function tabHitWidth(page, label) {
+  const w = await page.evaluate(() => { const t = document.querySelector('.tab'); const r = t.getBoundingClientRect(); let x0 = r.left, x1 = r.right; const y = r.top + r.height / 2;
+    while (document.elementFromPoint(x0 - 1, y)?.closest('.tab') === t) x0--; while (document.elementFromPoint(x1 + 1, y)?.closest('.tab') === t) x1++; return x1 - x0; });
+  if (w < 28) fail(`${label} first tab hit area ${w}px wide < 28`);
+}
+
+async function pageOverflow(page, label) {
+  const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (o > 0) fail(`${label} page scrolls sideways by ${o}px`);
 }
 
 async function open(ctxOpts, media, theme, setup) {
@@ -87,7 +98,7 @@ const runs = [
 ];
 for (const [name, ctxOpts, media, theme] of runs) {
   const { ctx, page } = await open(ctxOpts, media, theme);
-  await textContrast(page, name); await stateContrast(page, name); await clipping(page, name);
+  await textContrast(page, name); await stateContrast(page, name); await clipping(page, name); await tabHitWidth(page, name);
   await page.screenshot({ path: `${outDir}/${name}.png`, fullPage: true }); await ctx.close();
 }
 { // Contrast mode really changes tokens
@@ -98,12 +109,13 @@ for (const [name, ctxOpts, media, theme] of runs) {
 { // 200% text, desktop and phone
   for (const [name, opts] of [['text200', {}], ['text200-phone', { viewport: { width: 390, height: 844 } }]]) {
     const { ctx, page } = await open(opts, null, 'light', () => { document.documentElement.style.fontSize = '200%'; });
-    await clipping(page, name); await page.screenshot({ path: `${outDir}/${name}.png`, fullPage: true }); await ctx.close();
+    await clipping(page, name); await pageOverflow(page, name); await page.screenshot({ path: `${outDir}/${name}.png`, fullPage: true }); await ctx.close();
   }
+  const { ctx, page } = await open({ viewport: { width: 390, height: 844 } }, null, 'light'); await pageOverflow(page, 'phone'); await ctx.close();
 }
 { // touch
   const { ctx, page } = await open({ ...devices['iPhone 13'] }, null, 'light');
-  await targets(page, 'touch'); await clipping(page, 'touch'); await page.screenshot({ path: `${outDir}/touch.png`, fullPage: true }); await ctx.close();
+  await targets(page, 'touch'); await clipping(page, 'touch'); await tabHitWidth(page, 'touch'); await pageOverflow(page, 'touch'); await page.screenshot({ path: `${outDir}/touch.png`, fullPage: true }); await ctx.close();
 }
 { // forced colours
   const { ctx, page } = await open({}, { forcedColors: 'active' }, 'light');
@@ -111,8 +123,9 @@ for (const [name, ctxOpts, media, theme] of runs) {
     const q = s => getComputedStyle(document.querySelector(s));
     return { menuOutline: q('.menu').outlineStyle, activeBg: q('.menu-item[data-active]').backgroundColor, tabDeco: q('.tab[aria-selected="true"]').textDecorationLine, navOutline: q('.nav-item[aria-current]').outlineStyle };
   });
+  await page.focus('#client'); r.focusOutline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
   console.log('forced', JSON.stringify(r));
-  if (r.menuOutline !== 'solid' || r.navOutline !== 'solid' || !r.tabDeco.includes('underline')) fail('forced-colors edges missing');
+  if (r.menuOutline !== 'solid' || r.navOutline !== 'solid' || r.focusOutline !== 'solid' || !r.tabDeco.includes('underline')) fail('forced-colors edges missing');
   await page.screenshot({ path: `${outDir}/forced.png`, fullPage: true }); await ctx.close();
 }
 await browser.close();

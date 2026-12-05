@@ -59,7 +59,7 @@ summarised in `sources.md`, with the full teardowns in `research/ui/`.
 | Placeholder | `--text-placeholder` | `#8f8f8f` | Placeholders and disabled text only |
 | Border | `--border` | ink at 8% | Dividers, cards, table rules |
 | Border, strong | `--border-strong` | ink at 16% | Inputs, outlined buttons |
-| Control outline | `--border-control` | `#929292` | Checkbox and switch outlines (3.1:1), so an empty control can be seen |
+| Control outline | `--border-control` | `#858585` | Checkbox and switch outlines (3.1:1 or more on every light surface), so an empty control can be seen |
 | Meta on ink | `--on-ink-2` | `#c4c4c4` | Shortcuts and meta inside an ink row (11:1) |
 
 Ink is `#0d0d0d` and not `#000000` because pure black on pure white is harsh at text sizes. Borders
@@ -75,12 +75,13 @@ It drops to 4.3:1 on `--bg-soft-hover`, so text on that fill (a count in the sel
 Both are system settings, and the tokens answer both; build with the tokens and they come for free.
 
 - **Increase Contrast** (`prefers-contrast: more`, set on macOS and iOS): borders go to ink at 24%,
-  inputs take the control outline, `--text-3` becomes `--text-2`, and floating surfaces get a
-  visible ring.
+  inputs take the control outline, `--text-3` becomes `--text-2`, the soft fills darken, floating
+  surfaces get a visible ring and chart marks get an edge.
 - **Forced colours** (Windows high contrast): the system removes shadows and replaces colours.
   Anything whose edge or state is drawn with a shadow or a pale fill gets an outline or a system
-  colour instead: menus and dialogs, the selected tab, segment and navigation row, the active menu
-  row, checkboxes and switches. Chart marks keep their fills.
+  colour instead: menus and dialogs, a focused field, the selected tab, segment and navigation
+  row, the active menu row, separators, checkboxes and switches. Chart marks keep their fills and
+  get an outline.
 
 A new component that draws an edge or a state only with `box-shadow` or a fill needs the same
 answer in the `forced-colors` block of `tokens.css`.
@@ -160,7 +161,8 @@ stack first: it gets the system's optical sizes, tracking and Bold Text setting 
 reader's text-size setting; the pixel values in this file are what they come to at the default
 16px. Controls have a minimum height, not a fixed one, and their labels wrap instead of clipping.
 On iOS, `tokens.css` starts `rem` from the Dynamic Type body size, so the system text size reaches
-the page (the base is then 17px at the default setting).
+the page, and sets body and controls to 1rem: 17px at the default setting, Apple's default, with
+secondary text at 15 and headings at 19. Phone rows are a little denser for it.
 
 **Weights.** 400 for text, 500 for labels, buttons, navigation and headings, 600 for the page title
 and large numbers. Nothing heavier. Emphasis in a sentence is 500, not bold.
@@ -312,7 +314,7 @@ horizontal padding, 14px text, `--border-strong`. Use 32 (`input-sm`) in toolbar
 - **Disabled:** `--bg-soft` fill and placeholder-coloured text.
 
 **Checkbox** 16px, 4px radius, a `--border-control` outline, ink when checked. **Switch** 32×20, a
-`--border-control` track when off, ink when on. Wrap either in its `<label>`: the label is the hit
+`--border-control` track when off, ink when on, with `role="switch"` so it is announced as one. Wrap either in its `<label>`: the label is the hit
 area, 44 high on touch. Use a switch for settings
 that apply immediately, and a checkbox for choices submitted with a form. **Segmented control** for
 two to four mutually exclusive views: a soft track with the selected segment raised in white.
@@ -366,7 +368,8 @@ library only when the chart needs zoom, many series or live data.
   share of the largest value. Use it for amounts per category and for funnel stages.
 - **Timeline** (`.timeline`): a 40 high track with intervals positioned by start and length, an
   axis of evenly spaced labels below (`.timeline-axis`), and a 1px ink line for now. An interval too
-  narrow for its label shows it in the tooltip. Wrap the track and its axis in `.timeline-wrap`:
+  narrow for its label shows it in the tooltip and in the rows below, since touch has no hover; the
+  track's `aria-label` lists every interval with its times. Wrap the track and its axis in `.timeline-wrap`:
   below 24rem wide (a phone, or large text) they scroll sideways together.
 - **Columns:** bars from a zero baseline, 4px radius on the top corners, at most about 31 of them,
   the current one in ink.

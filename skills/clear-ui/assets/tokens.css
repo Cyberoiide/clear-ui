@@ -29,7 +29,7 @@
   /* Borders are ink at low opacity, so they sit correctly on any surface. */
   --border: rgba(13, 13, 13, 0.08);        /* dividers, cards */
   --border-strong: rgba(13, 13, 13, 0.16); /* inputs, outlined buttons */
-  --border-control: #929292;               /* checkbox and switch outlines: 3.1:1, an empty control must be seen */
+  --border-control: #858585;               /* checkbox and switch outlines: 3.1:1 or more on every light surface */
   --ring: rgba(13, 13, 13, 0.12);          /* soft halo behind a focused input */
   --focus: #0d0d0d;                        /* keyboard focus outline */
 
@@ -133,15 +133,19 @@
     --border: color-mix(in srgb, var(--ink) 24%, transparent);
     --border-strong: var(--border-control);
     --bg-soft: color-mix(in srgb, var(--ink) 10%, var(--bg));
+    --bg-soft-hover: color-mix(in srgb, var(--ink) 16%, var(--bg));
     --shadow-float: 0 0 0 1px var(--border-control), 0 6px 16px -4px rgba(0, 0, 0, 0.2);
     --shadow-dialog: 0 0 0 1px var(--border-control), 0 20px 48px -12px rgba(0, 0, 0, 0.3);
   }
+  .bar, .span { box-shadow: inset 0 0 0 1px var(--border-control); } /* pale chart marks get an edge */
 }
 
 /* iOS: rem starts from the Dynamic Type body size, so the system text-size setting reaches the page.
    -webkit-touch-callout limits it to iOS; macOS Safari would shrink the base to 13px. */
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
   html { font: -apple-system-body; }
+  /* Body and controls at the iOS default of 17pt (1rem here), not 14.9. */
+  :root { --text-sm: 0.875rem; --text-base: 1rem; --lh-base: 1.375rem; --text-md: 1.125rem; --lh-md: 1.625rem; }
 }
 
 /* ---------- Base ---------- */
@@ -254,7 +258,7 @@ a:hover { text-decoration-color: currentColor; }
 .divider { height: 1px; border: 0; background: var(--border); margin: 0; }
 
 /* Floating surfaces get the shadow and no border. */
-.menu { min-width: 12.5rem; padding: 4px; background: var(--bg-raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); }
+.menu { min-width: min(12.5rem, calc(100vw - 32px)); padding: 4px; background: var(--bg-raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); }
 .menu-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 2rem; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .menu-item:hover { background: var(--bg-soft); }
 .menu-item-danger { color: var(--danger); } /* destructive items: last, after a .menu-sep */
@@ -285,7 +289,7 @@ a:hover { text-decoration-color: currentColor; }
 .command-note { padding: 12px 8px; color: var(--text-3); font-size: var(--text-sm); }
 .command-foot { display: flex; gap: 16px; min-height: 2.25rem; align-items: center; padding: 0 16px; border-top: 1px solid var(--border); color: var(--text-3); font-size: var(--text-xs); flex: none; }
 .command-foot > span { display: inline-flex; align-items: center; gap: 4px; }
-@media (max-width: 640px) { .command { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; } .command-item { min-height: 3rem; } .command-foot { display: none; } }
+@media (max-width: 640px) { .command { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; } .command .command-item { min-height: 3rem; } .command-foot { display: none; } }
 .tooltip { padding: 4px 8px; border-radius: var(--radius-sm); background: var(--ink); color: var(--on-ink); font-size: var(--text-xs); line-height: var(--lh-xs); }
 .toast { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--bg-raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); }
 
@@ -309,7 +313,8 @@ a:hover { text-decoration-color: currentColor; }
 .avatar { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; background: var(--bg-soft-hover); color: var(--text-2); font-size: 0.6875rem; font-weight: var(--weight-medium); }
 
 .tabs { display: flex; gap: var(--space-5); border-bottom: 1px solid var(--border); }
-.tab { min-height: 2.5rem; padding: 0; border: 0; background: none; color: var(--text-2); font: var(--weight-medium) var(--text-base)/1 var(--font-sans); cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
+.tab { position: relative; min-width: 1.5rem; min-height: 2.5rem; padding: 0; border: 0; background: none; color: var(--text-2); font: var(--weight-medium) var(--text-base)/1 var(--font-sans); cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
+.tab::before { content: ""; position: absolute; inset: 0 calc(var(--space-5) / -2); } /* the gap between tabs is clickable too */
 .tab:hover { color: var(--text); }
 .tab[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--ink); }
 .segmented { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--radius-lg); background: var(--bg-soft); }
@@ -327,7 +332,7 @@ a:hover { text-decoration-color: currentColor; }
 .nav-item svg { width: 1rem; height: 1rem; flex: none; }
 .nav-item .count { margin-left: auto; font-size: var(--text-xs); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .nav-item[aria-current="page"] .count { color: var(--text-2); } /* --text-3 on this fill is 4.3:1 */
-.topbar { display: flex; align-items: center; gap: var(--space-3); min-height: 3.5rem; padding: 0 var(--space-6); border-bottom: 1px solid var(--border); }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 3.5rem; padding: var(--space-2) var(--space-6); border-bottom: 1px solid var(--border); }
 .topbar h1 { font-size: var(--text-md); line-height: var(--lh-md); letter-spacing: var(--tracking-tight); margin-right: auto; }
 .content { padding: var(--space-6); }
 
@@ -379,7 +384,7 @@ a:hover { text-decoration-color: currentColor; }
 @media (pointer: coarse) {
   .btn:not(.btn-lg, .btn-xl) { --h: 2.75rem; }
   .input:not(.input-lg), .select, .menu-item, .nav-item, .command-item, .tab { min-height: 2.75rem; }
-  .segmented button { min-height: 2.5rem; }
+  .segmented button, .composer textarea { min-height: 2.75rem; }
   label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px; min-height: 2.75rem; }
   .input, .select, .textarea, .composer textarea { font-size: max(1rem, 16px); } /* stops iOS zooming on focus */
 }
@@ -390,6 +395,8 @@ a:hover { text-decoration-color: currentColor; }
 
 @media (forced-colors: active) {
   .menu, .dialog, .command, .toast, .tooltip { outline: 1px solid CanvasText; }
+  .input:focus, .select:focus, .textarea:focus, .composer:focus-within { outline: 2px solid Highlight; outline-offset: 1px; }
+  .menu-sep, .divider { forced-color-adjust: none; background: GrayText; }
   .tab[aria-selected="true"] { text-decoration: underline 2px; text-underline-offset: 8px; }
   .segmented button[aria-pressed="true"], .nav-item[aria-current="page"] { outline: 1px solid CanvasText; }
   .menu-item[data-active], .command-item[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
@@ -400,6 +407,7 @@ a:hover { text-decoration-color: currentColor; }
   .switch::after { background: ButtonText; box-shadow: none; }
   .switch:checked::after { background: HighlightText; }
   .bar, .span, .swatch, .timeline .now { forced-color-adjust: none; } /* chart marks keep their fills */
+  .bar, .span { outline: 1px solid CanvasText; outline-offset: -1px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
