@@ -72,7 +72,8 @@
             <button class="tab" role="tab" aria-selected="false">Unpaid</button>
             <button class="tab" role="tab" aria-selected="false">Drafts</button>
           </div>
-          <div class="card flush">
+          <!-- A scroll container is focusable, so the keyboard can scroll it in Safari too. -->
+          <div class="card flush" tabindex="0" role="region" aria-label="Invoices">
             <table class="table">
               <thead><tr><th>Invoice</th><th>Client</th><th>Status</th><th>Due</th><th class="num">Amount</th></tr></thead>
               <tbody>
@@ -90,7 +91,7 @@
           <div class="grid-2">
             <div class="card">
               <h3 class="t-heading">Today</h3>
-              <div class="timeline-wrap" style="margin-top:12px">
+              <div class="timeline-wrap" style="margin-top:12px" tabindex="0" role="region" aria-label="Today, scrolls sideways">
               <div class="timeline" role="img" aria-label="Today's work, 8:00 to 18:00: Northwind 9:00 to 11:12, Halcyon Labs 11:30 to 12:30, Northwind 13:30 to 15:18, Maple &amp; Co 15:30 to 16:24">
                 <div class="span data-1" style="left:10%; width:22%" title="Northwind, 9:00 to 11:12">Northwind</div>
                 <div class="span data-2" style="left:35%; width:10%" title="Halcyon Labs, 11:30 to 12:30">Halcyon</div>
@@ -185,9 +186,9 @@
                 <button class="menu-item" role="menuitemradio" aria-checked="false">Platform<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
               </div>
             </div>
-            <div class="command" style="display:flex;flex-direction:column;margin:0;width:100%" role="dialog" aria-label="Search tickets">
+            <div class="command" style="display:flex;flex-direction:column;margin:0;width:100%;height:auto;max-height:none;border-radius:var(--radius-xl)" role="dialog" aria-label="Search tickets">
               <!-- The caret stays in the box: the input is a combobox and points at the active option, so a screen reader reads each row the arrows reach. -->
-              <div class="command-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="invoice" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" aria-activedescendant="cmd-1"></div>
+              <div class="command-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="invoice" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" aria-activedescendant="cmd-1"><button class="btn btn-ghost btn-xs command-cancel" command="close" commandfor="command-menu">Cancel</button></div>
               <div class="command-list" id="cmd-list" role="listbox" aria-label="Results">
                 <div role="group" aria-labelledby="cmd-g1">
                   <div class="command-group" id="cmd-g1">Your invoices</div>

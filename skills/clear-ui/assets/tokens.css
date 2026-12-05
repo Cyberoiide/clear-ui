@@ -164,6 +164,8 @@
 /* ---------- Base ---------- */
 /* Every :hover rule sits in @media (hover: hover): on a touch screen a tapped control would keep its hover fill. */
 
+/* In a native shell or Home Screen app the page scrolls under the status bar: keep a band of page colour there. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 11; height: env(safe-area-inset-top); background: var(--bg); }
 html { scroll-padding-block: calc(var(--tabbar-h) + env(safe-area-inset-top)) calc(var(--tabbar-h) + env(safe-area-inset-bottom)); } /* focus and anchors never land under a fixed tab bar */
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -218,7 +220,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .btn-block { display: flex; width: 100%; }
 
 .btn-secondary { background: var(--bg-raised); color: var(--text); border-color: var(--border-strong); }
-@media (hover: hover) { .btn-secondary:hover { background: var(--bg-soft); } }
+@media (hover: hover) { .btn-secondary:hover { background: var(--bg-soft); border-color: var(--border-control); } } /* the edge darkens too: the fill alone is 1.03:1 in dark */
 .btn-secondary:active { background: var(--bg-soft-hover); }
 .btn-soft { background: var(--bg-soft); color: var(--text); }
 @media (hover: hover) { .btn-soft:hover { background: var(--bg-soft-hover); } }
@@ -307,6 +309,7 @@ label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px
 .command::backdrop { background: rgba(0, 0, 0, 0.2); } /* lighter than a dialog's: the page stays readable behind a quick search */
 .command-input { display: flex; align-items: center; gap: 12px; min-height: 3rem; padding: 0 16px; border-bottom: 1px solid var(--border); flex: none; }
 .command-input svg { width: 1rem; height: 1rem; flex: none; color: var(--text-3); }
+.command-cancel { display: none; } /* shown on touch, where there is no Esc */
 .command-input input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--text); font: var(--text-md)/var(--lh-md) var(--font-sans); }
 .command-input input::placeholder { color: var(--text-placeholder); }
 .command-input input::-webkit-search-cancel-button { display: none; }
@@ -392,6 +395,9 @@ label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px
 /* A phone on its side is still a phone: with viewport-fit=cover it is 844 to 932 wide, past 47rem, so the same rules
    apply to any short touch screen. */
 @media (pointer: coarse) and (max-height: 500px) {
+  .dialog-actions { flex-direction: column-reverse; } .dialog-actions .btn { width: 100%; }
+  .command { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-radius: 0; } .command .command-item { min-height: max(48px, 1lh + 12px); } .command-foot { display: none; }
+  .menu-item .kbd, .nav-item .kbd { display: none; }
   body > * { --bottom-bar-h: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); } /* a fixed toast or composer sits var(--bottom-bar-h) up */
   .shell { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--bottom-bar-h); }
   .sidebar { display: none; }
@@ -479,6 +485,7 @@ label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px
   .btn.btn-icon:not(.btn-lg, .btn-xl) { --h: max(44px, min(1.25em + 12px, 56px)); }
   .btn-icon > svg, .btn-icon > .avatar { width: min(1.5rem, 28px); height: min(1.5rem, 28px); font-size: min(var(--text-xs), 15px); }
   .command-foot { display: none; } /* key hints mean nothing without a keyboard */
+  .command-cancel { display: inline-flex; flex: none; }
   .input, .select, .textarea, .composer textarea, .command-input input { font-size: max(1rem, 16px); } /* stops iOS zooming on focus */
 }
 @media (pointer: coarse) and (max-width: 699px) {

@@ -232,7 +232,9 @@ media query in `em` would not do: it always counts the browser's 16px and never 
 Type. Below 47rem (`tokens.css` does this for `.shell`): the sidebar becomes a `.tabbar` at the
 bottom,
 grids become one column, button pairs stack full width with 8px between, wide tables scroll inside
-their own container or become stacked rows.
+their own container or become stacked rows. A scroll container gets `tabindex="0"`, `role="region"`
+and an `aria-label`, so the keyboard can reach and scroll it in Safari, which never focuses one by
+itself.
 
 **Alignment.** Left-align product UI. Centre only short, self-contained moments: an empty state, a
 login card, a marketing hero. Never centre a paragraph longer than three lines.
@@ -370,7 +372,8 @@ bottom padding, so the bar never covers the end of the page; a toast or composer
 sits `var(--bottom-bar-h)` up: the bar plus the bottom safe area while the bar is at the bottom, the
 safe area otherwise. A phone on its side counts as a phone, whatever its width. With `viewport-fit=cover` (which iOS needs
 before it reports safe areas), the sidebar, top bar, content, tab bar and full-screen command menu
-already keep clear of the notch and home indicator on every edge.
+already keep clear of the notch and home indicator on every edge, and a band of page colour stays
+under the status bar while the page scrolls.
 
 **Top bar.** 56 high, hairline below. Page title at 16/500 on the left, actions on the right with
 the primary last.
@@ -452,7 +455,9 @@ headings in `--text-3` ("Your tickets", "Everyone · from Linear"). Rows are 40 
 icon, an ID column (`.command-id`, tabular figures, as wide as the ID) in `--text-3`, the label, and at the right one fact in `--text-3`
 that answers the question the user brings, usually where the item lives ("Sprint 12 · Next",
 "Alex Doe · Todo"). The caret stays in the box: arrows move the active row (`aria-selected`, ink
-fill like a menu's), Enter opens it, Esc closes. The input is a `role="combobox"` whose
+fill like a menu's), Enter opens it, Esc closes; on touch a Cancel button (`.command-cancel`,
+`command="close" commandfor="<the dialog's id>"`, so it needs no script) sits at the end of the input, and tapping outside a floating menu closes it (`closedby="any"` on the
+`<dialog>`, or a backdrop click handler). The input is a `role="combobox"` whose
 `aria-activedescendant` names the active `role="option"` inside a `role="listbox"`, each heading
 labelling a `role="group"`; without that a screen reader hears nothing as the arrows move. A footer
 with key caps teaches the keys; drop it on touch. With nothing typed, show what moved last instead of an empty box. Results that need the server appear
@@ -471,8 +476,9 @@ at 40%. A title that names the decision, one or two sentences, and buttons at th
 a phone they stack full width, primary on top.
 Use dialogs for decisions that must interrupt; use a side panel or a page for editing.
 
-**Toast.** `--bg-raised`, 12px radius, `--shadow-float`, bottom centre or bottom right, above the
-bottom safe area. One line, with an Undo action when the action can be reversed. It is a
+**Toast.** `--bg-raised`, 12px radius, `--shadow-float`. On touch, bottom centre, `var(--bottom-bar-h)`
+up; with a mouse or trackpad, top right under the top bar, since a window's bottom edge can be off
+screen. One line, with an Undo action when the action can be reversed. It is a
 `role="status"` region, so screen readers announce it. A toast with an action (Undo) stays until
 the user does something else or closes it, since a timer would take Undo away from someone still
 reaching for it; one without stays at least 6 seconds and waits while the pointer or focus is on it.

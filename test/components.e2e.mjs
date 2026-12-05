@@ -232,6 +232,26 @@ for (const [name, opts, size, ios] of [
 
 // Phone at default text, and touch.
 { const { ctx, page } = await open({ viewport: { width: 390, height: 844 } }, null, 'light'); await pageOverflow(page, 'phone'); await ctx.close(); }
+// The command menu as a real modal on touch: full screen on a phone either way up, and a visible way out.
+for (const [name, device] of [['command-phone', devices['iPhone 13']], ['command-landscape', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 340 } }], ['command-ipad', devices['iPad Pro 11']]]) {
+  const { ctx, page } = await open(device, null, 'light', '17px', true);
+  await page.evaluate(() => { const d = document.createElement('dialog'); d.className = 'command'; d.id = 'command-menu'; d.innerHTML = document.querySelector('div.command').innerHTML; document.body.append(d); d.showModal(); });
+  const cancel = page.locator('dialog.command .command-cancel');
+  if (!await cancel.isVisible()) fail(`${name}: no visible way to close the command menu on touch`);
+  else { await cancel.tap(); if (await page.evaluate(() => document.querySelector('dialog.command').open)) fail(`${name}: Cancel does not close the command menu`); }
+  if (name !== 'command-ipad') {
+    await page.evaluate(() => document.querySelector('dialog.command').showModal());
+    const full = await page.evaluate(() => { const r = document.querySelector('dialog.command').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; });
+    if (!full) fail(`${name}: the command menu does not fill the phone screen`);
+  }
+  await ctx.close();
+}
+{ // colour checks at phone width too, where the tab bar and the top bar's icon buttons show
+  for (const [name, media, theme] of [['phone-light', null, 'light'], ['phone-dark', null, 'dark']]) { const { ctx, page } = await open({ ...devices['iPhone 13'] }, media, theme, '17px', true); await textContrast(page, name); await ctx.close(); }
+  const { ctx, page } = await open({ ...devices['iPhone 13'] }, { forcedColors: 'active' }, null);
+  if (!await page.evaluate(() => getComputedStyle(document.querySelector('.tabbar-item[aria-current]')).textDecorationLine.includes('underline'))) fail('forced colours on a phone: the current tab has no mark');
+  await ctx.close();
+}
 {
   const { ctx, page } = await open({ ...devices['iPhone 13'] }, null, 'light');
   if (!await page.locator('.tabbar').isVisible()) fail('touch: no tab bar on a phone');
@@ -304,6 +324,9 @@ for (const [name, opts, size, ios] of [
       const barAtBottom = getComputedStyle(bar).display !== 'none' && b.top > 0;
       return p.bottom <= innerHeight - bottom + 0.5 && (!barAtBottom || p.bottom <= b.top + 0.5); }, insets);
     if (!probe) fail(`${name}: a toast at var(--bottom-bar-h) sits under the home indicator or the tab bar`);
+    if (insets.top) { // a fixed band of page colour under the status bar (elementFromPoint can't see ::before, so read its style)
+      const covered = await page.evaluate(top => { const s = getComputedStyle(document.body, '::before'); return s.position === 'fixed' && parseFloat(s.height) >= top - 0.5 && Number(s.zIndex) > 10; }, insets.top);
+      if (!covered) fail(`${name}: nothing backs the status bar when the page scrolls`); }
     if (name === 'inset-iphone-landscape' && !await page.locator('.tabbar').isVisible()) fail('a landscape iPhone (844 wide) gets the sidebar, not the tab bar');
     await ctx.close();
   }
