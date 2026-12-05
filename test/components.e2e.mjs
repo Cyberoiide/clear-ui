@@ -41,8 +41,9 @@ const helpers = () => {
 
 // Fields: the typed value always passes; the placeholder only has to pass with Increase Contrast on (by design).
 async function fieldContrast(page, label, placeholderToo) {
-  const r = await page.evaluate(() => { const { parse, over, cr, bgOf } = window.__h; const i = document.querySelector('#client'), t = document.querySelector('#note'); const bg = bgOf(i);
-    return { value: cr(over(parse(getComputedStyle(i).color), bg), bg), placeholder: cr(over(parse(getComputedStyle(t, '::placeholder').color), bgOf(t)), bgOf(t)) }; });
+  const r = await page.evaluate(() => { const { parse, over, cr, bgOf } = window.__h; const i = document.querySelector('#client'); const bg = bgOf(i);
+    const ph = Math.min(...[...document.querySelectorAll('textarea[placeholder], input[placeholder]')].map(t => cr(over(parse(getComputedStyle(t, '::placeholder').color), bgOf(t)), bgOf(t))));
+    return { value: cr(over(parse(getComputedStyle(i).color), bg), bg), placeholder: ph }; });
   if (r.value < 4.5) fail(`${label} field text ${r.value.toFixed(2)} < 4.5`);
   if (placeholderToo && r.placeholder < 4.5) fail(`${label} placeholder ${r.placeholder.toFixed(2)} < 4.5 with Increase Contrast`);
 }
@@ -151,6 +152,29 @@ async function brokenWords(page, label) {
     return [...new Set(out)].slice(0, 6);
   });
   bad.forEach(b => fail(`${label} word broken across lines: ${b}`));
+}
+
+// Every keyboard stop: its focus ring is not cut by a scrolling ancestor or the screen edge, and does not cover its own label.
+async function focusRings(page, label) {
+  const rings = await page.evaluate(() => {
+    const out = [];
+    for (const e of document.querySelectorAll('a[href], button, input, textarea, [tabindex="0"]')) {
+      if (!window.__h.visible(e) || e.disabled) continue; e.focus({ focusVisible: true }); if (document.activeElement !== e) continue;
+      const cs = getComputedStyle(e); if (cs.outlineStyle === 'none') continue;
+      const reach = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth); const r = e.getBoundingClientRect();
+      if (r.top - reach < -0.5 || r.left - reach < -0.5 || r.right + reach > innerWidth + 0.5) out.push(`${e.className || e.tagName} "${e.textContent.trim().slice(0, 15)}" ring off the screen edge`);
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+        const o = getComputedStyle(a); if (!/auto|scroll|hidden|clip/.test(o.overflowX + o.overflowY)) continue;
+        const c = a.getBoundingClientRect(); const bl = parseFloat(o.borderLeftWidth), bt = parseFloat(o.borderTopWidth);
+        if (r.top - reach < c.top + bt - 0.5 || r.bottom + reach > c.bottom - parseFloat(o.borderBottomWidth) + 0.5 || r.left - reach < c.left + bl - 0.5 || r.right + reach > c.right - parseFloat(o.borderRightWidth) + 0.5) { out.push(`${e.className || e.tagName} "${e.textContent.trim().slice(0, 15)}" ring cut by ${a.className}`); break; }
+      }
+      const offset = parseFloat(cs.outlineOffset);
+      if (offset < 0) { const rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect(); const inset = -offset; // a ring drawn inside reaches this far in
+        if (t.width && (t.left < r.left + inset + 0.5 || t.right > r.right - inset - 0.5)) out.push(`${e.className} "${e.textContent.trim().slice(0, 15)}" ring covers its label`); }
+    }
+    document.activeElement?.blur(); return [...new Set(out)].slice(0, 6);
+  });
+  rings.forEach(b => fail(`${label} focus: ${b}`));
 }
 
 async function pageOverflow(page, label) {
@@ -268,7 +292,8 @@ for (const [name, device] of [['command-phone', devices['iPhone 13']], ['command
     const { ctx, page } = await open({ viewport: { width: 720, height: 800 } }, null, 'light');
     const top = await page.evaluate(() => { const b = document.querySelector('.tabbar'); return getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().top === 0 && document.querySelector('.topbar').getBoundingClientRect().top >= b.getBoundingClientRect().bottom - 0.5; });
     if (!top) fail('narrow desktop window: tab bar is not at the top, above the top bar');
-    await pageOverflow(page, 'narrow desktop'); await clipping(page, 'narrow desktop');
+    await pageOverflow(page, 'narrow desktop'); await clipping(page, 'narrow desktop'); await focusRings(page, 'narrow desktop');
+    await page.reload(); await page.evaluate(helpers); await page.waitForTimeout(200);
     await page.keyboard.press('Tab'); // fresh page: the first stop must be the tab bar
     if (!await page.evaluate(() => !!document.activeElement.closest('.tabbar'))) fail('narrow desktop: the tab bar is not the first thing the keyboard reaches');
     let hidden = 0;
@@ -287,27 +312,9 @@ for (const [name, device] of [['command-phone', devices['iPhone 13']], ['command
   if (small.length) fail(`desktop: checkbox or switch label ${small[0]}px high < 24`);
   const rows = await page.evaluate(() => [...document.querySelectorAll('.row')].filter(window.__h.visible).map(e => e.getBoundingClientRect().height).filter(h => h < 43.5));
   if (rows.length) fail(`desktop: a list row is ${rows[0]}px high, not 44`);
-  // Every keyboard stop: its focus ring is not cut by a scrolling or clipping ancestor, and does not cover its own label.
-  const rings = await page.evaluate(() => {
-    const out = [];
-    for (const e of document.querySelectorAll('a[href], button, input, textarea, [tabindex="0"]')) {
-      if (!window.__h.visible(e) || e.disabled) continue; e.focus({ focusVisible: true }); if (document.activeElement !== e) continue;
-      const cs = getComputedStyle(e); if (cs.outlineStyle === 'none') continue;
-      const reach = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth); const r = e.getBoundingClientRect();
-      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
-        const o = getComputedStyle(a); if (!/auto|scroll|hidden|clip/.test(o.overflowX + o.overflowY)) continue;
-        const c = a.getBoundingClientRect(); const bl = parseFloat(o.borderLeftWidth), bt = parseFloat(o.borderTopWidth);
-        if (r.top - reach < c.top + bt - 0.5 || r.bottom + reach > c.bottom - parseFloat(o.borderBottomWidth) + 0.5 || r.left - reach < c.left + bl - 0.5 || r.right + reach > c.right - parseFloat(o.borderRightWidth) + 0.5) { out.push(`${e.className || e.tagName} "${e.textContent.trim().slice(0, 15)}" ring cut by ${a.className}`); break; }
-      }
-      const offset = parseFloat(cs.outlineOffset);
-      if (offset < 0) { const rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect(); const inset = -offset; // a ring drawn inside reaches this far in
-        if (t.width && (t.left < r.left + inset + 0.5 || t.right > r.right - inset - 0.5)) out.push(`${e.className} "${e.textContent.trim().slice(0, 15)}" ring covers its label`); }
-    }
-    document.activeElement?.blur(); return [...new Set(out)].slice(0, 6);
-  });
-  rings.forEach(b => fail(`desktop focus: ${b}`));
+  await focusRings(page, 'desktop');
   // Every kind of control answers the mouse: something about it changes on hover.
-  for (const sel of ['.btn', '.btn-secondary', '.btn-soft', '.btn-ghost', '.btn-danger', '[aria-label="Test hover"] .menu-item', 'a.nav-item:not([aria-current])', '.tab[aria-selected="false"]', '.segmented button[aria-pressed="false"]', '.select', '.input', '.table tbody tr']) {
+  for (const sel of ['.btn', '.btn-secondary', '.btn-soft', '.btn-ghost', '.btn-danger', '[aria-label="Test hover"] .menu-item', 'a.nav-item:not([aria-current])', '.nav-search', '.tab[aria-selected="false"]', '.segmented button[aria-pressed="false"]', '.select', '.input', '.table tbody tr']) {
     const el = page.locator(`${sel}:visible`).first(); if (!await el.count()) { fail(`desktop: nothing visible for ${sel}`); continue; }
     const look = () => el.evaluate(e => { const s = getComputedStyle(e.matches('tr') ? e.querySelector('td') : e); return [s.backgroundColor, s.color, s.borderTopColor, s.textDecorationColor].join('|'); });
     await page.mouse.move(0, 0); await page.waitForTimeout(200); const before = await look(); await el.hover(); await page.waitForTimeout(50);

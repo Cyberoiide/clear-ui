@@ -157,7 +157,7 @@ swaps: the plain system stack (what ChatGPT ships, and the right choice when loa
 the product should feel native), and a single warmer face such as Alan Sans or Geist for consumer
 products. One family per product. Use the monospace stack only for code, IDs and keyboard keys.
 In an app shipped in a native shell on Apple platforms (Tauri, Electron, Capacitor), put the system
-stack first: it gets the system's optical sizes, tracking and Bold Text setting for free.
+stack first: it gets the system's optical sizes and tracking for free.
 
 **Sizes are in rem.** Type, line heights and control heights are in `rem`, so they follow the
 reader's text-size setting (on touch screens a control is 44 high, or one line of its text plus 12
@@ -231,7 +231,7 @@ mini, or any iPad at large text, gets the tab bar at the top, as iPadOS does, ei
 media query in `em` would not do: it always counts the browser's 16px and never sees iOS Dynamic
 Type. Below 47rem (`tokens.css` does this for `.shell`): the sidebar becomes a `.tabbar` at the
 bottom,
-grids become one column, button pairs stack full width with 8px between, wide tables scroll inside
+grids become one column, button pairs stack full width with 8px between (12 on touch), wide tables scroll inside
 their own container or become stacked rows. A scroll container gets `tabindex="0"`, `role="region"`
 and an `aria-label`, so the keyboard can reach and scroll it in Safari, which never focuses one by
 itself.
@@ -457,9 +457,10 @@ headings in `--text-3` ("Your tickets", "Everyone · from Linear"). Rows are 40 
 icon, an ID column (`.command-id`, tabular figures, as wide as the ID) in `--text-3`, the label, and at the right one fact in `--text-3`
 that answers the question the user brings, usually where the item lives ("Sprint 12 · Next",
 "Alex Doe · Todo"). The caret stays in the box: arrows move the active row (`aria-selected`, ink
-fill like a menu's), Enter opens it, Esc closes; on touch a Cancel button (`.command-cancel`,
-`command="close" commandfor="<the dialog's id>"`, so it needs no script) sits at the end of the input, and tapping outside a floating menu closes it (`closedby="any"` on the
-`<dialog>`, or a backdrop click handler). The input is a `role="combobox"` whose
+fill like a menu's), Enter opens it, Esc closes. On touch a Cancel button (`.command-cancel`) sits at
+the end of the input: `command="close" commandfor="<the dialog's id>"` needs no script, and where a
+browser lacks invoker commands, a click handler calling `dialog.close()` does the same. Tapping
+outside a floating menu closes it (`closedby="any"` on the `<dialog>`, or a backdrop click handler). The input is a `role="combobox"` whose
 `aria-activedescendant` names the active `role="option"` inside a `role="listbox"`, each heading
 labelling a `role="group"`; without that a screen reader hears nothing as the arrows move. A footer
 with key caps teaches the keys; drop it on touch. With nothing typed, show what moved last instead of an empty box. Results that need the server appear
