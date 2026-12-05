@@ -42,7 +42,8 @@ const helpers = () => {
   window.__h = { parse, over, cr, bgOf, visible };
   // A Delete row with a shortcut, active, so its key cap is measured too.
   document.querySelector('.menu').insertAdjacentHTML('afterend', '<div class="menu" role="menu" aria-label="Test" style="width:220px"><button class="menu-item menu-item-danger" role="menuitem" data-active>Delete <span class="kbd">⌫</span></button></div>'
-    + '<div class="menu" role="menu" aria-label="Test hover" style="width:220px"><button class="menu-item" role="menuitem">Duplicate</button><button class="menu-item menu-item-danger" role="menuitem">Delete</button></div>');
+    + '<div class="menu" role="menu" aria-label="Test hover" style="width:220px"><button class="menu-item" role="menuitem">Duplicate</button><button class="menu-item" role="menuitem" aria-disabled="true" data-test="off">Paste <span class="kbd">⌘V</span></button><button class="menu-item menu-item-danger" role="menuitem">Delete</button></div>'
+    + '<div class="menu" role="menu" aria-label="Test disabled active" style="width:220px"><button class="menu-item" role="menuitem" aria-disabled="true" data-active>Paste <span class="kbd">⌘V</span></button></div>');
 };
 
 // Fields: the typed value always passes; the placeholder only has to pass with Increase Contrast on (by design).
@@ -156,7 +157,7 @@ async function hoverContrast(page, label) {
   await page.evaluate(() => document.getElementById('hover-list').remove());
   await page.mouse.move(0, 0);
   // An unavailable menu item looks dimmed and doesn't answer the pointer.
-  const off = page.locator('.menu-item[aria-disabled="true"]:visible').first();
+  const off = page.locator('[data-test="off"]'); // in a menu with no active row, so a hover fill would show
   if (await off.count()) {
     const on = await page.locator('[aria-label="Test hover"] .menu-item').first().evaluate(e => getComputedStyle(e).color);
     await off.hover(); await page.waitForTimeout(50);
@@ -164,6 +165,8 @@ async function hoverContrast(page, label) {
     if (color === on) fail(`${label} a disabled menu item looks like an enabled one`);
     if (bg !== 'rgba(0, 0, 0, 0)') fail(`${label} a disabled menu item takes the hover fill`);
     await page.mouse.move(0, 0);
+    const act = await page.locator('[aria-label="Test disabled active"] .menu-item').evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('.kbd')).color]);
+    if (act[1] !== 'rgba(0, 0, 0, 0)' || act[0] === on || act[2] === on) fail(`${label} an active disabled menu item looks available (${act})`);
   } else fail(`${label} no disabled menu item to check`);
 }
 
@@ -242,7 +245,7 @@ async function open(ctxOpts, media, theme, rootFontSize, ios) {
   if (rootFontSize) await page.evaluate(s => { document.documentElement.style.fontSize = s; }, rootFontSize);
   if (ios) await page.addStyleTag({ content: iosTokens });
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
-  if (!await page.evaluate(() => document.fonts.check('14px Inter'))) fail('Inter did not load (rsms.me unreachable?): sizes below are measured in a fallback font');
+  if (!await page.evaluate(() => [...document.fonts].some(f => f.family.includes('Inter') && f.status === 'loaded'))) fail('Inter did not load (rsms.me unreachable?): sizes below are measured in a fallback font');
   return { ctx, page };
 }
 const shot = (page, name) => page.screenshot({ path: `${outDir}/${name}.png`, fullPage: true });
@@ -271,7 +274,7 @@ for (const [name, opts, size, ios] of [
   ['text200-1024', { viewport: { width: 1024, height: 900 } }, '200%'], ['text200-1280', { viewport: { width: 1280, height: 900 } }, '200%'],
   ['text200-1440', {}, '200%'], ['text200-phone', { viewport: { width: 390, height: 844 } }, '200%'],
   ['text200-320', { viewport: { width: 320, height: 640 } }, '200%'], ['window-390', { viewport: { width: 390, height: 700 } }, null],
-  ['ios-large', devices['iPhone 13'], '17px', true], ['ios-ax3', devices['iPhone 13'], '40px', true], ['ios-ax5', devices['iPhone 13'], '53px', true],
+  ['ios-large', devices['iPhone 13'], '17px', true], ['phone-375', { ...devices['iPhone 13'], viewport: { width: 375, height: 667 } }, '17px', true], ['phone-430', { ...devices['iPhone 13'], viewport: { width: 430, height: 932 } }, '17px', true], ['ios-ax3', devices['iPhone 13'], '40px', true], ['ios-ax5', devices['iPhone 13'], '53px', true],
   ['ios-ax5-320', devices['iPhone SE'], '53px', true], // iPhone SE is 320 wide
   ['ipad-mini', devices['iPad Mini'], '17px', true], ['ipad-mini-6', { ...devices['iPad Mini'], viewport: { width: 744, height: 1133 } }, '17px', true], ['ipad-landscape-ax1', devices['iPad Pro 11 landscape'], '28px', true], ['ipad-landscape-ax3', devices['iPad Pro 11 landscape'], '40px', true], ['ipad-mini-landscape-ax1', devices['iPad Mini landscape'], '28px', true], ['ipad-large', devices['iPad Pro 11'], '17px', true], ['ipad-ax3', devices['iPad Pro 11'], '40px', true], ['ipad-ax5', devices['iPad Pro 11'], '53px', true],
 ]) {
@@ -287,6 +290,7 @@ for (const [name, opts, size, ios] of [
   const pinned = await page.evaluate(() => { const bar = document.querySelector('.tabbar'); if (getComputedStyle(bar).display === 'none') return true; scrollTo(0, 0); const b = bar.getBoundingClientRect(); return Math.abs(b.bottom - innerHeight) < 1 || b.top === 0; });
   if (!pinned) fail(`${name} tab bar is pinned to neither edge of the screen`);
   if (name.startsWith('ipad-large') && !await page.locator('.sidebar').isVisible()) fail(`${name}: a portrait iPad at the default text size lost its sidebar`);
+  if (['ios-large', 'phone-375', 'phone-430'].includes(name) && await page.evaluate(() => document.querySelector('.topbar').getBoundingClientRect().height) > 64) fail(`${name}: the top bar wraps to two rows on a phone`);
   if (name === 'ipad-mini-6' && await page.locator('.sidebar').isVisible()) fail('ipad-mini-6: portrait iPad mini (744) should get the top tab bar');
   if (name.startsWith('ipad') && await page.evaluate(() => { const b = document.querySelector('.tabbar'); return getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().top !== 0; })) fail(`${name}: tab bar not at the top, as iPadOS puts it`);
   const covered = await page.evaluate(() => { // at the end of the page, nothing sits under the tab bar
@@ -410,6 +414,16 @@ for (const [name, device] of [['command-phone', devices['iPhone 13']], ['command
     await ctx.close();
   }
   rmSync(dir, { recursive: true, force: true });
+}
+
+// Forced colours when the page forces a theme the system palette doesn't match: tick and knob still take HighlightText.
+for (const [theme, scheme] of [['dark', 'light'], ['light', 'dark']]) {
+  const { ctx, page } = await open({}, { forcedColors: 'active', colorScheme: scheme }, theme);
+  const r = await page.evaluate(() => { const box = document.createElement('div'); box.innerHTML = '<input type="checkbox" class="checkbox" checked><input type="checkbox" class="switch" checked>'; document.querySelector('.content').append(box);
+    const [cb, sw] = box.children; const hl = getComputedStyle(document.querySelector('.menu-item[data-active]')).color;
+    return { tick: getComputedStyle(cb, '::after').backgroundColor, knob: getComputedStyle(sw, '::after').backgroundColor, hl }; });
+  if (r.tick !== r.hl || r.knob !== r.hl) fail(`forced colours, page ${theme} on a ${scheme} palette: tick or knob is not HighlightText (${JSON.stringify(r)})`);
+  await ctx.close();
 }
 
 // Forced colours, light and dark: edges and states drawn with shadows or fills must be replaced.

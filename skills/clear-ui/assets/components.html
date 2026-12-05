@@ -51,8 +51,10 @@
       <button class="btn btn-ghost btn-icon narrow-only" aria-label="Switch workspace: Acme Studio"><span class="avatar">A</span></button>
       <h1>Invoices</h1>
       <button class="btn btn-ghost btn-icon narrow-only" aria-label="Search" aria-keyshortcuts="Meta+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-      <button class="btn btn-ghost">Export</button>
-      <button class="btn">New invoice</button>
+      <!-- On a phone the bar keeps one row: Export moves into More, and the primary keeps its icon (its name stays in aria-label). -->
+      <button class="btn btn-ghost wide-only">Export</button>
+      <button class="btn btn-ghost btn-icon narrow-only" aria-label="More actions" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+      <button class="btn" aria-label="New invoice"><svg class="narrow-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="wide-only">New invoice</span></button>
     </header>
 
     <div class="content">

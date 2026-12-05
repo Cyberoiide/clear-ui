@@ -379,7 +379,9 @@ already keep clear of the notch and home indicator on every edge, and a band of 
 under the status bar while the page scrolls.
 
 **Top bar.** 56 high, hairline below. Page title at 16/500 on the left, actions on the right with
-the primary last.
+the primary last. On a phone it stays one row: the title, then at most three icon buttons (search,
+More, and the primary as its icon with its name in `aria-label`); every other action goes in More.
+`.narrow-only` and `.wide-only` swap them.
 
 **Card.** `--bg`, 1px `--border`, 16px radius, 20px padding, no shadow. A clickable card darkens its
 border on hover; it does not lift. Cards in a grid do not need to be identical: let content decide.
@@ -447,7 +449,8 @@ filled with ink and its text turns white, the way macOS fills it with the accent
 1.1:1 on white and cannot be seen. Shortcuts sit at the right in key caps. An item that asks for
 more before it acts (opens a dialog or a form) ends with an ellipsis: "Rename…". Destructive items
 (`.menu-item-danger`) are red and last, after a separator; their active row is filled red.
-An unavailable item stays in place, dimmed to `--text-placeholder`, and does nothing on Enter.
+An unavailable item stays in place, dimmed to `--text-placeholder` with its shortcut, and the arrow
+keys and the pointer skip it, as in macOS.
 Moving the pointer moves `data-active` too, so there is one highlight, as in macOS; the soft hover
 fill shows only while no row is active.
 
@@ -496,7 +499,7 @@ shortcuts, never for information the user needs.
 **Empty state.** Centred in the area it fills: a 16/500 heading, one sentence of up to about 44
 characters per line, and a 40px primary button. No illustration needed.
 
-**Conversation.** A 768 column. The user's turn is a right-aligned bubble (`--bg-soft`, 20px radius,
+**Conversation.** A 768 column (the answer's lines stop at 37.5rem, under about 75 characters). The user's turn is a right-aligned bubble (`--bg-soft`, 20px radius,
 10×16 padding, at most 70% wide). The answer has no bubble and reads as page text at 16/26. 32px
 between turns. The composer is fixed at the bottom of the column, above the bottom safe area: `--bg-raised`, `--border-strong`,
 20px radius, 10px padding, with secondary controls on the left and a round 32px ink send button on
