@@ -75,7 +75,8 @@ It drops to 4.3:1 on `--bg-soft-hover`, so text on that fill (a count in the sel
 
 Both are system settings, and the tokens answer both; build with the tokens and they come for free.
 
-- **Increase Contrast** (`prefers-contrast: more`, set on macOS and iOS): borders go to ink at 24%,
+- **Increase Contrast** (`prefers-contrast: more`, set on macOS and iOS): status text gets one step
+  darker in light, borders go to ink at 24%,
   inputs take the control outline, `--text-3` becomes `--text-2`, the soft fills darken, floating
   surfaces get a visible ring and chart marks get an edge.
 - **Forced colours** (Windows high contrast): the system removes shadows and replaces colours.
@@ -222,9 +223,11 @@ gap before reaching for a divider or a box.
 640. Dialogs 480. Marketing container 1120 to 1280 with 24px gutters. Product content can run full
 width for tables and lists, but text and forms inside it keep their own maximum.
 
-**Breakpoints.** 640, 800, 1120, 1440, written in `em` (40em, 50em, 70em, 90em) so a larger text
-setting reaches them sooner. Below 800 (`tokens.css` does this for `.shell`): the sidebar becomes a
-`.tabbar` at the bottom,
+**Breakpoints.** 640, 800, 1120, 1440 at the default text size, written as container queries on
+`<body>` in `rem` (40rem, 50rem, 70rem, 90rem), so a larger text setting reaches them sooner. A
+media query in `em` would not do: it always counts the browser's 16px and never sees iOS Dynamic
+Type. Below 800 (`tokens.css` does this for `.shell`): the sidebar becomes a `.tabbar` at the
+bottom,
 grids become one column, button pairs stack full width with 8px between, wide tables scroll inside
 their own container or become stacked rows.
 
@@ -353,8 +356,9 @@ accent. Every row is a link or a button, so the keyboard reaches it.
 **Tab bar** (`.tabbar`). The sidebar on a phone: three to five destinations fixed at the bottom,
 each a 24px icon over a 12px label, at least 52 high, with the bottom safe area added below. The
 current one is `--text` with a 2px ink mark along its top edge; the others are `--text-2`. Sections
-past five go in the last tab's page, not in a "More" tab. Pages under it add the bar's height to
-their bottom padding.
+past five go in the last tab's page, not in a "More" tab. `.shell` adds the bar's height to its
+bottom padding, so the bar never covers the end of the page. A page with `viewport-fit=cover` (which
+iOS needs before it reports safe areas) also pads its top bar with `env(safe-area-inset-top)`.
 
 **Top bar.** 56 high, hairline below. Page title at 16/500 on the left, actions on the right with
 the primary last.

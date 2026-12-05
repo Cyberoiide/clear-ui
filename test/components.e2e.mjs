@@ -32,7 +32,8 @@ const helpers = () => {
   const visible = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   window.__h = { parse, over, cr, bgOf, visible };
   // A Delete row with a shortcut, active, so its key cap is measured too.
-  document.querySelector('.menu').insertAdjacentHTML('afterend', '<div class="menu" role="menu" aria-label="Test" style="width:220px"><button class="menu-item menu-item-danger" role="menuitem" data-active>Delete <span class="kbd">⌫</span></button></div>');
+  document.querySelector('.menu').insertAdjacentHTML('afterend', '<div class="menu" role="menu" aria-label="Test" style="width:220px"><button class="menu-item menu-item-danger" role="menuitem" data-active>Delete <span class="kbd">⌫</span></button></div>'
+    + '<div class="menu" role="menu" aria-label="Test hover" style="width:220px"><button class="menu-item" role="menuitem">Duplicate</button><button class="menu-item menu-item-danger" role="menuitem">Delete</button></div>');
 };
 
 async function textContrast(page, label) {
@@ -63,7 +64,7 @@ async function stateContrast(page, label) {
       box.innerHTML = '<input type="checkbox" class="checkbox"><input type="checkbox" class="switch" role="switch">';
       document.querySelector('.content').append(box);
       const [cb, sw] = box.children; const bg = bgOf(box);
-      out[`checkbox on ${surface}`] = cr(over(parse(getComputedStyle(cb).borderTopColor), bg), bg);
+      out[`checkbox on ${surface}`] = cr(over(parse(getComputedStyle(cb).borderTopColor), bgOf(cb)), bg); // the border pixel sits over the box's own fill
       out[`switch off on ${surface}`] = cr(bgOf(sw), bg);
       if (surface === '--bg') { // the knob against its own track, and the mixed checkbox
         const track = bgOf(sw); out['switch knob on off track'] = cr(parse(getComputedStyle(sw, '::after').backgroundColor), track);
@@ -104,6 +105,17 @@ async function clipping(page, label) {
     return out;
   });
   bad.forEach(b => fail(`${label} ${b}`));
+}
+
+// Hovered states keep their text readable (hover fills appear at once: transition 0s).
+async function hoverContrast(page, label) {
+  for (const sel of ['[aria-label="Test hover"] .menu-item-danger', '[aria-label="Test hover"] .menu-item', '.nav-item:not([aria-current])', '.btn-ghost', '.btn-secondary', '.btn-danger', '.command-item:not([aria-selected="true"])', '.table tbody tr']) {
+    const el = page.locator(sel).first(); if (!await el.isVisible()) continue;
+    await el.hover(); await page.waitForTimeout(50);
+    const r = await page.evaluate(s => { const { parse, over, cr, bgOf } = window.__h; const e = document.querySelector(s).matches('tr') ? document.querySelector(s).querySelector('td') : document.querySelector(s); const bg = bgOf(e); return cr(over(parse(getComputedStyle(e).color), bg), bg); }, sel);
+    if (r < 4.5) fail(`${label} hovered ${sel} text ${r.toFixed(2)} < 4.5`);
+  }
+  await page.mouse.move(0, 0);
 }
 
 async function pageOverflow(page, label) {
@@ -148,7 +160,7 @@ for (const [name, media, theme] of [
   ['contrast-light', { contrast: 'more' }, 'light'], ['contrast-dark-os', { contrast: 'more', colorScheme: 'dark' }, null],
 ]) {
   const { ctx, page } = await open({}, media, theme);
-  await textContrast(page, name); await stateContrast(page, name); await clipping(page, name); await tabHitWidth(page, name, 28);
+  await textContrast(page, name); await stateContrast(page, name); await hoverContrast(page, name); await clipping(page, name); await tabHitWidth(page, name, 28);
   if (name === 'contrast-dark-os' && !/a3a3a3/i.test(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--text-3')))) fail('Increase Contrast did not raise --text-3 in dark');
   await shot(page, name); await ctx.close();
 }
@@ -160,11 +172,15 @@ for (const [name, opts, size, ios] of [
   ['text200-320', { viewport: { width: 320, height: 640 } }, '200%'],
   ['ios-large', devices['iPhone 13'], '17px', true], ['ios-ax3', devices['iPhone 13'], '40px', true], ['ios-ax5', devices['iPhone 13'], '53px', true],
   ['ios-ax5-320', devices['iPhone SE'], '53px', true], // iPhone SE is 320 wide
+  ['ipad-large', devices['iPad Pro 11'], '17px', true], ['ipad-ax3', devices['iPad Pro 11'], '40px', true], ['ipad-ax5', devices['iPad Pro 11'], '53px', true],
 ]) {
   const { ctx, page } = await open(opts, null, 'light', size, ios);
   await clipping(page, name); await pageOverflow(page, name);
-  const [bar, pad] = await page.evaluate(() => [document.querySelector('.tabbar').getBoundingClientRect().height, parseFloat(getComputedStyle(document.body).paddingBottom)]);
-  if (bar > pad + 0.5) fail(`${name} tab bar ${bar.toFixed(1)}px covers content (body padding ${pad}px)`);
+  const covered = await page.evaluate(() => { // at the end of the page, nothing sits under the tab bar
+    const bar = document.querySelector('.tabbar'); if (getComputedStyle(bar).display === 'none') return 0;
+    scrollTo(0, document.documentElement.scrollHeight); const main = document.querySelector('main').getBoundingClientRect();
+    return main.bottom - bar.getBoundingClientRect().top; });
+  if (covered > 0.5) fail(`${name} tab bar covers the last ${covered.toFixed(1)}px of the page`);
   await shot(page, name); await ctx.close();
 }
 

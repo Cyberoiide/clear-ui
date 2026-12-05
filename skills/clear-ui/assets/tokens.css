@@ -145,12 +145,16 @@
   .nav-item[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--border-control); }
 }
 
+/* Increase Contrast, light theme only: status text one step darker (5.3:1 or more on every soft fill). */
+@media (prefers-contrast: more) and (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --success: #166534; --warning: #92400e; --danger: #b42318; --info: #1d4ed8; } }
+@media (prefers-contrast: more) { :root[data-theme="light"] { --success: #166534; --warning: #92400e; --danger: #b42318; --info: #1d4ed8; } }
+
 /* iOS: rem starts from the Dynamic Type body size, so the system text-size setting reaches the page.
    -webkit-touch-callout limits it to iOS; macOS Safari would shrink the base to 13px. */
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
   html { font: -apple-system-body; }
   /* Body and controls at the iOS default of 17pt (1rem here), not 14.9. */
-  :root { --text-sm: 0.875rem; --text-base: 1rem; --lh-base: 1.375rem; --text-md: 1.125rem; --lh-md: 1.625rem; }
+  :root { --text-xs: max(0.75rem, 11px); --text-sm: 0.875rem; --text-base: 1rem; --lh-base: 1.375rem; --text-md: 1.125rem; --lh-md: 1.625rem; } /* 11pt is Apple's minimum */
 }
 
 /* ---------- Base ---------- */
@@ -162,6 +166,7 @@ body {
   color: var(--text);
   font: var(--weight-regular) var(--text-base)/var(--lh-base) var(--font-sans);
   overflow-wrap: break-word; /* a long word at a large text size breaks instead of widening the page */
+  container-type: inline-size; /* breakpoints are container queries in rem: unlike media queries, they follow iOS Dynamic Type */
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -286,7 +291,7 @@ label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px
 .dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-6); }
 /* Phones: the pair stacks full width, primary on top. */
-@media (max-width: 50em) { .dialog-actions { flex-direction: column-reverse; } .dialog-actions .btn { width: 100%; } }
+@container (max-width: 50rem) { .dialog-actions { flex-direction: column-reverse; } .dialog-actions .btn { width: 100%; } }
 /* Command menu: one search box over the page (Cmd/Ctrl K), results grouped under small headings, the active row soft-filled.
    The caret stays in the box (role=combobox + aria-activedescendant); arrows move the active option, Enter opens it. */
 .command { width: min(40rem, calc(100vw - 32px)); max-height: min(70vh, 30rem); margin: 13vh auto auto; padding: 0; border: 0; overflow: hidden; background: var(--bg-raised); color: var(--text); border-radius: var(--radius-xl); box-shadow: var(--shadow-dialog); }
@@ -309,7 +314,7 @@ label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px
 .command-note { padding: 12px 8px; color: var(--text-3); font-size: var(--text-sm); }
 .command-foot { display: flex; gap: 16px; min-height: 2.25rem; align-items: center; padding: 0 16px; border-top: 1px solid var(--border); color: var(--text-3); font-size: var(--text-xs); flex: none; }
 .command-foot > span { display: inline-flex; align-items: center; gap: 4px; }
-@media (max-width: 40em) { .command { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); border-radius: 0; } .command .command-item { min-height: 3rem; } .command-foot { display: none; } }
+@container (max-width: 40rem) { .command { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); border-radius: 0; } .command .command-item { min-height: 3rem; } .command-foot { display: none; } }
 .tooltip { padding: 4px 8px; border-radius: var(--radius-sm); background: var(--ink); color: var(--on-ink); font-size: var(--text-xs); line-height: var(--lh-xs); }
 .toast { display: flex; align-items: center; gap: 12px; max-width: 100%; overflow-wrap: anywhere; padding: 10px 14px; background: var(--bg-raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); }
 
@@ -351,7 +356,7 @@ label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px
 .sidebar { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); background: var(--bg-subtle); border-right: 1px solid var(--border); }
 .nav-label { padding: 12px 8px 4px; font-size: var(--text-xs); color: var(--text-3); }
 .nav-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 2rem; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font-family: inherit; text-align: left; font-size: var(--text-base); text-decoration: none; cursor: pointer; transition: background-color var(--dur) var(--ease); }
-.nav-item:hover { background: var(--bg-soft); color: var(--text); transition-duration: 0s; }
+.nav-item:hover { background: var(--bg-soft); transition-duration: 0s; } /* only the current row turns --text */
 .nav-item[aria-current="page"] { background: var(--bg-soft-hover); color: var(--text); font-weight: var(--weight-medium); }
 .nav-item svg { width: 1rem; height: 1rem; flex: none; }
 .nav-item .count { margin-left: auto; font-size: var(--text-xs); color: var(--text-3); font-variant-numeric: tabular-nums; }
@@ -364,12 +369,12 @@ label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px
 .tabbar-item { flex: 1; display: grid; line-height: 1.25; justify-items: center; align-content: center; gap: 2px; min-height: min(3.25rem, 64px); color: var(--text-2); font-size: min(var(--text-xs), 15px); font-weight: var(--weight-medium); text-decoration: none; }
 .tabbar-item svg { width: min(1.5rem, 28px); height: min(1.5rem, 28px); } /* tab titles grow only a little with text size, as on iOS */
 .tabbar-item[aria-current="page"] { color: var(--text); box-shadow: inset 0 2px 0 var(--ink); } /* a mark, not only a colour */
-/* Below 800 (50em, so a larger text setting collapses it sooner): one column, the tab bar instead of the sidebar. */
-@media (max-width: 50em) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
+/* Below 800 at the default text size (50rem: larger text, in the browser or iOS Dynamic Type, collapses it
+   sooner): one column, the tab bar instead of the sidebar. */
+@container (max-width: 50rem) {
+  .shell { grid-template-columns: minmax(0, 1fr); padding-bottom: calc(min(3.25rem, 64px) + 1px + env(safe-area-inset-bottom)); } /* the bar and its top hairline */
   .sidebar { display: none; }
   .tabbar { display: flex; }
-  body:has(> .tabbar) { padding-bottom: calc(min(3.25rem, 64px) + 1px + env(safe-area-inset-bottom)); } /* the bar's height and its top hairline */
 }
 
 /* ---------- Data ---------- */
