@@ -362,7 +362,7 @@ or account, search field with its shortcut, navigation, then secondary groups un
 current row has a `--bg-soft-hover` fill, `--text` colour and weight 500. No coloured bar, no
 accent. Every row is a link or a button, so the keyboard reaches it.
 
-**Tab bar** (`.tabbar`, placed before `.shell` so the keyboard reaches it first). The sidebar on a phone: three to five destinations fixed at the bottom (at the top on an iPad and in a narrow window with a mouse),
+**Tab bar** (`.tabbar`, placed before `.shell` so the keyboard reaches it first). The sidebar on a phone: three to five destinations fixed at the bottom (at the top on an iPad at regular width and in a narrow window with a mouse),
 each a 24px icon over a 12px label (beside it when the bar is at the top, at regular width), at least 52 high, with the bottom safe area added below. The
 current one is `--text` with a 2px ink mark along the edge facing the content (top when the bar is at
 the bottom, bottom when it is at the top); the others are `--text-2`. Sections

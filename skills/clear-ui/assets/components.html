@@ -202,14 +202,15 @@
               </div>
               <div class="command-foot" aria-hidden="true"><span><span class="kbd">↑</span><span class="kbd">↓</span> Move</span><span><span class="kbd">↵</span> Open</span><span><span class="kbd">esc</span> Close</span></div>
             </div>
-            <div class="dialog" style="width:100%">
+            <!-- A real <dialog>: open with showModal() in a product. Shown in place here. -->
+            <dialog class="dialog" open style="position:static;width:100%;margin:0">
               <h3 class="t-heading">Delete invoice INV-0139?</h3>
               <p class="t-small" style="margin-top:8px">The draft and its 4 line items will be removed. This can't be undone.</p>
               <div class="dialog-actions">
                 <button class="btn btn-ghost">Cancel</button>
                 <button class="btn btn-danger-solid">Delete invoice</button>
               </div>
-            </div>
+            </dialog>
             <div class="inline">
               <span class="tooltip">Copy link</span>
               <div class="toast" role="status">Invoice sent to Northwind Traders <button class="btn btn-ghost btn-xs">Undo</button></div>

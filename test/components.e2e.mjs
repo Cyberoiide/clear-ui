@@ -131,6 +131,10 @@ async function clipping(page, label) {
         if (t.width && (t.right > c.right + 1 || t.left < c.left - 1)) { out.push(`"${n.textContent.trim().slice(0, 25)}" runs out of its ${card.className}`); break; }
       }
     }
+    for (const e of document.querySelectorAll('.select')) { if (!visible(e)) continue; // the label never runs under the chevron
+      const a = getComputedStyle(e, '::after'), b = e.getBoundingClientRect(), chevron = b.right - parseFloat(a.right) - parseFloat(a.width);
+      const rg = document.createRange(); rg.selectNodeContents(e); if ([...rg.getClientRects()].some(x => x.right > chevron + 0.5)) out.push(`select "${e.textContent.trim()}" label under its chevron`); }
+    for (const t of document.querySelectorAll('.tabbar-item')) { if (!visible(t)) continue; const r = t.getBoundingClientRect(); if (r.left < -0.5 || r.right > innerWidth + 0.5) { out.push(`tab "${t.textContent.trim()}" off the screen (${Math.round(r.left)}-${Math.round(r.right)} of ${innerWidth})`); break; } }
     for (const bar of document.querySelectorAll('.bar-list .bar')) if (visible(bar) && bar.parentElement.getBoundingClientRect().width < 40) { out.push('bar-list track narrower than 40px'); break; }
     return out;
   });
@@ -227,9 +231,18 @@ async function open(ctxOpts, media, theme, rootFontSize, ios) {
   if (rootFontSize) await page.evaluate(s => { document.documentElement.style.fontSize = s; }, rootFontSize);
   if (ios) await page.addStyleTag({ content: iosTokens });
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
+  if (!await page.evaluate(() => document.fonts.check('14px Inter'))) fail('Inter did not load (rsms.me unreachable?): sizes below are measured in a fallback font');
   return { ctx, page };
 }
 const shot = (page, name) => page.screenshot({ path: `${outDir}/${name}.png`, fullPage: true });
+
+// The dialog class on a real, modal <dialog>: no browser border, the system's text colour.
+for (const theme of ['light', 'dark']) {
+  const { ctx, page } = await open({}, null, theme);
+  const d = await page.evaluate(() => { const d = document.createElement('dialog'); d.className = 'dialog'; d.textContent = 'Delete?'; document.body.append(d); d.showModal(); const c = getComputedStyle(d); const t = getComputedStyle(document.body).color; const r = [c.borderTopWidth, c.color === t]; d.close(); return r; });
+  if (d[0] !== '0px' || !d[1]) fail(`${theme}: a modal <dialog class="dialog"> keeps the browser's border or text colour (${d})`);
+  await ctx.close();
+}
 
 // Colour modes at desktop width.
 for (const [name, media, theme] of [
@@ -246,7 +259,7 @@ for (const [name, media, theme] of [
 for (const [name, opts, size, ios] of [
   ['text200-1024', { viewport: { width: 1024, height: 900 } }, '200%'], ['text200-1280', { viewport: { width: 1280, height: 900 } }, '200%'],
   ['text200-1440', {}, '200%'], ['text200-phone', { viewport: { width: 390, height: 844 } }, '200%'],
-  ['text200-320', { viewport: { width: 320, height: 640 } }, '200%'],
+  ['text200-320', { viewport: { width: 320, height: 640 } }, '200%'], ['window-390', { viewport: { width: 390, height: 700 } }, null],
   ['ios-large', devices['iPhone 13'], '17px', true], ['ios-ax3', devices['iPhone 13'], '40px', true], ['ios-ax5', devices['iPhone 13'], '53px', true],
   ['ios-ax5-320', devices['iPhone SE'], '53px', true], // iPhone SE is 320 wide
   ['ipad-mini', devices['iPad Mini'], '17px', true], ['ipad-landscape-ax1', devices['iPad Pro 11 landscape'], '28px', true], ['ipad-landscape-ax3', devices['iPad Pro 11 landscape'], '40px', true], ['ipad-mini-landscape-ax1', devices['iPad Mini landscape'], '28px', true], ['ipad-large', devices['iPad Pro 11'], '17px', true], ['ipad-ax3', devices['iPad Pro 11'], '40px', true], ['ipad-ax5', devices['iPad Pro 11'], '53px', true],
