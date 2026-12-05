@@ -109,12 +109,17 @@ async function clipping(page, label) {
 
 // Hovered states keep their text readable (hover fills appear at once: transition 0s).
 async function hoverContrast(page, label) {
-  for (const sel of ['[aria-label="Test hover"] .menu-item-danger', '[aria-label="Test hover"] .menu-item', '.nav-item:not([aria-current])', '.btn-ghost', '.btn-secondary', '.btn-danger', '.command-item:not([aria-selected="true"])', '.table tbody tr']) {
+  // A command list with no active row, so its hover fill shows, and its meta text is measured.
+  await page.evaluate(() => { const l = document.querySelector('.command-list').cloneNode(true); l.id = 'hover-list'; l.querySelectorAll('[aria-selected]').forEach(e => e.setAttribute('aria-selected', 'false')); l.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); document.querySelector('.command').after(l); });
+  for (const sel of ['[aria-label="Test hover"] .menu-item-danger', '[aria-label="Test hover"] .menu-item', 'a.nav-item:not([aria-current])', '.btn-ghost', '.btn-secondary', '.btn-danger', '#hover-list .command-item', '.table tbody tr']) {
     const el = page.locator(sel).first(); if (!await el.isVisible()) continue;
     await el.hover(); await page.waitForTimeout(50);
-    const r = await page.evaluate(s => { const { parse, over, cr, bgOf } = window.__h; const e = document.querySelector(s).matches('tr') ? document.querySelector(s).querySelector('td') : document.querySelector(s); const bg = bgOf(e); return cr(over(parse(getComputedStyle(e).color), bg), bg); }, sel);
+    const r = await page.evaluate(s => { const { parse, over, cr, bgOf } = window.__h; const root = document.querySelector(s); let worst = 99;
+      for (const e of [root, ...root.querySelectorAll('*')]) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const bg = bgOf(e); worst = Math.min(worst, cr(over(parse(getComputedStyle(e).color), bg), bg)); }
+      return worst; }, sel);
     if (r < 4.5) fail(`${label} hovered ${sel} text ${r.toFixed(2)} < 4.5`);
   }
+  await page.evaluate(() => document.getElementById('hover-list').remove());
   await page.mouse.move(0, 0);
 }
 
@@ -176,11 +181,16 @@ for (const [name, opts, size, ios] of [
 ]) {
   const { ctx, page } = await open(opts, null, 'light', size, ios);
   await clipping(page, name); await pageOverflow(page, name);
+  const split = await page.evaluate(() => [...document.querySelectorAll('.stat-value, .bar-list .num')].filter(window.__h.visible).filter(e => { const rg = document.createRange(); rg.selectNodeContents(e); return new Set([...rg.getClientRects()].map(r => Math.round(r.top))).size > 1; }).map(e => e.textContent.trim()));
+  if (split.length) fail(`${name} amount broken across lines: ${split.join(', ')}`);
+  const pinned = await page.evaluate(() => { const bar = document.querySelector('.tabbar'); if (getComputedStyle(bar).display === 'none') return true; scrollTo(0, 0); const b = bar.getBoundingClientRect(); return Math.abs(b.bottom - innerHeight) < 1 || b.top === 0; });
+  if (!pinned) fail(`${name} tab bar is pinned to neither edge of the screen`);
+  if (name.startsWith('ipad-large') && !await page.locator('.sidebar').isVisible()) fail(`${name}: a portrait iPad at the default text size lost its sidebar`);
   const covered = await page.evaluate(() => { // at the end of the page, nothing sits under the tab bar
     const bar = document.querySelector('.tabbar'); if (getComputedStyle(bar).display === 'none') return 0;
-    scrollTo(0, document.documentElement.scrollHeight); const main = document.querySelector('main').getBoundingClientRect();
-    return main.bottom - bar.getBoundingClientRect().top; });
-  if (covered > 0.5) fail(`${name} tab bar covers the last ${covered.toFixed(1)}px of the page`);
+    scrollTo(0, 0); if (bar.getBoundingClientRect().top === 0) return bar.getBoundingClientRect().bottom - document.querySelector('main').getBoundingClientRect().top; // bar at the top (mouse)
+    scrollTo(0, document.documentElement.scrollHeight); return document.querySelector('main').getBoundingClientRect().bottom - bar.getBoundingClientRect().top; });
+  if (covered > 0.5) fail(`${name} tab bar covers ${covered.toFixed(1)}px of the page`);
   await shot(page, name); await ctx.close();
 }
 
@@ -190,10 +200,17 @@ for (const [name, opts, size, ios] of [
   const { ctx, page } = await open({ ...devices['iPhone 13'] }, null, 'light');
   if (!await page.locator('.tabbar').isVisible()) fail('touch: no tab bar on a phone');
   if (await page.locator('.sidebar').isVisible()) fail('touch: sidebar still shown on a phone');
+  if (!await page.locator('.topbar [aria-label="Search"]').isVisible()) fail('touch: search not reachable on a phone');
   await targets(page, 'touch'); await clipping(page, 'touch'); await tabHitWidth(page, 'touch', 44); await pageOverflow(page, 'touch');
   await shot(page, 'touch'); await ctx.close();
 }
 {
+  { // a narrow desktop window: the bar goes to the top, never the window's bottom edge
+    const { ctx, page } = await open({ viewport: { width: 720, height: 800 } }, null, 'light');
+    const top = await page.evaluate(() => { const b = document.querySelector('.tabbar'); return getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().top === 0 && document.querySelector('.topbar').getBoundingClientRect().top >= b.getBoundingClientRect().bottom - 0.5; });
+    if (!top) fail('narrow desktop window: tab bar is not at the top, above the top bar');
+    await pageOverflow(page, 'narrow desktop'); await clipping(page, 'narrow desktop'); await ctx.close();
+  }
   const { ctx, page } = await open({}, null, 'light');
   if (await page.locator('.tabbar').isVisible()) fail('desktop: tab bar shown');
   const small = await page.evaluate(() => [...document.querySelectorAll('label:has(> .checkbox, > .switch)')].filter(window.__h.visible).map(e => e.getBoundingClientRect().height).filter(h => h < 24));

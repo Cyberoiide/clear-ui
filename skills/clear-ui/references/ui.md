@@ -223,10 +223,11 @@ gap before reaching for a divider or a box.
 640. Dialogs 480. Marketing container 1120 to 1280 with 24px gutters. Product content can run full
 width for tables and lists, but text and forms inside it keep their own maximum.
 
-**Breakpoints.** 640, 800, 1120, 1440 at the default text size, written as container queries on
-`<body>` in `rem` (40rem, 50rem, 70rem, 90rem), so a larger text setting reaches them sooner. A
+**Breakpoints.** 640, 752, 1120, 1440 at the default text size, written as container queries on
+`<body>` in `rem` (40rem, 47rem, 70rem, 90rem), so a larger text setting reaches them sooner. (On
+iOS 1rem is 17px: 47rem is 799, so a portrait iPad keeps its sidebar.) A
 media query in `em` would not do: it always counts the browser's 16px and never sees iOS Dynamic
-Type. Below 800 (`tokens.css` does this for `.shell`): the sidebar becomes a `.tabbar` at the
+Type. Below 47rem (`tokens.css` does this for `.shell`): the sidebar becomes a `.tabbar` at the
 bottom,
 grids become one column, button pairs stack full width with 8px between, wide tables scroll inside
 their own container or become stacked rows.
@@ -356,9 +357,13 @@ accent. Every row is a link or a button, so the keyboard reaches it.
 **Tab bar** (`.tabbar`). The sidebar on a phone: three to five destinations fixed at the bottom,
 each a 24px icon over a 12px label, at least 52 high, with the bottom safe area added below. The
 current one is `--text` with a 2px ink mark along its top edge; the others are `--text-2`. Sections
-past five go in the last tab's page, not in a "More" tab. `.shell` adds the bar's height to its
-bottom padding, so the bar never covers the end of the page. A page with `viewport-fit=cover` (which
-iOS needs before it reports safe areas) also pads its top bar with `env(safe-area-inset-top)`.
+past five go in the last tab's page, not in a "More" tab. Nothing the sidebar offered goes missing:
+search and the workspace switcher move into the top bar as `.narrow-only` icon buttons, and Settings
+becomes a tab or a row on the last tab's page. With a mouse or trackpad (a narrow desktop window)
+the bar sits at the top instead, since a window's bottom edge can be off screen. `.shell` adds the bar's height to its
+bottom padding, so the bar never covers the end of the page. With `viewport-fit=cover` (which iOS needs
+before it reports safe areas), the sidebar, top bar, content, tab bar and full-screen command menu
+already keep clear of the notch and home indicator on every edge.
 
 **Top bar.** 56 high, hairline below. Page title at 16/500 on the left, actions on the right with
 the primary last.
@@ -378,7 +383,8 @@ trailing status or action.
 **Badge.** 22 high, pill, 12px, weight 500, `--bg-soft` fill with `--text-2` text. Status badges use
 the status colour on its soft background, with an optional 6px dot.
 
-**Stat.** A 13px label in `--text-2` and the value at 24/600 with tabular figures. A delta, when
+**Stat.** A 13px label in `--text-2` and the value at 24/600 with tabular figures (capped at 11vw on
+phones, so an amount never breaks across lines). A delta, when
 there is one, is a small status-coloured number next to it. Use stats when the numbers are what the
 user came for, not as a default page header.
 
@@ -392,7 +398,8 @@ value and gives its row below the hover fill; the other marks keep their colour.
 library only when the chart needs zoom, many series or live data.
 
 - **Bar list** (`.bar-list`): rows of name, bar, number. Bars are 24 high and their width is the
-  share of the largest value. Use it for amounts per category and for funnel stages.
+  share of the largest value. Below 40rem, or at large text, the name takes its own line and the bar
+  and number share the line under it; at the very largest sizes each gets its own line. Use it for amounts per category and for funnel stages.
 - **Timeline** (`.timeline`): a 40 high track with intervals positioned by start and length, an
   axis of evenly spaced labels below (`.timeline-axis`), and a 1px ink line for now. An interval too
   narrow for its label shows it in the tooltip and in the rows below, since touch has no hover; the
