@@ -11,7 +11,11 @@ const fail = (m) => { failures++; console.log('FAIL', m); };
 
 // Runs in the page: contrast helpers.
 const helpers = () => {
-  const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; };
+  const parse = (c) => {
+    let m = c.match(/rgba?\(([^)]+)\)/); if (m) { const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; }
+    m = c.match(/color\(srgb ([^)]+)\)/); if (m) { const p = m[1].split(/[ /]+/).filter(Boolean).map(Number); return [p[0] * 255, p[1] * 255, p[2] * 255, p[3] ?? 1]; } // color-mix() results
+    return null;
+  };
   const over = (f, b) => [0,1,2].map(i => f[i]*f[3] + b[i]*(1-f[3])).concat(1);
   const L = (c) => { const [r,g,b] = c.slice(0,3).map(v => { v /= 255; return v <= 0.03928 ? v/12.92 : ((v+0.055)/1.055)**2.4; }); return 0.2126*r + 0.7152*g + 0.0722*b; };
   const cr = (a, b) => { const x = L(a), y = L(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
@@ -45,6 +49,9 @@ async function stateContrast(page, label) {
     { const bg = bgOf(cb.parentElement); out.checkboxOutline = cr(over(parse(getComputedStyle(cb).borderTopColor), bg), bg); }
     const sw = document.createElement('input'); sw.type = 'checkbox'; sw.className = 'switch'; document.querySelector('.content').append(sw);
     out.switchOffTrack = cr(bgOf(sw), bgOf(sw.parentElement));
+    const seg = document.querySelector('.segmented button[aria-pressed="true"]'); const ring = getComputedStyle(seg).boxShadow.match(/(rgba?\([^)]+\)|color\([^)]+\))/)[0];
+    { const track = bgOf(seg.parentElement); out.segmentRing = cr(over(parse(ring), track), track); }
+    cb.indeterminate = true; out.indeterminateDiffers = getComputedStyle(cb).backgroundColor !== getComputedStyle(sw).backgroundColor ? 99 : 0; // dash on ink, not empty
     cb.remove(); sw.remove();
     return out;
   });
@@ -52,15 +59,19 @@ async function stateContrast(page, label) {
 }
 
 async function clipping(page, label) {
-  const bad = await page.evaluate(() => [...document.querySelectorAll('.btn,.menu-item,.nav-item,.tab,.badge,.kbd,.command-item,.input,.select,.segmented button,.topbar,.avatar,.toast,.tooltip,.command-group,.command-input')]
+  const bad = await page.evaluate(() => [...document.querySelectorAll('.btn,.menu-item,.nav-item,.tab,.badge,.kbd,.command-item,.input,.select,.segmented button,.topbar,.avatar,.toast,.tooltip,.command-group,.command-input,.tabbar-item')]
     .filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
-    .filter(e => e.scrollHeight > e.clientHeight + 1 || (e.scrollWidth > e.clientWidth + 1 && !e.matches('.command-input,.input,.select,.tab')))
+    .filter(e => { // text box past the element's box = clipped or overlapping; scrollWidth would count hit-area pseudo-elements
+      if (e.scrollHeight > e.clientHeight + 1) return true;
+      if (e.matches('.command-input,.input')) return false;
+      const rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect(), b = e.getBoundingClientRect();
+      return t.width > 0 && (t.right > b.right + 1 || t.left < b.left - 1); })
     .map(e => `${e.className} "${e.textContent.trim().slice(0,25)}" ${e.scrollWidth}x${e.scrollHeight} in ${e.clientWidth}x${e.clientHeight}`));
   bad.forEach(b => fail(`${label} clipped ${b}`));
 }
 
 async function targets(page, label) {
-  const bad = await page.evaluate(() => [...document.querySelectorAll('.btn,.menu-item,.nav-item,.tab,.command-item,.input,.select,.segmented button,.composer textarea,label:has(> .checkbox, > .switch)')]
+  const bad = await page.evaluate(() => [...document.querySelectorAll('.btn,.menu-item,.nav-item,.tab,.command-item,.input,.select,.segmented button,.composer textarea,.tabbar-item,label:has(> .checkbox, > .switch)')]
     .filter(e => e.getClientRects().length).map(e => [e, e.getBoundingClientRect()])
     .filter(([, r]) => r.height < 43.5).map(([e, r]) => `${e.className || e.tagName} "${e.textContent.trim().slice(0,20)}" ${r.height.toFixed(1)}px`));
   bad.forEach(b => fail(`${label} target ${b}`));
@@ -81,8 +92,10 @@ async function open(ctxOpts, media, theme, setup) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 1100 }, ...ctxOpts });
   const page = await ctx.newPage();
   if (media) await page.emulateMedia(media);
-  if (theme) await page.addInitScript(t => document.documentElement.dataset.theme = t, theme); // before load: no theme transition to wait on
+  // Set the theme as <html> is parsed, so there is no theme transition to wait on (<html> doesn't exist yet when init scripts run).
+  if (theme) await page.addInitScript(t => new MutationObserver((_, o) => { if (document.documentElement) { document.documentElement.dataset.theme = t; o.disconnect(); } }).observe(document, { childList: true }), theme);
   await page.goto(page_url); await page.evaluate(helpers);
+  if (theme && await page.evaluate(() => document.documentElement.dataset.theme) !== theme) fail(`theme ${theme} not applied`);
   if (setup) await page.evaluate(setup);
   await page.waitForTimeout(400); // let the 150ms colour transitions settle after a theme switch
   await page.evaluate(() => document.fonts.ready);
@@ -115,6 +128,7 @@ for (const [name, ctxOpts, media, theme] of runs) {
 }
 { // touch
   const { ctx, page } = await open({ ...devices['iPhone 13'] }, null, 'light');
+  if (!await page.locator('.tabbar').isVisible()) fail('touch: no tab bar on a phone');
   await targets(page, 'touch'); await clipping(page, 'touch'); await tabHitWidth(page, 'touch'); await pageOverflow(page, 'touch'); await page.screenshot({ path: `${outDir}/touch.png`, fullPage: true }); await ctx.close();
 }
 { // forced colours

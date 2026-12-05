@@ -2,8 +2,9 @@
 
 Apply this once the structure from Part 1 is agreed. The system is black ink on white, with hairline
 borders, one filled button per screen, and colour used only to report status or to tell chart
-categories apart. Every value below is in
-`assets/tokens.css` as a CSS variable and a reference class; `assets/components.html` shows them all
+categories apart. Every colour, size and component value below is in
+`assets/tokens.css` as a CSS variable and a reference class (motion and behaviour are described here
+for the implementation to follow); `assets/components.html` shows them all
 on one page, in light and dark.
 
 Where the values come from: measured CSS of Linear, ChatGPT, Mistral and Alan. The evidence is
@@ -183,10 +184,13 @@ and large numbers. Nothing heavier. Emphasis in a sentence is 500, not bold.
 
 Rules:
 
-- A product screen needs three or four sizes. If a fifth appears, merge two.
+- A product screen needs three or four sizes for its content. Meta, badges, key caps and avatars
+  share `--text-xs`, the smallest step. If a fifth content size appears, merge two.
 - Tracking tightens as size grows and is zero at 14px and below. Never add positive tracking.
 - Sentence case everywhere, including buttons, headings and table headers. No uppercase labels.
-  One exception: the native menu bar of a Mac app uses title case ("Save As…"), as every Mac app does.
+  One exception: the native menu bar and native context menus of a Mac app (drawn by macOS in Tauri
+  or Electron) use title case ("Save As…"), as every Mac app does. The web content stays sentence
+  case; that difference is the price of one voice across web and desktop.
 - Body lines stay under about 75 characters; set a `max-width` in `ch` on paragraphs.
 - Numbers in tables and stats use `font-variant-numeric: tabular-nums` and align right.
 - Headings use `text-wrap: balance`; paragraphs `text-wrap: pretty`.
@@ -217,7 +221,7 @@ gap before reaching for a divider or a box.
 640. Dialogs 480. Marketing container 1120 to 1280 with 24px gutters. Product content can run full
 width for tables and lists, but text and forms inside it keep their own maximum.
 
-**Breakpoints.** 640, 800, 1120, 1440. On phones: the sidebar becomes a drawer or bottom tabs,
+**Breakpoints.** 640, 800, 1120, 1440. Below 800: the sidebar becomes a `.tabbar` at the bottom,
 grids become one column, button pairs stack full width with 8px between, wide tables scroll inside
 their own container or become stacked rows.
 
@@ -292,7 +296,10 @@ States:
 Rules:
 
 - One primary per screen. In a dialog, the primary is on the right and Cancel is a ghost button to
-  its left.
+  its left. When a list is empty, the empty state's button is the screen's primary; drop the top-bar
+  primary if it does the same thing.
+- In a destructive dialog, focus starts on Cancel and Return does not delete: the red button needs a
+  click, or Tab then Space.
 - The label says what happens: "Send invoice", "Add a client". No arrows or icons added for
   decoration; an icon is there only if it helps recognition.
 - Icon-only buttons are square (`btn-icon`) and carry an `aria-label` and a tooltip.
@@ -313,12 +320,16 @@ horizontal padding, 14px text, `--border-strong`. Use 32 (`input-sm`) in toolbar
 - **Error:** red border, and the hint is replaced by a red message that says how to fix it.
 - **Disabled:** `--bg-soft` fill and placeholder-coloured text.
 
-**Checkbox** 16px, 4px radius, a `--border-control` outline, ink when checked. **Switch** 32×20, a
+**Checkbox** 16px, 4px radius, a `--border-control` outline, ink with a tick when checked, ink with
+a dash when mixed (`:indeterminate`), 45% opacity when disabled. **Switch** 32×20, a
 `--border-control` track when off, ink when on, with `role="switch"` so it is announced as one. Wrap either in its `<label>`: the label is the hit
 area, 44 high on touch. Use a switch for settings
 that apply immediately, and a checkbox for choices submitted with a form. **Segmented control** for
-two to four mutually exclusive views: a soft track with the selected segment raised in white.
-**Select** is a button that looks like the input (or a ghost button, in a toolbar) with a chevron,
+two to four mutually exclusive views: a soft track with the selected segment raised in white
+(`--bg-selected`, lighter than the track in dark too) inside a `--border-control` ring, so the
+choice is seen at 3:1.
+**Select** is a button that looks like the input (or a ghost button, in a toolbar) with a chevron in
+`--text-3` (its label wraps rather than truncates),
 and opens the product's own menu (section 9) with a tick on the current choice. Do not use a native
 `<select>`: styling reaches only its closed state, and the browser draws its open list in system
 grey with square corners, next to menus that follow these rules. With more than about eight options,
@@ -333,7 +344,13 @@ ones. Validate when the user leaves a field, not on every keystroke.
 or account, search field with its shortcut, navigation, then secondary groups under a 12px label in
 `--text-3` (sentence case). Rows are 32 high, 8px radius, 16px icon, 14px label in `--text-2`. The
 current row has a `--bg-soft-hover` fill, `--text` colour and weight 500. No coloured bar, no
-accent.
+accent. Every row is a link or a button, so the keyboard reaches it.
+
+**Tab bar** (`.tabbar`). The sidebar on a phone: three to five destinations fixed at the bottom,
+each a 24px icon over a 12px label, at least 52 high, with the bottom safe area added below. The
+current one is `--text` with a 2px ink mark along its top edge; the others are `--text-2`. Sections
+past five go in the last tab's page, not in a "More" tab. Pages under it add the bar's height to
+their bottom padding.
 
 **Top bar.** 56 high, hairline below. Page title at 16/500 on the left, actions on the right with
 the primary last.
@@ -394,11 +411,13 @@ configure it to these rules instead of keeping its defaults:
 2px ink underline.
 
 **Menu and popover.** `--bg-raised`, 12px radius, 4px padding, `--shadow-float`. Items 32 high, 8px
-radius, 8px padding, soft fill on pointer hover. The row the arrow keys are on (`data-active`) is
+radius, 8px padding. The row the arrow keys are on (`data-active`) is
 filled with ink and its text turns white, the way macOS fills it with the accent: a soft fill is
 1.1:1 on white and cannot be seen. Shortcuts sit at the right in key caps. An item that asks for
 more before it acts (opens a dialog or a form) ends with an ellipsis: "Rename…". Destructive items
 (`.menu-item-danger`) are red and last, after a separator; their active row is filled red.
+Moving the pointer moves `data-active` too, so there is one highlight, as in macOS; the soft hover
+fill shows only while no row is active.
 
 **Command menu** (`.command`). One search box over the page, opened by Cmd/Ctrl K from anywhere and
 by a "Search" row with its key cap at the top of the sidebar (an icon button in the phone top bar).
@@ -406,15 +425,15 @@ A modal dialog 13vh from the top, up to 640 wide and 480 high, `--bg-raised`, 12
 `--shadow-dialog`, over a lighter backdrop than a dialog (black at 20%) so the page stays readable.
 The input is 48 high with no border, 16px text and a hairline below; results sit under 12px group
 headings in `--text-3` ("Your tickets", "Everyone · from Linear"). Rows are 40 high, 8px radius:
-icon, a fixed-width ID column in `--text-3`, the label, and at the right one fact in `--text-3`
+icon, a fixed-width ID column (`.command-id`) in `--text-3`, the label, and at the right one fact in `--text-3`
 that answers the question the user brings, usually where the item lives ("Sprint 12 · Next",
 "Alex Doe · Todo"). The caret stays in the box: arrows move the active row (`aria-selected`, ink
 fill like a menu's), Enter opens it, Esc closes. The input is a `role="combobox"` whose
 `aria-activedescendant` names the active `role="option"` inside a `role="listbox"`, each heading
-labelling a `role="group"`; without that a screen reader hears nothing as the arrows move. A footer with key caps teaches the keys; drop it on touch. With
-nothing typed, show what moved last instead of an empty box. Results that need the server appear
+labelling a `role="group"`; without that a screen reader hears nothing as the arrows move. A footer
+with key caps teaches the keys; drop it on touch. With nothing typed, show what moved last instead of an empty box. Results that need the server appear
 under their own heading with "Searching…" while they load, so local results never wait. On a phone
-it fills the screen with 48-high rows. Opening a result shows it beside the current page (see
+it fills the screen, inside the safe areas, with 48-high rows. Opening a result shows it beside the current page (see
 "Command menu" in `ux.md` section 8) instead of navigating away.
 
 **Picker menu.** A menu whose items are choices, not commands: each item is
@@ -424,11 +443,14 @@ button sits in the lower half of the viewport (a composer pinned to the bottom o
 limit its height to the space on that side and let it scroll.
 
 **Dialog.** Up to 480 wide, 20px radius, 24px padding, `--shadow-dialog`, over a backdrop of black
-at 40%. A title that names the decision, one or two sentences, and buttons at the bottom right.
+at 40%. A title that names the decision, one or two sentences, and buttons at the bottom right; on
+a phone they stack full width, primary on top.
 Use dialogs for decisions that must interrupt; use a side panel or a page for editing.
 
-**Toast.** `--bg-raised`, 12px radius, `--shadow-float`, bottom centre or bottom right. One line,
-with an Undo action when the action can be reversed.
+**Toast.** `--bg-raised`, 12px radius, `--shadow-float`, bottom centre or bottom right, above the
+bottom safe area. One line, with an Undo action when the action can be reversed. It is a
+`role="status"` region, so screen readers announce it; it stays at least 6 seconds and waits while
+the pointer or focus is on it, and Cmd/Ctrl Z does the same Undo after it has gone.
 
 **Tooltip.** Ink background, 12px text, 6px radius, 4×8 padding. For naming icon buttons and showing
 shortcuts, never for information the user needs.
@@ -438,11 +460,11 @@ characters per line, and a 40px primary button. No illustration needed.
 
 **Conversation.** A 768 column. The user's turn is a right-aligned bubble (`--bg-soft`, 20px radius,
 10×16 padding, at most 70% wide). The answer has no bubble and reads as page text at 16/26. 32px
-between turns. The composer is fixed at the bottom of the column: `--bg-raised`, `--border-strong`,
+between turns. The composer is fixed at the bottom of the column, above the bottom safe area: `--bg-raised`, `--border-strong`,
 20px radius, 10px padding, with secondary controls on the left and a round 32px ink send button on
 the right.
 
-**Key cap.** 20 high, 11px, 4px radius, hairline border, `--bg-subtle`.
+**Key cap.** 20 high, 12px, 4px radius, hairline border, `--bg-subtle`.
 
 **Loading.** Skeleton blocks in `--bg-soft` that match the final layout, or a 16px spinner inside the
 control that triggered the wait. No full-page spinners after the first load.
@@ -564,7 +586,8 @@ Look at a screenshot of the result, at desktop and phone width, in light and dar
    A screen that is only read, such as a dashboard, has none: do not invent an action to fill the slot.
 2. Covering every status colour and chart mark, is the screen only black, white and grey?
 3. Do static surfaces have borders without shadows, and floating ones shadows without borders?
-4. Are there four text sizes or fewer, weights 400/500/600 only, no uppercase labels?
+4. Are there four content sizes or fewer (meta, badges and key caps share 12px), weights
+   400/500/600 only, no uppercase labels?
 5. Are all gaps on the 4px grid, and do related things sit closer than unrelated ones?
 6. Do controls have the fixed heights and matching radii from the tables?
 7. Can everything be reached and seen with the keyboard, with a visible focus outline?

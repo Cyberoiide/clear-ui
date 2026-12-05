@@ -17,6 +17,8 @@
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
   .card.flush { padding: 0; overflow-x: auto; } /* a wide table scrolls inside its own card on phones */
+  .tabbar { display: none; }
+  @media (max-width: 800px) { .tabbar { display: flex; } body { padding-bottom: calc(3.25rem + env(safe-area-inset-bottom)); } }
   @media (max-width: 800px) { .shell, .grid-3, .grid-2 { grid-template-columns: minmax(0, 1fr); } .sidebar { display: none; } } /* minmax(0, …): a wide table scrolls in its card, not the page */
 </style>
 </head>
@@ -24,11 +26,11 @@
 <div class="shell">
 
   <nav class="sidebar" aria-label="Main">
-    <div class="nav-item" style="color:var(--text); font-weight:500"><span class="avatar">A</span> Acme Studio</div>
-    <div class="nav-item" style="margin:4px 0 8px; background:var(--bg); box-shadow:inset 0 0 0 1px var(--border)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <button class="nav-item" style="color:var(--text); font-weight:500" aria-haspopup="menu"><span class="avatar">A</span> Acme Studio</button>
+    <button class="nav-item" style="margin:4px 0 8px; background:var(--bg); box-shadow:inset 0 0 0 1px var(--border)" aria-keyshortcuts="Meta+K">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       Search <span class="kbd" style="margin-left:auto">⌘K</span>
-    </div>
+    </button>
     <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> Home</a>
     <a class="nav-item" href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l4 4v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg> Invoices <span class="count">12</span></a>
     <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg> Clients</a>
@@ -148,7 +150,9 @@
               <span class="hint">Optional. The client sees this.</span>
             </div>
             <label class="inline"><input type="checkbox" class="checkbox" checked> Send a copy to me</label>
-            <label class="inline"><input type="checkbox" class="switch" role="switch" checked> Remind the client 3 days before the due date</label>
+            <label class="inline"><input type="checkbox" class="checkbox"> Remind the client 3 days before the due date</label>
+            <!-- A switch applies at once, so it lives in a settings row, not in a form that is submitted. -->
+            <div class="card flush"><label class="row" style="justify-content:space-between; border-bottom:0">Email me when an invoice is paid <input type="checkbox" class="switch" role="switch" checked></label></div>
             <div class="inline">
               <div class="segmented"><button aria-pressed="true">Monthly</button><button aria-pressed="false">Yearly</button></div>
             </div>
@@ -156,13 +160,13 @@
 
           <div class="group">
             <h2 class="t-heading">Floating surfaces</h2>
-            <div class="menu" style="width:220px">
-              <!-- data-active marks the row the arrow keys are on: ink, so it can be seen. -->
-              <div class="menu-item" data-active>Open <span class="kbd">↵</span></div>
-              <div class="menu-item">Duplicate <span class="kbd">D</span></div>
-              <div class="menu-item">Download PDF</div>
-              <div class="menu-sep"></div>
-              <div class="menu-item menu-item-danger">Delete</div>
+            <div class="menu" role="menu" aria-label="Invoice actions" style="width:220px">
+              <!-- data-active marks the row the arrow keys (or the pointer) are on: ink, so it can be seen. -->
+              <button class="menu-item" role="menuitem" data-active>Open <span class="kbd">↵</span></button>
+              <button class="menu-item" role="menuitem">Duplicate <span class="kbd">D</span></button>
+              <button class="menu-item" role="menuitem">Rename…</button>
+              <div class="menu-sep" role="separator"></div>
+              <button class="menu-item menu-item-danger" role="menuitem">Delete</button>
             </div>
             <div>
               <button class="select" aria-haspopup="menu" aria-label="Team: Core" style="width:220px">Core</button>
@@ -178,12 +182,12 @@
               <div class="command-list" id="cmd-list" role="listbox" aria-label="Results">
                 <div role="group" aria-labelledby="cmd-g1">
                   <div class="command-group" id="cmd-g1">Your invoices</div>
-                  <div class="command-item" id="cmd-1" role="option" aria-selected="true"><span class="command-label">INV-0139 · Northwind Traders</span><span class="command-meta">Draft</span></div>
-                  <div class="command-item" id="cmd-2" role="option" aria-selected="false"><span class="command-label">INV-0131 · Contoso</span><span class="command-meta">Paid · 12 Nov</span></div>
+                  <div class="command-item" id="cmd-1" role="option" aria-selected="true"><span class="command-id">INV-0139</span><span class="command-label">Northwind Traders</span><span class="command-meta">Draft</span></div>
+                  <div class="command-item" id="cmd-2" role="option" aria-selected="false"><span class="command-id">INV-0131</span><span class="command-label">Contoso</span><span class="command-meta">Paid · 12 Nov</span></div>
                 </div>
                 <div role="group" aria-labelledby="cmd-g2">
                   <div class="command-group" id="cmd-g2">Everyone</div>
-                  <div class="command-item" id="cmd-3" role="option" aria-selected="false"><span class="command-label">INV-0127 · Fabrikam</span><span class="command-meta">Marie · Overdue</span></div>
+                  <div class="command-item" id="cmd-3" role="option" aria-selected="false"><span class="command-id">INV-0127</span><span class="command-label">Fabrikam</span><span class="command-meta">Marie · Overdue</span></div>
                 </div>
               </div>
               <div class="command-foot" aria-hidden="true"><span><span class="kbd">↑</span><span class="kbd">↓</span> Move</span><span><span class="kbd">↵</span> Open</span><span><span class="kbd">esc</span> Close</span></div>
@@ -198,7 +202,7 @@
             </div>
             <div class="inline">
               <span class="tooltip">Copy link</span>
-              <div class="toast">Invoice sent to Northwind Traders <button class="btn btn-ghost btn-xs">Undo</button></div>
+              <div class="toast" role="status">Invoice sent to Northwind Traders <button class="btn btn-ghost btn-xs">Undo</button></div>
             </div>
           </div>
         </section>
@@ -232,5 +236,12 @@
     </div>
   </main>
 </div>
+
+<nav class="tabbar" aria-label="Main">
+  <a class="tabbar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a class="tabbar-item" href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Invoices</a>
+  <a class="tabbar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>Clients</a>
+  <a class="tabbar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg>Reports</a>
+</nav>
 </body>
 </html>
