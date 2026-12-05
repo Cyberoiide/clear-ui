@@ -160,14 +160,15 @@ In an app shipped in a native shell on Apple platforms (Tauri, Electron, Capacit
 stack first: it gets the system's optical sizes, tracking and Bold Text setting for free.
 
 **Sizes are in rem.** Type, line heights and control heights are in `rem`, so they follow the
-reader's text-size setting; the pixel values in this file are what they come to at the default
+reader's text-size setting (on touch screens a control is 44 high, or one line of its text plus 12
+when that is taller, so large text grows the label and not the padding); the pixel values in this file are what they come to at the default
 16px. Controls have a minimum height, not a fixed one, and their labels wrap instead of clipping.
 On iOS, `tokens.css` starts `rem` from the Dynamic Type body size, so the system text size reaches
 the page, and sets body and controls to 1rem: 17px at the default setting, Apple's default, with
 secondary text at 15 and headings at 19. Phone rows are a little denser for it.
 
-**Weights.** 400 for text, 500 for labels, buttons, navigation and headings, 600 for the page title
-and large numbers. Nothing heavier. Emphasis in a sentence is 500, not bold.
+**Weights.** 400 for text, 500 for labels, buttons, navigation, headings and the top bar's page title,
+600 for in-page titles and large numbers. Nothing heavier. Emphasis in a sentence is 500, not bold.
 
 **Scale.** Product screens use the first seven steps; marketing pages add the last two.
 
@@ -178,7 +179,7 @@ and large numbers. Nothing heavier. Emphasis in a sentence is 500, not bold.
 | `--text-base` | 14 / 20 | 400 | 0 | Default for product UI and controls |
 | `--text-md` | 16 / 24 | 400 or 500 | -0.01em | Long-form reading, section headings, marketing body |
 | `--text-lg` | 20 / 28 | 500 | -0.01em | Dialog and card titles, marketing lead paragraph |
-| `--text-xl` | 24 / 32 | 600 | -0.02em | Page title, key numbers |
+| `--text-xl` | 24 / 32 | 600 | -0.02em | In-page title (a record's name), key numbers |
 | `--text-2xl` | 32 / 40 | 600 | -0.02em | Marketing section heading, mobile hero |
 | `--text-3xl` | 40 / 48 | 600 | -0.02em | Marketing heading |
 | `--text-4xl` | 56 / 60 | 600 | -0.02em | Marketing hero on desktop |
@@ -225,7 +226,8 @@ width for tables and lists, but text and forms inside it keep their own maximum.
 
 **Breakpoints.** 640, 752, 1120, 1440 at the default text size, written as container queries on
 `<body>` in `rem` (40rem, 47rem, 70rem, 90rem), so a larger text setting reaches them sooner. (On
-iOS 1rem is 17px: 47rem is 799, so a portrait iPad keeps its sidebar.) A
+iOS 1rem is 17px: 47rem is 799, so a portrait iPad of 810 or wider keeps its sidebar, and an iPad
+mini gets the tab bar at the top, as iPadOS does.) A
 media query in `em` would not do: it always counts the browser's 16px and never sees iOS Dynamic
 Type. Below 47rem (`tokens.css` does this for `.shell`): the sidebar becomes a `.tabbar` at the
 bottom,
@@ -348,20 +350,22 @@ ones. Validate when the user leaves a field, not on every keystroke.
 
 ## 9. Other components
 
-**Sidebar.** 248 wide, `--bg-subtle`, a hairline on its right edge, 12px padding. Order: workspace
+**Sidebar.** 248 wide, `--bg-subtle`, a hairline on its right edge, 12px padding, and it stays in view
+while the page scrolls (sticky, scrolling on its own when it is taller than the window). Order: workspace
 or account, search field with its shortcut, navigation, then secondary groups under a 12px label in
 `--text-3` (sentence case). Rows are 32 high, 8px radius, 16px icon, 14px label in `--text-2`. The
 current row has a `--bg-soft-hover` fill, `--text` colour and weight 500. No coloured bar, no
 accent. Every row is a link or a button, so the keyboard reaches it.
 
-**Tab bar** (`.tabbar`). The sidebar on a phone: three to five destinations fixed at the bottom,
+**Tab bar** (`.tabbar`, placed before `.shell` so the keyboard reaches it first). The sidebar on a phone: three to five destinations fixed at the bottom,
 each a 24px icon over a 12px label, at least 52 high, with the bottom safe area added below. The
 current one is `--text` with a 2px ink mark along its top edge; the others are `--text-2`. Sections
 past five go in the last tab's page, not in a "More" tab. Nothing the sidebar offered goes missing:
 search and the workspace switcher move into the top bar as `.narrow-only` icon buttons, and Settings
 becomes a tab or a row on the last tab's page. With a mouse or trackpad (a narrow desktop window)
-the bar sits at the top instead, since a window's bottom edge can be off screen. `.shell` adds the bar's height to its
-bottom padding, so the bar never covers the end of the page. With `viewport-fit=cover` (which iOS needs
+the bar sits at the top instead, since a window's bottom edge can be off screen. `.shell` adds the bar's height (`--tabbar-h`) to its
+bottom padding, so the bar never covers the end of the page; a toast or composer fixed at the bottom
+sits `--tabbar-h` plus the bottom safe area up while the bar shows. With `viewport-fit=cover` (which iOS needs
 before it reports safe areas), the sidebar, top bar, content, tab bar and full-screen command menu
 already keep clear of the notch and home indicator on every edge.
 
