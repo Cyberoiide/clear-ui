@@ -4,7 +4,7 @@
 // large text, iOS text sizes, touch): text contrast, the visibility of states (active rows, empty
 // controls, the selected segment), clipped or overflowing text, page overflow and touch targets.
 const { chromium, devices } = await import(process.env.PLAYWRIGHT ?? 'playwright');
-import { mkdirSync, readFileSync, writeFileSync, mkdtempSync, copyFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -281,7 +281,8 @@ for (const [name, opts, size, ios] of [
     writeFileSync(join(d, 'tokens.css'), css); return pathToFileURL(join(d, 'components.html')).href; };
   for (const [name, device, insets, size] of [
     ['inset-iphone', devices['iPhone 13'], { top: 47, bottom: 34, left: 0, right: 0 }, '17px'],
-    ['inset-iphone-landscape', devices['iPhone 13 landscape'], { top: 0, bottom: 21, left: 47, right: 47 }, '17px'],
+    // With viewport-fit=cover (the only way iOS reports insets) a landscape iPhone 13 is the full 844 wide.
+    ['inset-iphone-landscape', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 340 } }, { top: 0, bottom: 21, left: 47, right: 47 }, '17px'],
     ['inset-ipad-mini', devices['iPad Mini'], { top: 24, bottom: 20, left: 0, right: 0 }, '17px'],
     ['inset-ipad', devices['iPad Pro 11'], { top: 24, bottom: 20, left: 0, right: 0 }, '17px'],
   ]) {
@@ -296,8 +297,17 @@ for (const [name, opts, size, ios] of [
         if (r.right > W - right + 0.5) out.push(`${e.className || e.tagName} right ${Math.round(r.right)} > ${W - right}`);
         if (e.closest('.tabbar') && r.bottom > H - bottom + 0.5) out.push(`${e.className} bottom ${Math.round(r.bottom)} > ${H - bottom}`); }
       return [...new Set(out)].slice(0, 4); }, insets);
-    bad.forEach(b => fail(`${name} under the safe area: ${b}`)); await ctx.close();
+    bad.forEach(b => fail(`${name} under the safe area: ${b}`));
+    const probe = await page.evaluate(({ bottom }) => { // a toast fixed at var(--bottom-bar-h) clears the home indicator and the bar
+      document.body.insertAdjacentHTML('beforeend', '<div id="probe" style="position:fixed;left:0;right:0;height:10px;bottom:var(--bottom-bar-h)"></div>');
+      const p = document.getElementById('probe').getBoundingClientRect(), bar = document.querySelector('.tabbar'), b = bar.getBoundingClientRect();
+      const barAtBottom = getComputedStyle(bar).display !== 'none' && b.top > 0;
+      return p.bottom <= innerHeight - bottom + 0.5 && (!barAtBottom || p.bottom <= b.top + 0.5); }, insets);
+    if (!probe) fail(`${name}: a toast at var(--bottom-bar-h) sits under the home indicator or the tab bar`);
+    if (name === 'inset-iphone-landscape' && !await page.locator('.tabbar').isVisible()) fail('a landscape iPhone (844 wide) gets the sidebar, not the tab bar');
+    await ctx.close();
   }
+  rmSync(dir, { recursive: true, force: true });
 }
 
 // Forced colours, light and dark: edges and states drawn with shadows or fills must be replaced.

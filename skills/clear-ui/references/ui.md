@@ -367,8 +367,8 @@ search and the workspace switcher move into the top bar as `.narrow-only` icon b
 becomes a tab or a row on the last tab's page. With a mouse or trackpad (a narrow desktop window)
 the bar sits at the top instead, since a window's bottom edge can be off screen. `.shell` adds the bar's height (`--tabbar-h`) to its
 bottom padding, so the bar never covers the end of the page; a toast or composer fixed at the bottom
-sits `var(--bottom-bar-h)` up: the bar plus the bottom safe area while the bar is at the bottom, 0
-otherwise. With `viewport-fit=cover` (which iOS needs
+sits `var(--bottom-bar-h)` up: the bar plus the bottom safe area while the bar is at the bottom, the
+safe area otherwise. A phone on its side counts as a phone, whatever its width. With `viewport-fit=cover` (which iOS needs
 before it reports safe areas), the sidebar, top bar, content, tab bar and full-screen command menu
 already keep clear of the notch and home indicator on every edge.
 
@@ -473,8 +473,10 @@ Use dialogs for decisions that must interrupt; use a side panel or a page for ed
 
 **Toast.** `--bg-raised`, 12px radius, `--shadow-float`, bottom centre or bottom right, above the
 bottom safe area. One line, with an Undo action when the action can be reversed. It is a
-`role="status"` region, so screen readers announce it; it stays at least 6 seconds and waits while
-the pointer or focus is on it, and Cmd/Ctrl Z does the same Undo after it has gone.
+`role="status"` region, so screen readers announce it. A toast with an action (Undo) stays until
+the user does something else or closes it, since a timer would take Undo away from someone still
+reaching for it; one without stays at least 6 seconds and waits while the pointer or focus is on it.
+Cmd/Ctrl Z does the same Undo where there is a keyboard.
 
 **Tooltip.** Ink background, 12px text, 6px radius, 4×8 padding. For naming icon buttons and showing
 shortcuts, never for information the user needs.
