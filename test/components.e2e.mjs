@@ -285,6 +285,35 @@ for (const [name, device] of [['command-phone', devices['iPhone 13']], ['command
   if (!stays) fail('desktop: the sidebar scrolls away with the page');
   const small = await page.evaluate(() => [...document.querySelectorAll('label:has(> .checkbox, > .switch)')].filter(window.__h.visible).map(e => e.getBoundingClientRect().height).filter(h => h < 24));
   if (small.length) fail(`desktop: checkbox or switch label ${small[0]}px high < 24`);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.row')].filter(window.__h.visible).map(e => e.getBoundingClientRect().height).filter(h => h < 43.5));
+  if (rows.length) fail(`desktop: a list row is ${rows[0]}px high, not 44`);
+  // Every keyboard stop: its focus ring is not cut by a scrolling or clipping ancestor, and does not cover its own label.
+  const rings = await page.evaluate(() => {
+    const out = [];
+    for (const e of document.querySelectorAll('a[href], button, input, textarea, [tabindex="0"]')) {
+      if (!window.__h.visible(e) || e.disabled) continue; e.focus({ focusVisible: true }); if (document.activeElement !== e) continue;
+      const cs = getComputedStyle(e); if (cs.outlineStyle === 'none') continue;
+      const reach = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth); const r = e.getBoundingClientRect();
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+        const o = getComputedStyle(a); if (!/auto|scroll|hidden|clip/.test(o.overflowX + o.overflowY)) continue;
+        const c = a.getBoundingClientRect(); const bl = parseFloat(o.borderLeftWidth), bt = parseFloat(o.borderTopWidth);
+        if (r.top - reach < c.top + bt - 0.5 || r.bottom + reach > c.bottom - parseFloat(o.borderBottomWidth) + 0.5 || r.left - reach < c.left + bl - 0.5 || r.right + reach > c.right - parseFloat(o.borderRightWidth) + 0.5) { out.push(`${e.className || e.tagName} "${e.textContent.trim().slice(0, 15)}" ring cut by ${a.className}`); break; }
+      }
+      const offset = parseFloat(cs.outlineOffset);
+      if (offset < 0) { const rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect(); const inset = -offset; // a ring drawn inside reaches this far in
+        if (t.width && (t.left < r.left + inset + 0.5 || t.right > r.right - inset - 0.5)) out.push(`${e.className} "${e.textContent.trim().slice(0, 15)}" ring covers its label`); }
+    }
+    document.activeElement?.blur(); return [...new Set(out)].slice(0, 6);
+  });
+  rings.forEach(b => fail(`desktop focus: ${b}`));
+  // Every kind of control answers the mouse: something about it changes on hover.
+  for (const sel of ['.btn', '.btn-secondary', '.btn-soft', '.btn-ghost', '.btn-danger', '[aria-label="Test hover"] .menu-item', 'a.nav-item:not([aria-current])', '.tab[aria-selected="false"]', '.segmented button[aria-pressed="false"]', '.select', '.input', '.table tbody tr']) {
+    const el = page.locator(`${sel}:visible`).first(); if (!await el.count()) { fail(`desktop: nothing visible for ${sel}`); continue; }
+    const look = () => el.evaluate(e => { const s = getComputedStyle(e.matches('tr') ? e.querySelector('td') : e); return [s.backgroundColor, s.color, s.borderTopColor, s.textDecorationColor].join('|'); });
+    await page.mouse.move(0, 0); await page.waitForTimeout(200); const before = await look(); await el.hover(); await page.waitForTimeout(50);
+    if (await look() === before) fail(`desktop: ${sel} shows no change on hover`);
+  }
+  await page.mouse.move(0, 0);
   await ctx.close();
 }
 { // a touch tablet: wide enough for the desktop layout, still no key hints

@@ -212,7 +212,7 @@ gap before reaching for a divider or a box.
 | Label and its input | 6 |
 | Input and its hint | 6 |
 | Two fields in a form | 16 to 20 |
-| Two buttons side by side | 8 in product, 16 on marketing pages |
+| Two buttons side by side | 8 in product (12 on touch), 16 on marketing pages |
 | Text block and the buttons under it | 24 in product, 40 on marketing pages |
 | Card padding | 20 (16 dense, 32 for large marketing cards) |
 | Cards in a grid | 16 |
@@ -363,7 +363,8 @@ accent. Every row is a link or a button, so the keyboard reaches it.
 
 **Tab bar** (`.tabbar`, placed before `.shell` so the keyboard reaches it first). The sidebar on a phone: three to five destinations fixed at the bottom (at the top on an iPad and in a narrow window with a mouse),
 each a 24px icon over a 12px label, at least 52 high, with the bottom safe area added below. The
-current one is `--text` with a 2px ink mark along its top edge; the others are `--text-2`. Sections
+current one is `--text` with a 2px ink mark along the edge facing the content (top when the bar is at
+the bottom, bottom when it is at the top); the others are `--text-2`. Sections
 past five go in the last tab's page, not in a "More" tab. Nothing the sidebar offered goes missing:
 search and the workspace switcher move into the top bar as `.narrow-only` icon buttons, and Settings
 becomes a tab or a row on the last tab's page. With a mouse or trackpad (a narrow desktop window)
@@ -434,7 +435,8 @@ configure it to these rules instead of keeping its defaults:
   Skipping them because the library does not draw them by default breaks "every mark has its
   name and value in text".
 
-**Tabs.** 40 high, 14px, weight 500, 20px apart, on a hairline. The selected tab is `--text` with a
+**Tabs.** 40 high, 14px, weight 500, labels 20px apart (4px padding, 12px gap, so the focus ring
+clears the label), on a hairline. The selected tab is `--text` with a
 2px ink underline.
 
 **Menu and popover.** `--bg-raised`, 12px radius, 4px padding, `--shadow-float`. Items 32 high, 8px
