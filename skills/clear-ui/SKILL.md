@@ -92,14 +92,22 @@ look generated. The rules that shape everything else:
 - **Borders on the page, shadows above it.** Static surfaces get a 1px border at 8 to 16% ink and no
   shadow. Menus, dialogs and toasts get a shadow and no border.
 - **Fixed, generous sizes.** Buttons and inputs are 28, 32, 40, 48 or 56 high with radius about a
-  third of the height: rounded rectangles, not pills. Spacing is on a 4px grid.
+  third of the height: rounded rectangles, not pills. On touch screens every target is at least 44.
+  Spacing is on a 4px grid.
 - **Type is small and plain.** Inter or the system font, 14px base, sentence case everywhere,
-  tracking that tightens only on large sizes.
+  tracking that tightens only on large sizes. Sizes are in rem and controls have minimum heights,
+  so the whole screen grows with the reader's text size instead of clipping.
+- **Every state can be seen.** The keyboard-active menu row is filled with ink; empty checkboxes
+  and switches have a 3:1 outline; Increase Contrast and forced colours each get an answer in
+  `tokens.css`.
 - **Motion answers the user.** Hover appears at once and fades over 150ms; nothing animates on load
   or scroll.
 - **One component per job, reused everywhere.** Every dropdown, picker, switcher and row menu opens
   the same menu; every floating surface uses the same popover. A second look for the same job is a
   bug, even when each one looks fine alone.
+- **One thing of its own.** Each product gets one element that belongs to it (its own typeface, its
+  brand colour in state signals, or its real content shown large), so two products built with this
+  system do not look the same.
 
 Start from the bundled files instead of rewriting them:
 
@@ -126,8 +134,9 @@ states say what to do next.
 
 ## Finish
 
-Take a screenshot of the result when the environment allows it, at desktop and phone width and in
-both themes, and go through the checklist in `references/ui.md` section 15. Fix what fails, then
+Take a screenshot of the result when the environment allows it: at desktop and phone width, in both
+themes, once with the text size at 200% and once with increased contrast. Then go through the
+checklist in `references/ui.md` section 15. Fix what fails, then
 remove one more thing that is not earning its place. Tell the user what was built and anything left
 unverified.
 

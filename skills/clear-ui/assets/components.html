@@ -79,7 +79,8 @@
           <div class="grid-2">
             <div class="card">
               <h3 class="t-heading">Today</h3>
-              <div class="timeline" style="margin-top:12px" role="img" aria-label="Today's work, 8:00 to 18:00">
+              <div class="timeline-wrap" style="margin-top:12px">
+              <div class="timeline" role="img" aria-label="Today's work, 8:00 to 18:00">
                 <div class="span data-1" style="left:10%; width:22%" title="Northwind, 9:00 to 11:12">Northwind</div>
                 <div class="span data-2" style="left:35%; width:10%" title="Halcyon Labs, 11:30 to 12:30">Halcyon</div>
                 <div class="span data-1" style="left:55%; width:18%" title="Northwind, 13:30 to 15:18">Northwind</div>
@@ -87,6 +88,7 @@
                 <div class="now" style="left:86%"></div>
               </div>
               <div class="timeline-axis"><span>8:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span></div>
+              </div>
             </div>
             <div class="card">
               <h3 class="t-heading">This week by client</h3>
@@ -155,11 +157,12 @@
           <div class="group">
             <h2 class="t-heading">Floating surfaces</h2>
             <div class="menu" style="width:220px">
+              <!-- data-active marks the row the arrow keys are on: ink, so it can be seen. -->
               <div class="menu-item" data-active>Open <span class="kbd">↵</span></div>
               <div class="menu-item">Duplicate <span class="kbd">D</span></div>
               <div class="menu-item">Download PDF</div>
               <div class="menu-sep"></div>
-              <div class="menu-item" style="color:var(--danger)">Delete</div>
+              <div class="menu-item menu-item-danger">Delete</div>
             </div>
             <div>
               <button class="select" aria-haspopup="menu" aria-label="Team: Core" style="width:220px">Core</button>
@@ -170,15 +173,20 @@
               </div>
             </div>
             <div class="command" style="display:flex;flex-direction:column;margin:0;width:100%" role="dialog" aria-label="Search tickets">
-              <div class="command-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="invoice" aria-label="Search"></div>
-              <div class="command-list">
-                <div class="command-group">Your invoices</div>
-                <button class="command-item" aria-selected="true"><span class="command-label">INV-0139 · Northwind Traders</span><span class="command-meta">Draft</span></button>
-                <button class="command-item"><span class="command-label">INV-0131 · Contoso</span><span class="command-meta">Paid · 12 Nov</span></button>
-                <div class="command-group">Everyone</div>
-                <button class="command-item"><span class="command-label">INV-0127 · Fabrikam</span><span class="command-meta">Marie · Overdue</span></button>
+              <!-- The caret stays in the box: the input is a combobox and points at the active option, so a screen reader reads each row the arrows reach. -->
+              <div class="command-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input value="invoice" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" aria-activedescendant="cmd-1"></div>
+              <div class="command-list" id="cmd-list" role="listbox" aria-label="Results">
+                <div role="group" aria-labelledby="cmd-g1">
+                  <div class="command-group" id="cmd-g1">Your invoices</div>
+                  <div class="command-item" id="cmd-1" role="option" aria-selected="true"><span class="command-label">INV-0139 · Northwind Traders</span><span class="command-meta">Draft</span></div>
+                  <div class="command-item" id="cmd-2" role="option" aria-selected="false"><span class="command-label">INV-0131 · Contoso</span><span class="command-meta">Paid · 12 Nov</span></div>
+                </div>
+                <div role="group" aria-labelledby="cmd-g2">
+                  <div class="command-group" id="cmd-g2">Everyone</div>
+                  <div class="command-item" id="cmd-3" role="option" aria-selected="false"><span class="command-label">INV-0127 · Fabrikam</span><span class="command-meta">Marie · Overdue</span></div>
+                </div>
               </div>
-              <div class="command-foot"><span><span class="kbd">↑</span><span class="kbd">↓</span> Move</span><span><span class="kbd">↵</span> Open</span><span><span class="kbd">esc</span> Close</span></div>
+              <div class="command-foot" aria-hidden="true"><span><span class="kbd">↑</span><span class="kbd">↓</span> Move</span><span><span class="kbd">↵</span> Open</span><span><span class="kbd">esc</span> Close</span></div>
             </div>
             <div class="dialog" style="width:100%">
               <h3 class="t-heading">Delete invoice INV-0139?</h3>

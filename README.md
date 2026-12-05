@@ -93,6 +93,8 @@ skills/clear-ui/
 - Buttons and inputs 28, 32, 40, 48 or 56px high, radius about a third of the height.
 - A 4px spacing grid; Inter or the system font at 14px.
 - Hover appears at once and fades over 150ms; nothing animates on load or scroll.
+- Every state can be seen: sizes in rem that grow with the text setting, 44px touch targets, an
+  ink active row in menus, and answers for Increase Contrast and forced colours.
 
 ## Benchmark
 
