@@ -21,6 +21,12 @@ const helpers = () => {
   const parse = (c) => {
     let m = c.match(/rgba?\(([^)]+)\)/); if (m) { const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; }
     m = c.match(/color\(srgb ([^)]+)\)/); if (m) { const p = m[1].split(/[ /]+/).filter(Boolean).map(Number); return [p[0] * 255, p[1] * 255, p[2] * 255, p[3] ?? 1]; } // color-mix() results
+    m = c.match(/oklab\(([^)]+)\)/); if (m) { // mid-transition colours
+      const [L, A, B, al] = m[1].split(/[ /]+/).filter(Boolean).map(Number);
+      const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, mm = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, ss = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+      const enc = v => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+      return [enc(4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * ss), enc(-1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * ss), enc(-0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * ss), al ?? 1];
+    }
     return null;
   };
   const over = (f, b) => [0, 1, 2].map(i => f[i] * f[3] + b[i] * (1 - f[3])).concat(1);
@@ -46,6 +52,18 @@ async function fieldContrast(page, label, placeholderToo) {
     return { value: cr(over(parse(getComputedStyle(i).color), bg), bg), placeholder: ph }; });
   if (r.value < 4.5) fail(`${label} field text ${r.value.toFixed(2)} < 4.5`);
   if (placeholderToo && r.placeholder < 4.5) fail(`${label} placeholder ${r.placeholder.toFixed(2)} < 4.5 with Increase Contrast`);
+}
+
+// Focusing a field shows it: a 3:1 ring outside it, or a border that changes to one that is 3:1 against the page.
+async function fieldFocus(page, label) {
+  for (const sel of ['#client', '#email', '#note']) {
+    const r = await page.evaluate(s => { const { parse, over, cr, bgOf } = window.__h; const e = document.querySelector(s); const bg = bgOf(e.parentElement);
+      const look = () => { const c = getComputedStyle(e); return { border: c.borderTopColor, ring: c.outlineStyle !== 'none' ? cr(over(parse(c.outlineColor), bg), bg) : 0 }; };
+      const settle = () => e.getAnimations().forEach(a => a.finish()); // headless doesn't advance transitions
+      e.blur(); settle(); const before = look(); e.focus(); settle(); const after = look(); e.blur();
+      const border = after.border !== before.border ? cr(over(parse(after.border), bg), bg) : 0; return Math.max(after.ring, border); }, sel);
+    if (r < 3) fail(`${label} focusing ${sel} shows no 3:1 change (${r.toFixed(2)})`);
+  }
 }
 
 async function textContrast(page, label) {
@@ -219,7 +237,7 @@ for (const [name, media, theme] of [
   ['contrast-light', { contrast: 'more' }, 'light'], ['contrast-os', { contrast: 'more' }, null], ['contrast-dark-os', { contrast: 'more', colorScheme: 'dark' }, null],
 ]) {
   const { ctx, page } = await open({}, media, theme);
-  await fieldContrast(page, name, name.startsWith('contrast')); await textContrast(page, name); await stateContrast(page, name); await hoverContrast(page, name); await clipping(page, name); await tabHitWidth(page, name, 28);
+  await fieldContrast(page, name, name.startsWith('contrast')); await fieldFocus(page, name); await textContrast(page, name); await stateContrast(page, name); await hoverContrast(page, name); await clipping(page, name); await tabHitWidth(page, name, 28);
   if (name === 'contrast-dark-os' && !/a3a3a3/i.test(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--text-3')))) fail('Increase Contrast did not raise --text-3 in dark');
   await shot(page, name); await ctx.close();
 }
@@ -314,7 +332,7 @@ for (const [name, device] of [['command-phone', devices['iPhone 13']], ['command
   if (rows.length) fail(`desktop: a list row is ${rows[0]}px high, not 44`);
   await focusRings(page, 'desktop');
   // Every kind of control answers the mouse: something about it changes on hover.
-  for (const sel of ['.btn', '.btn-secondary', '.btn-soft', '.btn-ghost', '.btn-danger', '[aria-label="Test hover"] .menu-item', 'a.nav-item:not([aria-current])', '.nav-search', '.tab[aria-selected="false"]', '.segmented button[aria-pressed="false"]', '.select', '.input', '.table tbody tr']) {
+  for (const sel of ['.btn:not(.btn-ghost, .btn-secondary, .btn-soft, .btn-danger, .btn-danger-solid)', '.btn-secondary', '.btn-soft', '.btn-ghost', '.btn-danger', '[aria-label="Test hover"] .menu-item', 'a.nav-item:not([aria-current])', '.nav-search', '.tab[aria-selected="false"]', '.segmented button[aria-pressed="false"]', '.select', '.input', '.table tbody tr']) {
     const el = page.locator(`${sel}:visible`).first(); if (!await el.count()) { fail(`desktop: nothing visible for ${sel}`); continue; }
     const look = () => el.evaluate(e => { const s = getComputedStyle(e.matches('tr') ? e.querySelector('td') : e); return [s.backgroundColor, s.color, s.borderTopColor, s.textDecorationColor].join('|'); });
     await page.mouse.move(0, 0); await page.waitForTimeout(200); const before = await look(); await el.hover(); await page.waitForTimeout(50);

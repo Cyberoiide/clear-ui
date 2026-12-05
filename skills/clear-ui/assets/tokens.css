@@ -207,7 +207,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
   /* Hover appears at once and fades out: instant response, calm release. */
   transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
 }
-@media (hover: hover) { .btn:hover { background: var(--ink-hover); transition-duration: 0s, 0s, var(--dur-fast); } }
+@media (hover: hover) { .btn:not([disabled], [aria-disabled="true"]):hover { background: var(--ink-hover); transition-duration: 0s, 0s, var(--dur-fast); } }
 .btn:active { background: var(--ink-active); transform: scale(0.98); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
 .btn svg { width: 1rem; height: 1rem; flex: none; }
@@ -220,19 +220,19 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .btn-block { display: flex; width: 100%; }
 
 .btn-secondary { background: var(--bg-raised); color: var(--text); border-color: var(--border-strong); }
-@media (hover: hover) { .btn-secondary:hover { background: var(--bg-soft); border-color: var(--border-control); } } /* the edge darkens too: the fill alone is 1.03:1 in dark */
+@media (hover: hover) { .btn-secondary:not([disabled], [aria-disabled="true"]):hover { background: var(--bg-soft); border-color: var(--border-control); } } /* the edge darkens too: the fill alone is 1.03:1 in dark */
 .btn-secondary:active { background: var(--bg-soft-hover); }
 .btn-soft { background: var(--bg-soft); color: var(--text); }
-@media (hover: hover) { .btn-soft:hover { background: var(--bg-soft-hover); } }
+@media (hover: hover) { .btn-soft:not([disabled], [aria-disabled="true"]):hover { background: var(--bg-soft-hover); } }
 .btn-soft:active { background: var(--bg-soft-hover); }
 .btn-ghost { background: transparent; color: var(--text-2); }
-@media (hover: hover) { .btn-ghost:hover { background: var(--bg-soft); color: var(--text); } }
+@media (hover: hover) { .btn-ghost:not([disabled], [aria-disabled="true"]):hover { background: var(--bg-soft); color: var(--text); } }
 .btn-ghost:active { background: var(--bg-soft-hover); }
 .btn-danger { background: var(--bg-raised); color: var(--danger); border-color: var(--border-strong); }
-@media (hover: hover) { .btn-danger:hover { background: var(--danger-soft); } }
+@media (hover: hover) { .btn-danger:not([disabled], [aria-disabled="true"]):hover { background: var(--danger-soft); } }
 .btn-danger:active { background: var(--danger-soft); }
 .btn-danger-solid { background: var(--danger); color: var(--on-danger); } /* only as the confirm button of a destructive dialog */
-@media (hover: hover) { .btn-danger-solid:hover { background: var(--danger); filter: brightness(0.92); } }
+@media (hover: hover) { .btn-danger-solid:not([disabled], [aria-disabled="true"]):hover { background: var(--danger); filter: brightness(0.92); } }
 .btn-danger-solid:active { background: var(--danger); filter: brightness(0.92); }
 
 /* ---------- Field ---------- */
@@ -258,9 +258,10 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .input::placeholder, .textarea::placeholder, .composer textarea::placeholder { color: var(--text-placeholder); }
 @media (hover: hover) { .input:hover, .select:hover, .textarea:hover { border-color: var(--text-3); transition-duration: 0s, var(--dur); } } /* appears at once */
 .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--ring); }
-.input[aria-invalid="true"] { border-color: var(--danger); }
-.input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--danger-soft); }
-.input[disabled] { background: var(--bg-soft); color: var(--text-placeholder); cursor: not-allowed; }
+:is(.input, .textarea, .select)[aria-invalid="true"] { border-color: var(--danger); }
+/* Focused and invalid: the border stays red, so the ink focus ring shows outside it (the soft halo alone is 1.13:1). */
+:is(.input, .textarea, .select)[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--danger-soft); outline: 2px solid var(--focus); outline-offset: 2px; }
+:is(.input, .textarea, .select)[disabled] { background: var(--bg-soft); color: var(--text-placeholder); cursor: not-allowed; }
 
 .checkbox { appearance: none; width: 1rem; height: 1rem; margin: 0; flex: none; border: 1px solid var(--border-control); border-radius: var(--radius-xs); background: var(--bg-raised); cursor: pointer; }
 .checkbox:checked { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E") center/100%; border-color: var(--ink); }
@@ -385,7 +386,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .tabbar-item { flex: 1; display: grid; line-height: 1.25; justify-items: center; align-content: center; gap: 2px; min-height: min(3.25rem, 64px); color: var(--text-2); font-size: min(var(--text-xs), 15px, 3.75vw); font-weight: var(--weight-medium); text-decoration: none; }
 .tabbar-item svg { width: min(1.5rem, 28px); height: min(1.5rem, 28px); } /* tab titles grow only a little with text size, as on iOS */
 .tabbar-item[aria-current="page"] { color: var(--text); box-shadow: inset 0 2px 0 var(--ink); } /* a mark, not only a colour */
-/* Below 47rem (752px at 16px, 799 at iOS's 17px, so portrait iPads keep their sidebar; larger text, in the
+/* Below 47rem (752px at 16px, 799 at iOS's 17px, so portrait iPads 810 wide or more keep their sidebar; larger text, in the
    browser or iOS Dynamic Type, collapses it sooner): one column, the tab bar instead of the sidebar. */
 @container (max-width: 47rem) {
   body > * { --bottom-bar-h: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); } /* a fixed toast or composer sits var(--bottom-bar-h) up */
@@ -510,7 +511,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
   .menu-item[data-active], .command-item[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .menu-item[data-active] *, .command-item[aria-selected="true"] * { color: inherit; border-color: currentColor; }
   .menu-item[data-active] .kbd, .command-item[aria-selected="true"] :is(.command-id, .command-meta), .command-item[aria-selected="true"] > svg { color: HighlightText; }
-  .input[aria-invalid="true"] { border-width: 2px; } /* the red is gone; the error text below still says what to fix */
+  :is(.input, .textarea, .select)[aria-invalid="true"] { border-width: 2px; } /* the red is gone; the error text below still says what to fix */
   .checkbox, .switch { forced-color-adjust: none; border: 1px solid ButtonText; background-color: ButtonFace; }
   .checkbox:checked, .checkbox:indeterminate, .switch:checked { border-color: Highlight; background-color: Highlight; }
   .select::after { forced-color-adjust: none; background: ButtonText; }

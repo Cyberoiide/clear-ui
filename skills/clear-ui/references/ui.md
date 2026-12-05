@@ -227,7 +227,7 @@ width for tables and lists, but text and forms inside it keep their own maximum.
 **Breakpoints.** 640, 752, 1120, 1440 at the default text size, written as container queries on
 `<body>` in `rem` (40rem, 47rem, 70rem, 90rem), so a larger text setting reaches them sooner. (On
 iOS 1rem is 17px: 47rem is 799, so a portrait iPad of 810 or wider keeps its sidebar, and an iPad
-mini, or any iPad at large text, gets the tab bar at the top, as iPadOS does, either way up.) A
+mini in portrait, or any iPad at large text, gets the tab bar at the top, as iPadOS does.) A
 media query in `em` would not do: it always counts the browser's 16px and never sees iOS Dynamic
 Type. Below 47rem (`tokens.css` does this for `.shell`): the sidebar becomes a `.tabbar` at the
 bottom,
@@ -330,7 +330,8 @@ horizontal padding, 14px text, `--border-strong`. Use 32 (`input-sm`) in toolbar
 - **Label:** 13px, weight 500, above the field, 6px gap. Always visible; a placeholder is not a label.
 - **Hint:** 13px in `--text-2`, below the field, 6px gap.
 - **Hover:** border darkens to `--text-3`.
-- **Focus:** border becomes ink plus a 3px halo in `--ring`.
+- **Focus:** border becomes ink plus a 3px halo in `--ring`. On an invalid field the border stays red
+  and the 2px ink focus ring shows outside it.
 - **Error:** red border, and the hint is replaced by a red message that says how to fix it.
 - **Disabled:** `--bg-soft` fill and placeholder-coloured text.
 
@@ -362,7 +363,7 @@ current row has a `--bg-soft-hover` fill, `--text` colour and weight 500. No col
 accent. Every row is a link or a button, so the keyboard reaches it.
 
 **Tab bar** (`.tabbar`, placed before `.shell` so the keyboard reaches it first). The sidebar on a phone: three to five destinations fixed at the bottom (at the top on an iPad and in a narrow window with a mouse),
-each a 24px icon over a 12px label, at least 52 high, with the bottom safe area added below. The
+each a 24px icon over a 12px label (beside it when the bar is at the top, at regular width), at least 52 high, with the bottom safe area added below. The
 current one is `--text` with a 2px ink mark along the edge facing the content (top when the bar is at
 the bottom, bottom when it is at the top); the others are `--text-2`. Sections
 past five go in the last tab's page, not in a "More" tab. Nothing the sidebar offered goes missing:
