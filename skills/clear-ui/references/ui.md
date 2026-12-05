@@ -227,7 +227,7 @@ width for tables and lists, but text and forms inside it keep their own maximum.
 **Breakpoints.** 640, 752, 1120, 1440 at the default text size, written as container queries on
 `<body>` in `rem` (40rem, 47rem, 70rem, 90rem), so a larger text setting reaches them sooner. (On
 iOS 1rem is 17px: 47rem is 799, so a portrait iPad of 810 or wider keeps its sidebar, and an iPad
-mini gets the tab bar at the top, as iPadOS does.) A
+mini, or any iPad at large text, gets the tab bar at the top, as iPadOS does, either way up.) A
 media query in `em` would not do: it always counts the browser's 16px and never sees iOS Dynamic
 Type. Below 47rem (`tokens.css` does this for `.shell`): the sidebar becomes a `.tabbar` at the
 bottom,
@@ -282,7 +282,7 @@ size. On a touch screen every size below 48 becomes 44, Apple's default target.
 | default | 32 | 12 | 10 | 14 | 8 | Product screens |
 | `btn-md` | 40 | 16 | 12 | 14 | 8 | Forms, dialogs on touch, empty states |
 | `btn-lg` | 48 | 20 | 16 | 16 | 8 | Marketing pages, primary action on phones |
-| `btn-xl` | 56 | 28 | 20 | 18 | 12 | Marketing hero only |
+| `btn-xl` | 56 | 28 | 20 | 20 | 12 | Marketing hero only |
 
 | Variant | Look | Use |
 |---|---|---|

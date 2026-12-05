@@ -4,7 +4,10 @@
 // large text, iOS text sizes, touch): text contrast, the visibility of states (active rows, empty
 // controls, the selected segment), clipped or overflowing text, page overflow and touch targets.
 const { chromium, devices } = await import(process.env.PLAYWRIGHT ?? 'playwright');
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, mkdtempSync, copyFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 const pageUrl = new URL('../skills/clear-ui/assets/components.html', import.meta.url).href;
 // Chromium never applies tokens.css's iOS @supports block, so the iOS runs inject its :root overrides by hand.
 const iosTokens = readFileSync(new URL('../skills/clear-ui/assets/tokens.css', import.meta.url), 'utf8').match(/@supports \(font: -apple-system-body\)[\s\S]*?(:root \{[^}]*\})/)[1];
@@ -35,6 +38,14 @@ const helpers = () => {
   document.querySelector('.menu').insertAdjacentHTML('afterend', '<div class="menu" role="menu" aria-label="Test" style="width:220px"><button class="menu-item menu-item-danger" role="menuitem" data-active>Delete <span class="kbd">⌫</span></button></div>'
     + '<div class="menu" role="menu" aria-label="Test hover" style="width:220px"><button class="menu-item" role="menuitem">Duplicate</button><button class="menu-item menu-item-danger" role="menuitem">Delete</button></div>');
 };
+
+// Fields: the typed value always passes; the placeholder only has to pass with Increase Contrast on (by design).
+async function fieldContrast(page, label, placeholderToo) {
+  const r = await page.evaluate(() => { const { parse, over, cr, bgOf } = window.__h; const i = document.querySelector('#client'), t = document.querySelector('#note'); const bg = bgOf(i);
+    return { value: cr(over(parse(getComputedStyle(i).color), bg), bg), placeholder: cr(over(parse(getComputedStyle(t, '::placeholder').color), bgOf(t)), bgOf(t)) }; });
+  if (r.value < 4.5) fail(`${label} field text ${r.value.toFixed(2)} < 4.5`);
+  if (placeholderToo && r.placeholder < 4.5) fail(`${label} placeholder ${r.placeholder.toFixed(2)} < 4.5 with Increase Contrast`);
+}
 
 async function textContrast(page, label) {
   const bad = await page.evaluate(() => {
@@ -162,10 +173,10 @@ const shot = (page, name) => page.screenshot({ path: `${outDir}/${name}.png`, fu
 // Colour modes at desktop width.
 for (const [name, media, theme] of [
   ['light', null, 'light'], ['dark', null, 'dark'], ['dark-os', { colorScheme: 'dark' }, null],
-  ['contrast-light', { contrast: 'more' }, 'light'], ['contrast-dark-os', { contrast: 'more', colorScheme: 'dark' }, null],
+  ['contrast-light', { contrast: 'more' }, 'light'], ['contrast-os', { contrast: 'more' }, null], ['contrast-dark-os', { contrast: 'more', colorScheme: 'dark' }, null],
 ]) {
   const { ctx, page } = await open({}, media, theme);
-  await textContrast(page, name); await stateContrast(page, name); await hoverContrast(page, name); await clipping(page, name); await tabHitWidth(page, name, 28);
+  await fieldContrast(page, name, name.startsWith('contrast')); await textContrast(page, name); await stateContrast(page, name); await hoverContrast(page, name); await clipping(page, name); await tabHitWidth(page, name, 28);
   if (name === 'contrast-dark-os' && !/a3a3a3/i.test(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--text-3')))) fail('Increase Contrast did not raise --text-3 in dark');
   await shot(page, name); await ctx.close();
 }
@@ -177,7 +188,7 @@ for (const [name, opts, size, ios] of [
   ['text200-320', { viewport: { width: 320, height: 640 } }, '200%'],
   ['ios-large', devices['iPhone 13'], '17px', true], ['ios-ax3', devices['iPhone 13'], '40px', true], ['ios-ax5', devices['iPhone 13'], '53px', true],
   ['ios-ax5-320', devices['iPhone SE'], '53px', true], // iPhone SE is 320 wide
-  ['ipad-mini', devices['iPad Mini'], '17px', true], ['ipad-large', devices['iPad Pro 11'], '17px', true], ['ipad-ax3', devices['iPad Pro 11'], '40px', true], ['ipad-ax5', devices['iPad Pro 11'], '53px', true],
+  ['ipad-mini', devices['iPad Mini'], '17px', true], ['ipad-landscape-ax1', devices['iPad Pro 11 landscape'], '28px', true], ['ipad-landscape-ax3', devices['iPad Pro 11 landscape'], '40px', true], ['ipad-mini-landscape-ax1', devices['iPad Mini landscape'], '28px', true], ['ipad-large', devices['iPad Pro 11'], '17px', true], ['ipad-ax3', devices['iPad Pro 11'], '40px', true], ['ipad-ax5', devices['iPad Pro 11'], '53px', true],
 ]) {
   const { ctx, page } = await open(opts, null, 'light', size, ios);
   await clipping(page, name); await pageOverflow(page, name);
@@ -191,7 +202,7 @@ for (const [name, opts, size, ios] of [
   const pinned = await page.evaluate(() => { const bar = document.querySelector('.tabbar'); if (getComputedStyle(bar).display === 'none') return true; scrollTo(0, 0); const b = bar.getBoundingClientRect(); return Math.abs(b.bottom - innerHeight) < 1 || b.top === 0; });
   if (!pinned) fail(`${name} tab bar is pinned to neither edge of the screen`);
   if (name.startsWith('ipad-large') && !await page.locator('.sidebar').isVisible()) fail(`${name}: a portrait iPad at the default text size lost its sidebar`);
-  if (name === 'ipad-mini' && await page.evaluate(() => document.querySelector('.tabbar').getBoundingClientRect().top) !== 0) fail('ipad-mini: tab bar not at the top, as iPadOS puts it');
+  if (name.startsWith('ipad') && await page.evaluate(() => { const b = document.querySelector('.tabbar'); return getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().top !== 0; })) fail(`${name}: tab bar not at the top, as iPadOS puts it`);
   const covered = await page.evaluate(() => { // at the end of the page, nothing sits under the tab bar
     const bar = document.querySelector('.tabbar'); if (getComputedStyle(bar).display === 'none') return 0;
     scrollTo(0, 0); if (bar.getBoundingClientRect().top === 0) return bar.getBoundingClientRect().bottom - document.querySelector('main').getBoundingClientRect().top; // bar at the top (mouse)
@@ -238,6 +249,33 @@ for (const [name, opts, size, ios] of [
   const { ctx, page } = await open({ ...devices['iPad Pro 11'] }, null, 'light');
   if (await page.locator('.command-foot').isVisible()) fail('tablet touch: command key hints shown');
   await targets(page, 'tablet touch'); await ctx.close();
+}
+
+// Safe areas: Chromium reports none, so load a copy of the tokens with the insets of a real device written in.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'clear-ui-insets-')); const assets = new URL('../skills/clear-ui/assets/', import.meta.url);
+  const copy = (name, insets) => { const d = join(dir, name); mkdirSync(d); copyFileSync(new URL('components.html', assets), join(d, 'components.html'));
+    let css = readFileSync(new URL('tokens.css', assets), 'utf8'); for (const [edge, v] of Object.entries(insets)) css = css.replaceAll(`env(safe-area-inset-${edge})`, `${v}px`);
+    writeFileSync(join(d, 'tokens.css'), css); return pathToFileURL(join(d, 'components.html')).href; };
+  for (const [name, device, insets, size] of [
+    ['inset-iphone', devices['iPhone 13'], { top: 47, bottom: 34, left: 0, right: 0 }, '17px'],
+    ['inset-iphone-landscape', devices['iPhone 13 landscape'], { top: 0, bottom: 21, left: 47, right: 47 }, '17px'],
+    ['inset-ipad-mini', devices['iPad Mini'], { top: 24, bottom: 20, left: 0, right: 0 }, '17px'],
+    ['inset-ipad', devices['iPad Pro 11'], { top: 24, bottom: 20, left: 0, right: 0 }, '17px'],
+  ]) {
+    const ctx = await browser.newContext(device); const page = await ctx.newPage(); await page.goto(copy(name, insets));
+    await page.evaluate(s => { document.documentElement.style.fontSize = s; }, size); await page.addStyleTag({ content: iosTokens }); await page.waitForTimeout(300);
+    const bad = await page.evaluate(({ top, bottom, left, right }) => {
+      const out = [], W = innerWidth, H = innerHeight; scrollTo(0, 0);
+      const firstInk = [...document.querySelectorAll('.tabbar-item, .nav-item, .topbar > *, .content > * , .sidebar > *')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+      for (const e of firstInk) { const r = e.getBoundingClientRect(); if (r.width === 0) continue;
+        if (r.top < top - 0.5 && r.bottom > 0) out.push(`${e.className || e.tagName} top ${Math.round(r.top)} < ${top}`);
+        if (r.left < left - 0.5) out.push(`${e.className || e.tagName} left ${Math.round(r.left)} < ${left}`);
+        if (r.right > W - right + 0.5) out.push(`${e.className || e.tagName} right ${Math.round(r.right)} > ${W - right}`);
+        if (e.closest('.tabbar') && r.bottom > H - bottom + 0.5) out.push(`${e.className} bottom ${Math.round(r.bottom)} > ${H - bottom}`); }
+      return [...new Set(out)].slice(0, 4); }, insets);
+    bad.forEach(b => fail(`${name} under the safe area: ${b}`)); await ctx.close();
+  }
 }
 
 // Forced colours, light and dark: edges and states drawn with shadows or fills must be replaced.

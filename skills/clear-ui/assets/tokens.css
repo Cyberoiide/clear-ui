@@ -162,7 +162,7 @@
 
 /* ---------- Base ---------- */
 
-html { scroll-padding-block: var(--tabbar-h); } /* focus and anchors never land under a fixed tab bar */
+html { scroll-padding-block: calc(var(--tabbar-h) + env(safe-area-inset-top)) calc(var(--tabbar-h) + env(safe-area-inset-bottom)); } /* focus and anchors never land under a fixed tab bar */
 
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -211,7 +211,7 @@ a:hover { text-decoration-color: currentColor; }
 .btn-xs { --h: 1.75rem; --px: 10px; --r: var(--radius-md); gap: 4px; font-size: var(--text-sm); }
 .btn-md { --h: 2.5rem; --px: 16px; --r: var(--radius-xl); }
 .btn-lg { --h: 3rem; --px: 20px; --r: var(--radius-2xl); font-size: var(--text-md); }
-.btn-xl { --h: 3.5rem; --px: 28px; --r: var(--radius-3xl); gap: 12px; font-size: 1.125rem; }
+.btn-xl { --h: 3.5rem; --px: 28px; --r: var(--radius-3xl); gap: 12px; font-size: var(--text-lg); }
 .btn-icon { width: var(--h); padding: 0; }
 .btn-block { display: flex; width: 100%; }
 
@@ -358,7 +358,7 @@ label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px
 /* ---------- App shell ---------- */
 
 .shell { display: grid; grid-template-columns: min(15.5rem, 30%) minmax(0, 1fr); min-height: 100vh; } /* large text can't squeeze the content out */
-.sidebar { position: sticky; top: 0; align-self: start; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); padding-left: max(var(--space-3), env(safe-area-inset-left)); background: var(--bg-subtle); border-right: 1px solid var(--border); }
+.sidebar { position: sticky; top: 0; align-self: start; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-3) max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left)); background: var(--bg-subtle); border-right: 1px solid var(--border); }
 .nav-label { padding: 12px 8px 4px; font-size: var(--text-xs); color: var(--text-3); }
 .nav-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 2rem; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font-family: inherit; text-align: left; font-size: var(--text-base); text-decoration: none; cursor: pointer; transition: background-color var(--dur) var(--ease); }
 .nav-item:hover { background: var(--bg-soft); transition-duration: 0s; } /* only the current row turns --text */
@@ -385,12 +385,13 @@ label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px
   .topbar, .content { padding-left: max(var(--space-4), env(safe-area-inset-left)); padding-right: max(var(--space-4), env(safe-area-inset-right)); } /* 16 on phones */
 }
 /* With a mouse or trackpad (a narrow desktop window) the bar sits at the top: a window's bottom edge can be off screen.
-   So it does on a tall touch screen too wide for a phone (iPad mini portrait), as iPadOS puts its tab bar at the top. */
-@media (pointer: fine), (pointer: coarse) and (min-width: 700px) and (min-height: 900px) {
+   So it does on a touch screen too big for a phone (an iPad, either way up), as iPadOS puts its tab bar at the top. */
+@media (pointer: fine), (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
   @container (max-width: 47rem) {
-    .tabbar { top: 0; bottom: auto; padding-bottom: 0; border-top: 0; border-bottom: 1px solid var(--border); }
+    .tabbar { top: 0; bottom: auto; padding-top: env(safe-area-inset-top); padding-bottom: 0; border-top: 0; border-bottom: 1px solid var(--border); } /* below the status bar */
     .tabbar-item[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--ink); }
-    .shell { padding-bottom: 0; padding-top: var(--tabbar-h); }
+    .shell { padding-bottom: 0; padding-top: calc(var(--tabbar-h) + env(safe-area-inset-top)); }
+    .topbar { padding-top: var(--space-2); } /* the bar above it already cleared the status bar */
   }
 }
 
