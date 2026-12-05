@@ -295,7 +295,8 @@ size. On a touch screen every size below 48 becomes 44, Apple's default target.
 
 States:
 
-- **Hover:** the fill changes at once (0ms) and fades back over 150ms when the pointer leaves.
+- **Hover:** the fill changes at once (0ms) and fades back over 150ms when the pointer leaves. Only
+  where the device can hover (`@media (hover: hover)`): on a touch screen a tapped button would keep it.
   Primary gets lighter (`#303030`); the others gain a soft fill.
 - **Pressed:** `transform: scale(0.98)` and the next fill step.
 - **Keyboard focus:** a 2px ink outline, 2px away from the button. Only on `:focus-visible`.
@@ -313,7 +314,8 @@ Rules:
 - The label says what happens: "Send invoice", "Add a client". No arrows or icons added for
   decoration; an icon is there only if it helps recognition.
 - Icon-only buttons are square (`btn-icon`) and carry an `aria-label` and a tooltip.
-- Pointer hit areas are at least 24px. On touch screens every target is at least 44: `tokens.css`
+- Pointer hit areas are at least 24px. In a native shell (`data-shell="native"` on `<html>`),
+  controls take the arrow pointer, as Mac apps do; the pointing hand stays on links. On touch screens every target is at least 44: `tokens.css`
   raises buttons, menu, navigation and command rows, tabs and small inputs under `pointer: coarse`.
 - On phones, a pair of buttons stacks full width, primary first.
 
@@ -357,7 +359,7 @@ or account, search field with its shortcut, navigation, then secondary groups un
 current row has a `--bg-soft-hover` fill, `--text` colour and weight 500. No coloured bar, no
 accent. Every row is a link or a button, so the keyboard reaches it.
 
-**Tab bar** (`.tabbar`, placed before `.shell` so the keyboard reaches it first). The sidebar on a phone: three to five destinations fixed at the bottom,
+**Tab bar** (`.tabbar`, placed before `.shell` so the keyboard reaches it first). The sidebar on a phone: three to five destinations fixed at the bottom (at the top on an iPad and in a narrow window with a mouse),
 each a 24px icon over a 12px label, at least 52 high, with the bottom safe area added below. The
 current one is `--text` with a 2px ink mark along its top edge; the others are `--text-2`. Sections
 past five go in the last tab's page, not in a "More" tab. Nothing the sidebar offered goes missing:
@@ -365,7 +367,8 @@ search and the workspace switcher move into the top bar as `.narrow-only` icon b
 becomes a tab or a row on the last tab's page. With a mouse or trackpad (a narrow desktop window)
 the bar sits at the top instead, since a window's bottom edge can be off screen. `.shell` adds the bar's height (`--tabbar-h`) to its
 bottom padding, so the bar never covers the end of the page; a toast or composer fixed at the bottom
-sits `--tabbar-h` plus the bottom safe area up while the bar shows. With `viewport-fit=cover` (which iOS needs
+sits `var(--bottom-bar-h)` up: the bar plus the bottom safe area while the bar is at the bottom, 0
+otherwise. With `viewport-fit=cover` (which iOS needs
 before it reports safe areas), the sidebar, top bar, content, tab bar and full-screen command menu
 already keep clear of the notch and home indicator on every edge.
 
@@ -446,7 +449,7 @@ A modal dialog 13vh from the top, up to 640 wide and 480 high, `--bg-raised`, 12
 `--shadow-dialog`, over a lighter backdrop than a dialog (black at 20%) so the page stays readable.
 The input is 48 high with no border, 16px text and a hairline below; results sit under 12px group
 headings in `--text-3` ("Your tickets", "Everyone · from Linear"). Rows are 40 high, 8px radius:
-icon, a fixed-width ID column (`.command-id`) in `--text-3`, the label, and at the right one fact in `--text-3`
+icon, an ID column (`.command-id`, tabular figures, as wide as the ID) in `--text-3`, the label, and at the right one fact in `--text-3`
 that answers the question the user brings, usually where the item lives ("Sprint 12 · Next",
 "Alex Doe · Todo"). The caret stays in the box: arrows move the active row (`aria-selected`, ink
 fill like a menu's), Enter opens it, Esc closes. The input is a `role="combobox"` whose

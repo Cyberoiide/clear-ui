@@ -134,6 +134,25 @@ async function hoverContrast(page, label) {
   await page.mouse.move(0, 0);
 }
 
+// No word inside a control, badge, ID or header breaks across lines ("Und/o", "INV-/0139") when it would fit on one.
+async function brokenWords(page, label) {
+  const bad = await page.evaluate(() => {
+    const out = [];
+    for (const e of document.querySelectorAll('.btn, .badge, .kbd, .tab, .tabbar-item, .segmented button, .command-id, .command-meta, .nav-item, .table th, .toast, .stat-label')) {
+      if (!window.__h.visible(e)) continue;
+      const walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+      for (let n; (n = walker.nextNode());) for (const m of n.textContent.matchAll(/\S+/g)) {
+        const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+        const rects = [...rg.getClientRects()]; if (new Set(rects.map(x => Math.round(x.top))).size < 2) continue;
+        const room = (e.closest('.toast') ?? e.parentElement.closest('.command-item, .card, .menu, .topbar, .tabbar, .sidebar, .content') ?? document.body).clientWidth;
+        if (rects.reduce((w, x) => w + x.width, 0) <= room - 40) out.push(`"${m[0]}" in ${e.className || e.tagName}`); // 40: the region's padding
+      }
+    }
+    return [...new Set(out)].slice(0, 6);
+  });
+  bad.forEach(b => fail(`${label} word broken across lines: ${b}`));
+}
+
 async function pageOverflow(page, label) {
   const o = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (o > 0) fail(`${label} page scrolls sideways by ${o}px`);
@@ -191,7 +210,7 @@ for (const [name, opts, size, ios] of [
   ['ipad-mini', devices['iPad Mini'], '17px', true], ['ipad-landscape-ax1', devices['iPad Pro 11 landscape'], '28px', true], ['ipad-landscape-ax3', devices['iPad Pro 11 landscape'], '40px', true], ['ipad-mini-landscape-ax1', devices['iPad Mini landscape'], '28px', true], ['ipad-large', devices['iPad Pro 11'], '17px', true], ['ipad-ax3', devices['iPad Pro 11'], '40px', true], ['ipad-ax5', devices['iPad Pro 11'], '53px', true],
 ]) {
   const { ctx, page } = await open(opts, null, 'light', size, ios);
-  await clipping(page, name); await pageOverflow(page, name);
+  await clipping(page, name); await pageOverflow(page, name); await brokenWords(page, name);
   const inverted = await page.evaluate(() => { const l = document.querySelector('.stat-label'), v = document.querySelector('.stat-value'); return parseFloat(getComputedStyle(l).fontSize) >= parseFloat(getComputedStyle(v).fontSize); });
   if (inverted) fail(`${name} stat label is as large as its value`);
   // The top bar scrolls with the page, but the page's own content must start on the first screen.
@@ -218,7 +237,10 @@ for (const [name, opts, size, ios] of [
   if (!await page.locator('.tabbar').isVisible()) fail('touch: no tab bar on a phone');
   if (await page.locator('.sidebar').isVisible()) fail('touch: sidebar still shown on a phone');
   if (!await page.locator('.topbar [aria-label="Search"]').isVisible()) fail('touch: search not reachable on a phone');
-  await targets(page, 'touch'); await clipping(page, 'touch'); await tabHitWidth(page, 'touch', 44); await pageOverflow(page, 'touch');
+  await targets(page, 'touch'); await clipping(page, 'touch'); await brokenWords(page, 'touch');
+  const ghost = page.locator('.btn-ghost:visible').first(); await ghost.tap(); await page.waitForTimeout(250);
+  const fill = await ghost.evaluate(e => getComputedStyle(e).backgroundColor);
+  if (fill !== 'rgba(0, 0, 0, 0)') fail(`touch: a tapped ghost button keeps a hover fill (${fill})`); await tabHitWidth(page, 'touch', 44); await pageOverflow(page, 'touch');
   await shot(page, 'touch'); await ctx.close();
 }
 {
