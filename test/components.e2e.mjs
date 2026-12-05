@@ -72,7 +72,7 @@ async function textContrast(page, label) {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = walker.nextNode());) {
       if (!n.textContent.trim()) continue; const el = n.parentElement; const cs = getComputedStyle(el);
-      if (cs.visibility === 'hidden' || el.closest('[disabled]') || !el.getClientRects().length) continue;
+      if (cs.visibility === 'hidden' || el.closest('[disabled], [aria-disabled="true"]') || !el.getClientRects().length) continue; // disabled text is exempt
       let fg = parse(cs.color); const bg = bgOf(el); fg = over([...fg.slice(0, 3), fg[3] * Number(cs.opacity)], bg);
       const size = parseFloat(cs.fontSize), bold = Number(cs.fontWeight) >= 700; const need = (size >= 24 || (bold && size >= 18.66)) ? 3 : 4.5;
       const r = cr(fg, bg); if (r < need) out.push(`${r.toFixed(2)} "${n.textContent.trim().slice(0, 30)}" <${el.className || el.tagName}>`);
@@ -155,6 +155,16 @@ async function hoverContrast(page, label) {
   }
   await page.evaluate(() => document.getElementById('hover-list').remove());
   await page.mouse.move(0, 0);
+  // An unavailable menu item looks dimmed and doesn't answer the pointer.
+  const off = page.locator('.menu-item[aria-disabled="true"]:visible').first();
+  if (await off.count()) {
+    const on = await page.locator('[aria-label="Test hover"] .menu-item').first().evaluate(e => getComputedStyle(e).color);
+    await off.hover(); await page.waitForTimeout(50);
+    const [color, bg] = await off.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
+    if (color === on) fail(`${label} a disabled menu item looks like an enabled one`);
+    if (bg !== 'rgba(0, 0, 0, 0)') fail(`${label} a disabled menu item takes the hover fill`);
+    await page.mouse.move(0, 0);
+  } else fail(`${label} no disabled menu item to check`);
 }
 
 // No word inside a control, badge, ID or header breaks across lines ("Und/o", "INV-/0139") when it would fit on one.
@@ -207,7 +217,8 @@ async function pageOverflow(page, label) {
 // The first tab's real hit area, found by probing elementFromPoint across the gap.
 async function tabHitWidth(page, label, need) {
   const w = await page.evaluate(() => {
-    const t = document.querySelector('.tab'); const r = t.getBoundingClientRect(); let x0 = r.left, x1 = r.right; const y = r.top + r.height / 2;
+    // elementFromPoint sees only the viewport, so bring the tab into it first
+    const t = document.querySelector('.tab'); t.scrollIntoView({ block: 'center' }); const r = t.getBoundingClientRect(); let x0 = r.left, x1 = r.right; const y = r.top + r.height / 2;
     while (document.elementFromPoint(x0 - 1, y)?.closest('.tab') === t) x0--; while (document.elementFromPoint(x1 + 1, y)?.closest('.tab') === t) x1++; return x1 - x0;
   });
   if (w < need) fail(`${label} first tab hit area ${w}px wide < ${need}`);
@@ -262,7 +273,7 @@ for (const [name, opts, size, ios] of [
   ['text200-320', { viewport: { width: 320, height: 640 } }, '200%'], ['window-390', { viewport: { width: 390, height: 700 } }, null],
   ['ios-large', devices['iPhone 13'], '17px', true], ['ios-ax3', devices['iPhone 13'], '40px', true], ['ios-ax5', devices['iPhone 13'], '53px', true],
   ['ios-ax5-320', devices['iPhone SE'], '53px', true], // iPhone SE is 320 wide
-  ['ipad-mini', devices['iPad Mini'], '17px', true], ['ipad-landscape-ax1', devices['iPad Pro 11 landscape'], '28px', true], ['ipad-landscape-ax3', devices['iPad Pro 11 landscape'], '40px', true], ['ipad-mini-landscape-ax1', devices['iPad Mini landscape'], '28px', true], ['ipad-large', devices['iPad Pro 11'], '17px', true], ['ipad-ax3', devices['iPad Pro 11'], '40px', true], ['ipad-ax5', devices['iPad Pro 11'], '53px', true],
+  ['ipad-mini', devices['iPad Mini'], '17px', true], ['ipad-mini-6', { ...devices['iPad Mini'], viewport: { width: 744, height: 1133 } }, '17px', true], ['ipad-landscape-ax1', devices['iPad Pro 11 landscape'], '28px', true], ['ipad-landscape-ax3', devices['iPad Pro 11 landscape'], '40px', true], ['ipad-mini-landscape-ax1', devices['iPad Mini landscape'], '28px', true], ['ipad-large', devices['iPad Pro 11'], '17px', true], ['ipad-ax3', devices['iPad Pro 11'], '40px', true], ['ipad-ax5', devices['iPad Pro 11'], '53px', true],
 ]) {
   const { ctx, page } = await open(opts, null, 'light', size, ios);
   await clipping(page, name); await pageOverflow(page, name); await brokenWords(page, name);
@@ -276,6 +287,7 @@ for (const [name, opts, size, ios] of [
   const pinned = await page.evaluate(() => { const bar = document.querySelector('.tabbar'); if (getComputedStyle(bar).display === 'none') return true; scrollTo(0, 0); const b = bar.getBoundingClientRect(); return Math.abs(b.bottom - innerHeight) < 1 || b.top === 0; });
   if (!pinned) fail(`${name} tab bar is pinned to neither edge of the screen`);
   if (name.startsWith('ipad-large') && !await page.locator('.sidebar').isVisible()) fail(`${name}: a portrait iPad at the default text size lost its sidebar`);
+  if (name === 'ipad-mini-6' && await page.locator('.sidebar').isVisible()) fail('ipad-mini-6: portrait iPad mini (744) should get the top tab bar');
   if (name.startsWith('ipad') && await page.evaluate(() => { const b = document.querySelector('.tabbar'); return getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().top !== 0; })) fail(`${name}: tab bar not at the top, as iPadOS puts it`);
   const covered = await page.evaluate(() => { // at the end of the page, nothing sits under the tab bar
     const bar = document.querySelector('.tabbar'); if (getComputedStyle(bar).display === 'none') return 0;

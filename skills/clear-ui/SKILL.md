@@ -93,7 +93,7 @@ look generated. The rules that shape everything else:
   shadow. Menus, dialogs and toasts get a shadow and no border.
 - **Fixed, generous sizes.** Buttons and inputs are 28, 32, 40, 48 or 56 high with radius about a
   third of the height: rounded rectangles, not pills. On touch screens every target is at least 44.
-  Spacing is on a 4px grid.
+  Spacing is on a 4px grid (2, 6 and 10 only inside one control).
 - **Type is small and plain.** Inter or the system font, 14px base, sentence case everywhere,
   tracking that tightens only on large sizes. Sizes are in rem and controls have minimum heights,
   so the whole screen grows with the reader's text size instead of clipping.

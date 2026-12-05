@@ -201,7 +201,8 @@ Rules:
 
 ## 4. Spacing and layout
 
-**Scale (4px grid):** 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 112.
+**Scale (4px grid):** 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 112. Inside one control, 2, 6 and 10
+are allowed too (label to field, a toast's padding).
 
 Space shows what belongs together: related things are close, unrelated things are far. Use a bigger
 gap before reaching for a divider or a box.
@@ -446,6 +447,7 @@ filled with ink and its text turns white, the way macOS fills it with the accent
 1.1:1 on white and cannot be seen. Shortcuts sit at the right in key caps. An item that asks for
 more before it acts (opens a dialog or a form) ends with an ellipsis: "Rename…". Destructive items
 (`.menu-item-danger`) are red and last, after a separator; their active row is filled red.
+An unavailable item stays in place, dimmed to `--text-placeholder`, and does nothing on Enter.
 Moving the pointer moves `data-active` too, so there is one highlight, as in macOS; the soft hover
 fill shows only while no row is active.
 
@@ -624,11 +626,13 @@ Look at a screenshot of the result, at desktop and phone width, in light and dar
 3. Do static surfaces have borders without shadows, and floating ones shadows without borders?
 4. Are there five text sizes or fewer, all from the scale, weights 400/500/600 only, no uppercase
    labels?
-5. Are all gaps on the 4px grid, and do related things sit closer than unrelated ones?
+5. Are all gaps on the 4px grid (2, 6, 10 only inside a control), and do related things sit closer
+   than unrelated ones?
 6. Do controls have the fixed heights and matching radii from the tables?
 7. Can everything be reached and seen with the keyboard, with a visible focus outline?
-8. Does readable text pass 4.5:1, in both themes? Do empty controls and the active menu row pass
-   3:1 against what is around them?
+8. Does readable text pass 4.5:1, in both themes? Do empty checkboxes and switches and the active menu row
+   pass 3:1 against what is around them? (Text fields keep a faint edge by design: the visible label
+   above each one names it, and Increase Contrast raises the edge to 3:1.)
 9. Does it work at 390px wide with nothing clipped and touch targets of at least 44px?
 10. With the browser's text size at 200%, does every label still show in full? With Increase
     Contrast and with forced colours on, can every edge, selected row and control state still be

@@ -292,6 +292,9 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 /* Moving the pointer moves the active row (set data-active on pointermove), so there is one highlight, as in macOS. */
 @media (hover: hover) { .menu:has([data-active]) .menu-item:hover:not([data-active]) { background: none; } }
 .menu-item-danger { color: var(--danger); } /* destructive items: last, after a .menu-sep */
+/* Unavailable: stays in place, dimmed, and doesn't answer the pointer. */
+.menu-item:is([disabled], [aria-disabled="true"]) { color: var(--text-placeholder); cursor: default; }
+@media (hover: hover) { .menu-item:is([disabled], [aria-disabled="true"]):hover { background: none; } }
 .menu-item .kbd { margin-left: auto; }
 /* Picker: a menu of choices. The current one is aria-checked and shows the tick. */
 .menu-item svg { width: 1rem; height: 1rem; flex: none; }
@@ -303,7 +306,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-6); }
 /* Phones: the pair stacks full width, primary on top. */
 @container (max-width: 47rem) { .dialog-actions { flex-direction: column-reverse; } .dialog-actions .btn { width: 100%; } }
-/* Command menu: one search box over the page (Cmd/Ctrl K), results grouped under small headings, the active row soft-filled.
+/* Command menu: one search box over the page (Cmd/Ctrl K), results grouped under small headings, the active row filled with ink like a menu's.
    The caret stays in the box (role=combobox + aria-activedescendant); arrows move the active option, Enter opens it. */
 .command { width: min(40rem, calc(100vw - 32px)); max-height: min(70vh, 30rem); margin: 13vh auto auto; padding: 0; border: 0; overflow: hidden; background: var(--bg-raised); color: var(--text); border-radius: var(--radius-xl); box-shadow: var(--shadow-dialog); }
 .command[open] { display: flex; flex-direction: column; }
@@ -512,7 +515,8 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
   .menu-item[data-active], .command-item[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .menu-item[data-active] *, .command-item[aria-selected="true"] * { color: inherit; border-color: currentColor; }
   .menu-item[data-active] .kbd, .command-item[aria-selected="true"] :is(.command-id, .command-meta), .command-item[aria-selected="true"] > svg { color: HighlightText; }
-  :is(.input, .textarea, .select)[aria-invalid="true"] { border-width: 2px; } /* the red is gone; the error text below still says what to fix */
+  :is(.input, .textarea, .select)[aria-invalid="true"] { border-width: 2px; }
+  .menu-item:is([disabled], [aria-disabled="true"]) { color: GrayText; } /* the red is gone; the error text below still says what to fix */
   .checkbox, .switch { forced-color-adjust: none; border: 1px solid ButtonText; background-color: ButtonFace; }
   .checkbox:checked, .checkbox:indeterminate, .switch:checked { border-color: Highlight; background-color: Highlight; }
   .select::after { forced-color-adjust: none; background: ButtonText; }
