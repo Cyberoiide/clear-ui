@@ -4,8 +4,10 @@
 // large text, iOS text sizes, touch): text contrast, the visibility of states (active rows, empty
 // controls, the selected segment), clipped or overflowing text, page overflow and touch targets.
 const { chromium, devices } = await import(process.env.PLAYWRIGHT ?? 'playwright');
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 const pageUrl = new URL('../skills/clear-ui/assets/components.html', import.meta.url).href;
+// Chromium never applies tokens.css's iOS @supports block, so the iOS runs inject its :root overrides by hand.
+const iosTokens = readFileSync(new URL('../skills/clear-ui/assets/tokens.css', import.meta.url), 'utf8').match(/@supports \(font: -apple-system-body\)[\s\S]*?(:root \{[^}]*\})/)[1];
 const outDir = process.argv[2] ?? 'test/shots'; mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
@@ -56,7 +58,6 @@ async function stateContrast(page, label) {
     const rowVsMenu = (sel) => { const el = document.querySelector(sel); return cr(bgOf(el), bgOf(el.parentElement.closest('.menu,.command'))); };
     out.menuActive = rowVsMenu('.menu-item[data-active]');
     out.commandActive = rowVsMenu('.command-item[aria-selected="true"]');
-    const root = getComputedStyle(document.documentElement);
     for (const surface of ['--bg', '--bg-subtle', '--bg-soft', '--bg-soft-hover']) { // empty controls on every surface they sit on
       const box = document.createElement('div'); box.style.background = `var(${surface})`;
       box.innerHTML = '<input type="checkbox" class="checkbox"><input type="checkbox" class="switch" role="switch">';
@@ -67,7 +68,7 @@ async function stateContrast(page, label) {
       if (surface === '--bg') { // the knob against its own track, and the mixed checkbox
         const track = bgOf(sw); out['switch knob on off track'] = cr(parse(getComputedStyle(sw, '::after').backgroundColor), track);
         cb.indeterminate = true; const s = getComputedStyle(cb);
-        out['mixed checkbox is ink with a dash'] = (s.backgroundColor === root.getPropertyValue('--ink').trim() || cr(parse(s.backgroundColor), bg) > 3) && s.backgroundImage.includes('M4.5') ? 99 : 0;
+        out['mixed checkbox is ink with a dash'] = cr(parse(s.backgroundColor), bg) > 3 && s.backgroundImage.includes('M4.5') ? 99 : 0;
       }
       box.remove();
     }
@@ -126,7 +127,7 @@ async function targets(page, label) {
   bad.forEach(b => fail(`${label} target ${b}`));
 }
 
-async function open(ctxOpts, media, theme, rootFontSize) {
+async function open(ctxOpts, media, theme, rootFontSize, ios) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 1100 }, ...ctxOpts });
   const page = await ctx.newPage();
   if (media) await page.emulateMedia(media);
@@ -135,6 +136,7 @@ async function open(ctxOpts, media, theme, rootFontSize) {
   await page.goto(pageUrl); await page.evaluate(helpers);
   if (theme && await page.evaluate(() => document.documentElement.dataset.theme) !== theme) fail(`theme ${theme} not applied`);
   if (rootFontSize) await page.evaluate(s => { document.documentElement.style.fontSize = s; }, rootFontSize);
+  if (ios) await page.addStyleTag({ content: iosTokens });
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
   return { ctx, page };
 }
@@ -152,15 +154,17 @@ for (const [name, media, theme] of [
 }
 
 // Large text: 200% of the default at the widths where layouts break, and the iOS Dynamic Type body sizes on a phone.
-for (const [name, opts, size] of [
+for (const [name, opts, size, ios] of [
   ['text200-1024', { viewport: { width: 1024, height: 900 } }, '200%'], ['text200-1280', { viewport: { width: 1280, height: 900 } }, '200%'],
   ['text200-1440', {}, '200%'], ['text200-phone', { viewport: { width: 390, height: 844 } }, '200%'],
-  ['ios-large', devices['iPhone 13'], '17px'], ['ios-ax3', devices['iPhone 13'], '40px'], ['ios-ax5', devices['iPhone 13'], '53px'],
+  ['text200-320', { viewport: { width: 320, height: 640 } }, '200%'],
+  ['ios-large', devices['iPhone 13'], '17px', true], ['ios-ax3', devices['iPhone 13'], '40px', true], ['ios-ax5', devices['iPhone 13'], '53px', true],
+  ['ios-ax5-320', devices['iPhone SE'], '53px', true], // iPhone SE is 320 wide
 ]) {
-  const { ctx, page } = await open(opts, null, 'light', size);
+  const { ctx, page } = await open(opts, null, 'light', size, ios);
   await clipping(page, name); await pageOverflow(page, name);
-  const bar = await page.evaluate(() => document.querySelector('.tabbar')?.getBoundingClientRect().height ?? 0);
-  if (bar > 120) fail(`${name} tab bar ${bar}px high`);
+  const [bar, pad] = await page.evaluate(() => [document.querySelector('.tabbar').getBoundingClientRect().height, parseFloat(getComputedStyle(document.body).paddingBottom)]);
+  if (bar > pad + 0.5) fail(`${name} tab bar ${bar.toFixed(1)}px covers content (body padding ${pad}px)`);
   await shot(page, name); await ctx.close();
 }
 
@@ -173,11 +177,22 @@ for (const [name, opts, size] of [
   await targets(page, 'touch'); await clipping(page, 'touch'); await tabHitWidth(page, 'touch', 44); await pageOverflow(page, 'touch');
   await shot(page, 'touch'); await ctx.close();
 }
-{ const { ctx, page } = await open({}, null, 'light'); if (await page.locator('.tabbar').isVisible()) fail('desktop: tab bar shown'); await ctx.close(); }
+{
+  const { ctx, page } = await open({}, null, 'light');
+  if (await page.locator('.tabbar').isVisible()) fail('desktop: tab bar shown');
+  const small = await page.evaluate(() => [...document.querySelectorAll('label:has(> .checkbox, > .switch)')].filter(window.__h.visible).map(e => e.getBoundingClientRect().height).filter(h => h < 24));
+  if (small.length) fail(`desktop: checkbox or switch label ${small[0]}px high < 24`);
+  await ctx.close();
+}
+{ // a touch tablet: wide enough for the desktop layout, still no key hints
+  const { ctx, page } = await open({ ...devices['iPad Pro 11'] }, null, 'light');
+  if (await page.locator('.command-foot').isVisible()) fail('tablet touch: command key hints shown');
+  await targets(page, 'tablet touch'); await ctx.close();
+}
 
 // Forced colours, light and dark: edges and states drawn with shadows or fills must be replaced.
-for (const scheme of ['light', 'dark']) {
-  const { ctx, page } = await open({}, { forcedColors: 'active', colorScheme: scheme }, null);
+for (const [scheme, contrast] of [['light', 'no-preference'], ['dark', 'no-preference'], ['light', 'more'], ['dark', 'more']]) {
+  const { ctx, page } = await open({}, { forcedColors: 'active', colorScheme: scheme, contrast }, null);
   await page.focus('#client');
   const r = await page.evaluate(() => {
     const q = s => getComputedStyle(document.querySelector(s)); const row = document.querySelector('.menu-item[data-active]');
@@ -186,12 +201,14 @@ for (const scheme of ['light', 'dark']) {
       tabUnderline: q('.tab[aria-selected="true"]').textDecorationLine.includes('underline'),
       rowColor: getComputedStyle(row).color, rowBg: getComputedStyle(row).backgroundColor, kbdColor: getComputedStyle(row.querySelector('.kbd')).color,
       cmdMetaColor: q('.command-item[aria-selected="true"] .command-meta').color, cmdColor: q('.command-item[aria-selected="true"]').color,
+      knob: (() => { const sw = document.createElement('input'); sw.type = 'checkbox'; sw.className = 'switch'; document.querySelector('.content').append(sw); const k = getComputedStyle(sw, '::after').backgroundColor, t = getComputedStyle(sw).backgroundColor; sw.remove(); return [k, t]; })(),
     };
   });
-  const label = `forced-${scheme}`;
+  const label = `forced-${scheme}${contrast === 'more' ? '-contrast' : ''}`;
   if (r.menuOutline !== 'solid' || r.navOutline !== 'solid' || r.focusOutline !== 'solid' || !r.tabUnderline) fail(`${label} edges missing ${JSON.stringify(r)}`);
   if (r.rowBg === r.rowColor) fail(`${label} active row text equals its fill`);
   if (r.kbdColor !== r.rowColor || r.cmdMetaColor !== r.cmdColor) fail(`${label} text inside the active row is not HighlightText`);
+  if (r.knob[0] === r.knob[1]) fail(`${label} unchecked switch knob is the colour of its track`);
   await shot(page, label); await ctx.close();
 }
 

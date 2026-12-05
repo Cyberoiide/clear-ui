@@ -11,7 +11,7 @@
   /* Surfaces */
   --bg: #ffffff;            /* page */
   --bg-subtle: #fafafa;     /* sidebar, alternate section */
-  --bg-soft: #f4f4f4;       /* hover, selected row, soft button, user chat bubble */
+  --bg-soft: #f4f4f4;       /* hover, soft button, badge, user chat bubble */
   --bg-soft-hover: #ececec;
   --bg-raised: #ffffff;     /* menus, dialogs, inputs */
   --bg-selected: #ffffff;   /* the selected segment, raised above its soft track */
@@ -161,6 +161,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font: var(--weight-regular) var(--text-base)/var(--lh-base) var(--font-sans);
+  overflow-wrap: break-word; /* a long word at a large text size breaks instead of widening the page */
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -254,6 +255,8 @@ a:hover { text-decoration-color: currentColor; }
 .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.25rem - 4px); height: calc(1.25rem - 4px); border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform var(--dur) var(--ease); }
 .switch:checked { background: var(--ink); }
 .switch:checked::after { transform: translateX(0.75rem); }
+/* The label is the hit area of a checkbox or switch: at least 24 high with a pointer, 44 on touch. */
+label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px; min-height: 1.5rem; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .checkbox:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230d0d0d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E"); } :root:not([data-theme="light"]) .switch:checked::after { background: #0d0d0d; } :root:not([data-theme="light"]) .checkbox:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230d0d0d' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.5 8h7'/%3E%3C/svg%3E"); } }
 :root[data-theme="dark"] .checkbox:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230d0d0d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] .switch:checked::after { background: #0d0d0d; }
@@ -268,7 +271,7 @@ a:hover { text-decoration-color: currentColor; }
 
 /* Floating surfaces get the shadow and no border. */
 .menu { min-width: min(12.5rem, calc(100vw - 32px)); padding: 4px; background: var(--bg-raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); }
-.menu-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 2rem; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.menu-item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; overflow-wrap: anywhere; width: 100%; min-height: 2rem; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .menu-item:hover { background: var(--bg-soft); }
 /* Moving the pointer moves the active row (set data-active on pointermove), so there is one highlight, as in macOS. */
 .menu:has([data-active]) .menu-item:hover:not([data-active]) { background: none; }
@@ -338,7 +341,7 @@ a:hover { text-decoration-color: currentColor; }
 .tab:focus-visible { outline-offset: -2px; } /* .tabs scrolls, so an outline outside the tab would be cut */
 .tab:hover { color: var(--text); }
 .tab[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--ink); }
-.segmented { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--radius-lg); background: var(--bg-soft); }
+.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 2px; gap: 2px; border-radius: var(--radius-lg); background: var(--bg-soft); }
 .segmented button { min-height: 1.75rem; padding: 0 12px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font: var(--weight-medium) var(--text-sm)/1 var(--font-sans); cursor: pointer; }
 .segmented button[aria-pressed="true"] { background: var(--bg-selected); color: var(--text); box-shadow: 0 0 0 1px var(--border-control), 0 1px 2px rgba(13, 13, 13, 0.06); } /* ring 3.3:1: the choice must be seen */
 
@@ -358,7 +361,7 @@ a:hover { text-decoration-color: currentColor; }
 .content { padding: var(--space-6); }
 /* Phone navigation: below 800 the sidebar becomes three to five destinations at the bottom. */
 .tabbar { position: fixed; inset: auto 0 0; z-index: 10; display: none; padding: 0 var(--space-2) env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--border); }
-.tabbar-item { flex: 1; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: min(3.25rem, 64px); color: var(--text-2); font-size: min(var(--text-xs), 15px); font-weight: var(--weight-medium); text-decoration: none; }
+.tabbar-item { flex: 1; display: grid; line-height: 1.25; justify-items: center; align-content: center; gap: 2px; min-height: min(3.25rem, 64px); color: var(--text-2); font-size: min(var(--text-xs), 15px); font-weight: var(--weight-medium); text-decoration: none; }
 .tabbar-item svg { width: min(1.5rem, 28px); height: min(1.5rem, 28px); } /* tab titles grow only a little with text size, as on iOS */
 .tabbar-item[aria-current="page"] { color: var(--text); box-shadow: inset 0 2px 0 var(--ink); } /* a mark, not only a colour */
 /* Below 800 (50em, so a larger text setting collapses it sooner): one column, the tab bar instead of the sidebar. */
@@ -366,7 +369,7 @@ a:hover { text-decoration-color: currentColor; }
   .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: none; }
   .tabbar { display: flex; }
-  body:has(> .tabbar) { padding-bottom: calc(min(3.25rem, 64px) + env(safe-area-inset-bottom)); }
+  body:has(> .tabbar) { padding-bottom: calc(min(3.25rem, 64px) + 1px + env(safe-area-inset-bottom)); } /* the bar's height and its top hairline */
 }
 
 /* ---------- Data ---------- */
@@ -381,8 +384,9 @@ a:hover { text-decoration-color: currentColor; }
 .row:hover { background: var(--bg-subtle); }
 .stat-label { font-size: var(--text-sm); color: var(--text-2); }
 .stat-value { margin-top: 4px; overflow-wrap: anywhere; font-size: var(--text-xl); line-height: var(--lh-xl); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tighter); font-variant-numeric: tabular-nums; }
-.empty { display: grid; justify-items: center; gap: 12px; padding: var(--space-16) var(--space-6); text-align: center; }
-.empty p { max-width: 44ch; color: var(--text-2); }
+.empty { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; padding: var(--space-16) var(--space-6); text-align: center; }
+.empty > * { max-width: 100%; } /* centred items stay inside, so a long word breaks */
+.empty p { max-width: min(44ch, 100%); color: var(--text-2); }
 
 /* ---------- Charts ---------- */
 
@@ -403,7 +407,7 @@ a:hover { text-decoration-color: currentColor; }
 
 /* ---------- Conversation ---------- */
 
-.thread { width: min(48rem, 100%); margin: 0 auto; display: grid; gap: var(--space-8); }
+.thread { width: min(48rem, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 .msg-user { justify-self: end; max-width: 70%; padding: 10px 16px; border-radius: var(--radius-3xl); background: var(--bg-soft); }
 .msg-assistant { font-size: var(--text-md); line-height: 1.625rem; } /* no bubble: the answer is the page */
 .composer { display: flex; align-items: flex-end; gap: 8px; width: min(48rem, 100%); margin: 0 auto; padding: 10px; background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-3xl); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
@@ -415,11 +419,12 @@ a:hover { text-decoration-color: currentColor; }
    Every target at least 44 high, Apple's default; a checkbox or switch takes its hit area from its label. */
 
 @media (pointer: coarse) {
-  .btn:not(.btn-lg, .btn-xl) { --h: 2.75rem; }
+  .btn:not(.btn-lg, .btn-xl) { --h: 2.75rem; --r: var(--radius-xl); }
   .input:not(.input-lg), .select, .menu-item, .nav-item, .command-item, .tab { min-height: 2.75rem; }
   .segmented button, .composer textarea { min-height: 2.75rem; }
   .tab { min-width: 2.75rem; }
-  label:has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px; min-height: 2.75rem; }
+  label:has(> .checkbox, > .switch) { min-height: 2.75rem; }
+  .command-foot { display: none; } /* key hints mean nothing without a keyboard */
   .input, .select, .textarea, .composer textarea { font-size: max(1rem, 16px); } /* stops iOS zooming on focus */
 }
 
@@ -441,7 +446,7 @@ a:hover { text-decoration-color: currentColor; }
   .checkbox:checked, .checkbox:indeterminate, .switch:checked { border-color: Highlight; background-color: Highlight; }
   .select::after { forced-color-adjust: none; background: ButtonText; }
   .tabbar-item[aria-current="page"] { text-decoration: underline 2px; text-underline-offset: 4px; }
-  .switch::after { background: ButtonText; box-shadow: none; }
+  .switch::after, .switch:not(:checked)::after { background: ButtonText; box-shadow: none; } /* the second beats the Increase Contrast knob rule */
   .switch:checked::after { background: HighlightText; }
   .bar, .span, .swatch, .timeline .now { forced-color-adjust: none; } /* chart marks keep their fills */
   .bar, .span { outline: 1px solid CanvasText; outline-offset: -1px; }

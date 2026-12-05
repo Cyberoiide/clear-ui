@@ -184,8 +184,9 @@ and large numbers. Nothing heavier. Emphasis in a sentence is 500, not bold.
 
 Rules:
 
-- A product screen needs three or four sizes for its content. Meta, badges, key caps and avatars
-  share `--text-xs`, the smallest step. If a fifth content size appears, merge two.
+- A product screen uses at most five sizes from the scale: usually 12, 13, 14 and 16, plus 20 or 24
+  for titles and key numbers. Meta, badges, key caps and avatars share 12. If a sixth appears, merge
+  two.
 - Tracking tightens as size grows and is zero at 14px and below. Never add positive tracking.
 - Sentence case everywhere, including buttons, headings and table headers. No uppercase labels.
   One exception: the native menu bar and native context menus of a Mac app (drawn by macOS in Tauri
@@ -246,7 +247,8 @@ Radius grows with the size of the element, so small things stay crisp and large 
 | `--radius-4xl` | 24 | Large panels, marketing cards |
 | `--radius-full` | 999 | Badges, avatars, switches, the chat send button |
 
-For controls the rule is **radius ≈ height ÷ 3**. That gives a clearly rounded rectangle that never
+For controls the rule is **radius ≈ height ÷ 3** (on touch, where small buttons grow to 44, they take
+12). That gives a clearly rounded rectangle that never
 becomes a pill, which is the shape taken from Alan's buttons. When one rounded element sits inside
 another, inner radius = outer radius − the padding between them (never below 4).
 
@@ -590,8 +592,8 @@ Look at a screenshot of the result, at desktop and phone width, in light and dar
    A screen that is only read, such as a dashboard, has none: do not invent an action to fill the slot.
 2. Covering every status colour and chart mark, is the screen only black, white and grey?
 3. Do static surfaces have borders without shadows, and floating ones shadows without borders?
-4. Are there four content sizes or fewer (meta, badges and key caps share 12px), weights
-   400/500/600 only, no uppercase labels?
+4. Are there five text sizes or fewer, all from the scale, weights 400/500/600 only, no uppercase
+   labels?
 5. Are all gaps on the 4px grid, and do related things sit closer than unrelated ones?
 6. Do controls have the fixed heights and matching radii from the tables?
 7. Can everything be reached and seen with the keyboard, with a visible focus outline?
