@@ -222,7 +222,7 @@ gap before reaching for a divider or a box.
 | Page padding | 24 on desktop, 16 on phones |
 
 **Widths.** Sidebar 248. Top bar 56 high. Reading column and conversation 768. Forms and settings
-640. Dialogs 480. Marketing container 1120 to 1280 with 24px gutters. Product content can run full
+640. Dialogs 480. A side panel beside a list 400 to 500 (`clamp(400px, 36vw, 500px)`). Marketing container 1120 to 1280 with 24px gutters. Product content can run full
 width for tables and lists, but text and forms inside it keep their own maximum.
 
 **Breakpoints.** 640, 752, 1120, 1440 at the default text size, written as container queries on
@@ -236,6 +236,20 @@ grids become one column, button pairs stack full width with 8px between (12 on t
 their own container or become stacked rows. A scroll container gets `tabindex="0"`, `role="region"`
 and an `aria-label`, so the keyboard can reach and scroll it in Safari, which never focuses one by
 itself.
+
+**Nothing scrolls sideways.** A page, a side panel or a card scrolls down only, at every width,
+not just on phones. Long text with no space in it (a file path, a URL, a branch name, inline code)
+breaks onto the next line:
+
+- `overflow-wrap: break-word` on `body` (in `tokens.css`) reaches it, unless a rule sets
+  `white-space: nowrap`. Never put `nowrap` on inline code or on a cell that can hold a path.
+- A code block in a panel gets `white-space: pre-wrap`.
+- A grid track that holds text is `minmax(0, 1fr)`. A bare `1fr` or `auto` grows to its longest word.
+- In label and value rows, the label column is as wide as the longest label:
+  `grid-template-columns: fit-content(8rem) minmax(0, 1fr)` on the list and `subgrid` on each row.
+  A fixed guess such as 140px takes the value's room in a narrow panel.
+
+Only a wide table may scroll sideways, inside its own container (see Breakpoints).
 
 **Alignment.** Left-align product UI. Centre only short, self-contained moments: an empty state, a
 login card, a marketing hero. Never centre a paragraph longer than three lines.
@@ -635,7 +649,8 @@ Look at a screenshot of the result, at desktop and phone width, in light and dar
 7. Can everything be reached and seen with the keyboard, with a visible focus outline?
 8. Does readable text pass 4.5:1, in both themes? Do empty fields, checkboxes and switches and the active
    menu row pass 3:1 against what is around them?
-9. Does it work at 390px wide with nothing clipped and touch targets of at least 44px?
+9. Does it work at 390px wide with nothing clipped and touch targets of at least 44px? At every
+   width, with a long path or URL in the content, does every page and panel scroll down only?
 10. With the browser's text size at 200%, does every label still show in full? With Increase
     Contrast and with forced colours on, can every edge, selected row and control state still be
     seen?
