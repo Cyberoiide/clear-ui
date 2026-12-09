@@ -1,0 +1,537 @@
+<!doctype html>
+<!--
+  CI/CD pipelines dashboard (Sentry mode). Head copied from clear-ui starter.html:
+  theme.css, the 0.9.0 override block and the import map. Scraps and icons load from npm
+  (FSL-1.1-Apache-2.0); custom CSS only for parts Scraps does not ship, on var(--scraps-*).
+-->
+<html lang="en" data-color-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI/CD pipelines · Pipelines</title>
+
+<!-- 1. Scraps theme: fonts, --scraps-* variables, small reset. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sentry/scraps@0.9.0/theme.css">
+
+<!-- 2. Override block, pinned to 0.9.0. See README.md. Keep it after theme.css. -->
+<style id="sentry-overrides">
+/*
+ * Sentry mode: overrides for @sentry/scraps 0.9.0 (load AFTER theme.css).
+ *
+ * 1. Greys: npm 0.9.0 ships an older purple-tinted neutral set. These lines
+ *    set the values live sentry.io uses today (Sentry master 5958e5a3).
+ * 2. Contrast: fixes the few Scraps values below WCAG 2.2 AA
+ *    (4.5:1 text, 3:1 control edges and focus ring), keeping Sentry's hue.
+ *
+ * Scraps puts its variables in @layer scraps.tokens. These rules are
+ * unlayered, so they win whatever their specificity. The selectors copy the
+ * Scraps ones, so nested <ThemeScope> blocks keep working.
+ * Not covered: the opt-in dark variants data-theme-dark="ash" / "midnight"
+ * (these rules overwrite their greys; do not combine them).
+ */
+
+:root,
+[data-color-scheme="light"],
+[data-color-scheme="system"] {
+  --scraps-background-tertiary: #f1f1f2;
+  --scraps-background-transparent-neutral-muted: #0000120e;
+  --scraps-border-neutral-moderate: #bfbfc2;
+  --scraps-border-neutral-muted: #dadadc;
+  --scraps-border-neutral-vibrant: #a1a0a5;
+  --scraps-border-primary: #dadadc;
+  --scraps-border-secondary: #e6e6e7;
+  --scraps-border-transparent-neutral-moderate: #00000c40;
+  --scraps-border-transparent-neutral-muted: #00000e25;
+  --scraps-border-transparent-neutral-vibrant: #03000d5f;
+  --scraps-content-disabled: #86858b;
+  --scraps-content-primary: #2f2e33;
+  --scraps-content-secondary: #69686e;
+  --scraps-dataviz-semantic-neutral: #a1a0a5;
+  --scraps-dataviz-semantic-other: #dadadc;
+  --scraps-dataviz-semantic-release: #86858b;
+  --scraps-elevation-high: #00002407;
+  --scraps-elevation-low: #0000120e;
+  --scraps-graphics-neutral-moderate: #bfbfc2;
+  --scraps-graphics-neutral-muted: #dadadc;
+  --scraps-graphics-neutral-vibrant: #78767c;
+  --scraps-interactive-chonky-debossed-neutral-background: #00002407;
+  --scraps-interactive-chonky-debossed-neutral-chonk: #dadadc;
+  --scraps-interactive-chonky-debossed-neutral-content-secondary: #69686e;
+  --scraps-interactive-chonky-embossed-neutral-chonk: #dadadc;
+  --scraps-interactive-chonky-embossed-neutral-content-secondary: #69686e;
+  --scraps-interactive-link-neutral-active: #4c4a50;
+  --scraps-interactive-link-neutral-hover: #5a595f;
+  --scraps-interactive-link-neutral-rest: #69686e;
+  --scraps-interactive-transparent-accent-content-secondary: #69686e;
+  --scraps-interactive-transparent-neutral-background-active: #0000120e;
+  --scraps-interactive-transparent-neutral-background-hover: #00002407;
+  --scraps-interactive-transparent-neutral-border: #00000e25;
+  --scraps-interactive-transparent-neutral-content-primary: #2f2e33;
+  --scraps-interactive-transparent-neutral-content-secondary: #69686e;
+  --scraps-shadow-high: 0px 4px 0px 2px #00002407, 0px 1px 0px 1px #00002407;
+  --scraps-shadow-low: 0px 1px 0px 0px #0000120e;
+  --scraps-shadow-medium: 0px 2px 0px 1px #00002407, 0px 1px 0px 0px #00002407;
+  --scraps-syntax-ansi-black: #3d3c41;
+  --scraps-syntax-ansi-bright-black: #4c4a50;
+  --scraps-syntax-ansi-bright-white: #2f2e33;
+  --scraps-syntax-ansi-white: #3d3c41;
+  --scraps-syntax-base: #2f2e33;
+  --scraps-syntax-comment: #69686e;
+  --scraps-syntax-hightlight-accent: #00000e25;
+  --scraps-syntax-hightlight-background: #0000120e;
+  --scraps-syntax-inline-code: #2f2e33;
+  --scraps-syntax-punctuation: #2f2e33;
+  --scraps-syntax-variable: #2f2e33;
+
+  /* Contrast fixes. Each moves one step down Sentry's own ramp. */
+  --scraps-content-success: #007800;   /* was #008900: 3.87:1 on its soft fill over #f8f8f9 */
+  --scraps-content-danger: #c10000;    /* was #d50000: 4.39:1 on its soft fill over #f8f8f9 */
+  --scraps-content-promotion: #b5006f; /* was #c8007e: 4.46:1 on its soft fill over #f8f8f9 */
+  --scraps-interactive-chonky-embossed-danger-background: #d50000; /* was #ff002b: white label 3.97:1 */
+  --field-edge: #86858b;               /* used below; Sentry's #dadadc field edge is 1.40:1 */
+}
+
+[data-color-scheme="dark"] {
+  --scraps-background-overlay: #38363b;
+  --scraps-background-primary: #2d2b30;
+  --scraps-background-secondary: #232125;
+  --scraps-background-tertiary: #1a191c;
+  --scraps-background-transparent-neutral-muted: #e7dbff15;
+  --scraps-border-neutral-moderate: #8c8397;
+  --scraps-border-neutral-muted: #524f55;
+  --scraps-border-neutral-vibrant: #b4b1b6;
+  --scraps-border-primary: #131215;
+  --scraps-border-secondary: #1a191c;
+  --scraps-border-transparent-neutral-moderate: #ecddff97;
+  --scraps-border-transparent-neutral-muted: #efe4ff30;
+  --scraps-border-transparent-neutral-vibrant: #ecddff97;
+  --scraps-content-disabled: #939097;
+  --scraps-content-primary: #e6e5e7;
+  --scraps-content-secondary: #b4b1b6;
+  --scraps-dataviz-semantic-neutral: #8c8397;
+  --scraps-dataviz-semantic-other: #524f55;
+  --scraps-dataviz-semantic-release: #a3a0a6;
+  --scraps-elevation-high: #00000a19;
+  --scraps-elevation-low: #03000d5f;
+  --scraps-graphics-neutral-moderate: #8c8397;
+  --scraps-graphics-neutral-muted: #524f55;
+  --scraps-graphics-neutral-vibrant: #a3a0a6;
+  --scraps-interactive-chonky-debossed-neutral-background: #05001433;
+  --scraps-interactive-chonky-debossed-neutral-chonk: #131215;
+  --scraps-interactive-chonky-debossed-neutral-content-secondary: #b4b1b6;
+  --scraps-interactive-chonky-embossed-neutral-background: #2d2b30;
+  --scraps-interactive-chonky-embossed-neutral-chonk: #131215;
+  --scraps-interactive-chonky-embossed-neutral-content-secondary: #b4b1b6;
+  --scraps-interactive-link-neutral-active: #d4d3d6;
+  --scraps-interactive-link-neutral-hover: #c3c1c6;
+  --scraps-interactive-link-neutral-rest: #b4b1b6;
+  --scraps-interactive-transparent-accent-content-secondary: #b4b1b6;
+  --scraps-interactive-transparent-neutral-background-active: #e7dbff15;
+  --scraps-interactive-transparent-neutral-background-hover: #ebd8ff0d;
+  --scraps-interactive-transparent-neutral-border: #efe4ff30;
+  --scraps-interactive-transparent-neutral-content-primary: #e6e5e7;
+  --scraps-interactive-transparent-neutral-content-secondary: #b4b1b6;
+  --scraps-shadow-high: 0px 4px 0px 2px #00000a19, 0px 1px 0px 1px #00000a19;
+  --scraps-shadow-low: 0px 1px 0px 0px #03000d5f;
+  --scraps-shadow-medium: 0px 2px 0px 1px #00000a19, 0px 1px 0px 0px #00000a19;
+  --scraps-syntax-ansi-black: #e6e5e7;
+  --scraps-syntax-ansi-bright-black: #c3c1c6;
+  --scraps-syntax-ansi-bright-white: #f8f8f9;
+  --scraps-syntax-ansi-white: #e6e5e7;
+  --scraps-syntax-base: #e6e5e7;
+  --scraps-syntax-code-background: #232125;
+  --scraps-syntax-comment: #b4b1b6;
+  --scraps-syntax-hightlight-accent: #f1e3ff25;
+  --scraps-syntax-hightlight-background: #e7dbff15;
+  --scraps-syntax-inline-code: #e6e5e7;
+  --scraps-syntax-punctuation: #e6e5e7;
+  --scraps-syntax-variable: #e6e5e7;
+
+  /* Contrast fixes. */
+  /* Restate the dark status text: the light block above also matches <html> via :root. */
+  --scraps-content-success: #5ece73;
+  --scraps-content-danger: #f6938c;
+  --scraps-content-promotion: #ea95b9;
+  --scraps-focus-default: #8a82e8;     /* was #7553ff: 2.96:1 on #2d2b30 */
+  --scraps-interactive-chonky-embossed-danger-background: #d50000; /* was #ff002b: white label 3.97:1 */
+  --field-edge: #8c8397;               /* Sentry's #131215 field edge is 1.33:1 on #2d2b30 */
+}
+
+/* Same as the dark block, for colorScheme="system" on a dark OS. */
+@media (prefers-color-scheme: dark) {
+  [data-color-scheme="system"] {
+    --scraps-background-overlay: #38363b;
+    --scraps-background-primary: #2d2b30;
+    --scraps-background-secondary: #232125;
+    --scraps-background-tertiary: #1a191c;
+    --scraps-background-transparent-neutral-muted: #e7dbff15;
+    --scraps-border-neutral-moderate: #8c8397;
+    --scraps-border-neutral-muted: #524f55;
+    --scraps-border-neutral-vibrant: #b4b1b6;
+    --scraps-border-primary: #131215;
+    --scraps-border-secondary: #1a191c;
+    --scraps-border-transparent-neutral-moderate: #ecddff97;
+    --scraps-border-transparent-neutral-muted: #efe4ff30;
+    --scraps-border-transparent-neutral-vibrant: #ecddff97;
+    --scraps-content-disabled: #939097;
+    --scraps-content-primary: #e6e5e7;
+    --scraps-content-secondary: #b4b1b6;
+    --scraps-dataviz-semantic-neutral: #8c8397;
+    --scraps-dataviz-semantic-other: #524f55;
+    --scraps-dataviz-semantic-release: #a3a0a6;
+    --scraps-elevation-high: #00000a19;
+    --scraps-elevation-low: #03000d5f;
+    --scraps-graphics-neutral-moderate: #8c8397;
+    --scraps-graphics-neutral-muted: #524f55;
+    --scraps-graphics-neutral-vibrant: #a3a0a6;
+    --scraps-interactive-chonky-debossed-neutral-background: #05001433;
+    --scraps-interactive-chonky-debossed-neutral-chonk: #131215;
+    --scraps-interactive-chonky-debossed-neutral-content-secondary: #b4b1b6;
+    --scraps-interactive-chonky-embossed-neutral-background: #2d2b30;
+    --scraps-interactive-chonky-embossed-neutral-chonk: #131215;
+    --scraps-interactive-chonky-embossed-neutral-content-secondary: #b4b1b6;
+    --scraps-interactive-link-neutral-active: #d4d3d6;
+    --scraps-interactive-link-neutral-hover: #c3c1c6;
+    --scraps-interactive-link-neutral-rest: #b4b1b6;
+    --scraps-interactive-transparent-accent-content-secondary: #b4b1b6;
+    --scraps-interactive-transparent-neutral-background-active: #e7dbff15;
+    --scraps-interactive-transparent-neutral-background-hover: #ebd8ff0d;
+    --scraps-interactive-transparent-neutral-border: #efe4ff30;
+    --scraps-interactive-transparent-neutral-content-primary: #e6e5e7;
+    --scraps-interactive-transparent-neutral-content-secondary: #b4b1b6;
+    --scraps-shadow-high: 0px 4px 0px 2px #00000a19, 0px 1px 0px 1px #00000a19;
+    --scraps-shadow-low: 0px 1px 0px 0px #03000d5f;
+    --scraps-shadow-medium: 0px 2px 0px 1px #00000a19, 0px 1px 0px 0px #00000a19;
+    --scraps-syntax-ansi-black: #e6e5e7;
+    --scraps-syntax-ansi-bright-black: #c3c1c6;
+    --scraps-syntax-ansi-bright-white: #f8f8f9;
+    --scraps-syntax-ansi-white: #e6e5e7;
+    --scraps-syntax-base: #e6e5e7;
+    --scraps-syntax-code-background: #232125;
+    --scraps-syntax-comment: #b4b1b6;
+    --scraps-syntax-hightlight-accent: #f1e3ff25;
+    --scraps-syntax-hightlight-background: #e7dbff15;
+    --scraps-syntax-inline-code: #e6e5e7;
+    --scraps-syntax-punctuation: #e6e5e7;
+    --scraps-syntax-variable: #e6e5e7;
+
+    /* Contrast fixes. */
+    /* Restate the dark status text: the light block above also matches <html> via :root. */
+    --scraps-content-success: #5ece73;
+    --scraps-content-danger: #f6938c;
+    --scraps-content-promotion: #ea95b9;
+    --scraps-focus-default: #8a82e8;     /* was #7553ff: 2.96:1 on #2d2b30 */
+    --scraps-interactive-chonky-embossed-danger-background: #d50000; /* was #ff002b: white label 3.97:1 */
+    --field-edge: #8c8397;               /* Sentry's #131215 field edge is 1.33:1 on #2d2b30 */
+  }
+}
+
+/* Field edges: only inputs, textareas, checkboxes, radios and switches get
+   the darker edge. Cards, tables and dividers keep Sentry's light #dadadc. */
+input,
+textarea,
+input[type="checkbox"] + *,
+input[type="radio"] + * {
+  --scraps-border-primary: var(--field-edge);
+  --scraps-interactive-chonky-embossed-neutral-chonk: var(--field-edge);
+}
+
+/* Reduced motion: Scraps ships no global rule; Sentry's app sets one. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+</style>
+
+<!-- 3. Parts Scraps does not ship (rail, chart bars, stage steps), on var(--scraps-*) only. -->
+<style id="shell">
+body { background: var(--scraps-background-primary); }
+.app { display: grid; grid-template-columns: 74px minmax(0, 1fr); height: 100dvh; }
+.rail { display: flex; flex-direction: column; min-height: 0; background: var(--scraps-background-primary); border-right: 1px solid var(--scraps-border-primary); }
+.bar-49 { height: 49px; flex: none; display: flex; align-items: center; border-bottom: 1px solid var(--scraps-border-primary); }
+.rail .bar-49 { justify-content: center; }
+.rail-list { display: flex; flex-direction: column; padding: 4px; list-style: none; margin: 0; }
+.rail-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 4px 8px; text-decoration: none; color: var(--scraps-interactive-transparent-neutral-content-secondary); border-radius: 6px; }
+.rail-tile { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; border: 1px solid transparent; }
+.rail-label { font-size: 11px; font-weight: 500; letter-spacing: -0.05em; color: var(--scraps-content-secondary); }
+.rail-item:hover .rail-tile { background: var(--scraps-interactive-transparent-neutral-background-hover); border-color: var(--scraps-interactive-transparent-neutral-border); }
+.rail-item[aria-current] { color: var(--scraps-interactive-transparent-neutral-content-primary); }
+.rail-item[aria-current] .rail-tile { background: var(--scraps-interactive-transparent-accent-selected-background-rest); border-color: var(--scraps-interactive-transparent-accent-border); }
+.rail-item:focus-visible { outline: none; }
+.rail-item:focus-visible .rail-tile { box-shadow: 0 0 0 2px var(--scraps-focus-default); }
+.org { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; font-size: 14px; font-weight: 500; background: var(--scraps-background-accent-vibrant); color: var(--scraps-content-on-vibrant-light); }
+
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; }
+.topbar { position: sticky; top: 0; z-index: 3; gap: 6px; padding: 0 16px; background: var(--scraps-background-secondary); }
+
+/* Runs per day: stacked columns, failed (the subset that matters) in the accent over grey. */
+.cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 150px; border-bottom: 1px solid var(--scraps-border-primary); }
+.col { display: flex; flex-direction: column; align-items: stretch; justify-content: end; height: 100%; }
+.col .val { text-align: center; padding-bottom: 2px; }
+.col .ok { background: var(--scraps-dataviz-semantic-other); }
+.col .bad { background: var(--scraps-dataviz-semantic-accent); }
+.axis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; padding-top: 4px; }
+.swatch { width: 10px; height: 10px; flex: none; display: inline-block; }
+
+/* Stage steps of a running pipeline. */
+.steps { display: flex; gap: 2px; }
+.steps span { flex: 1; height: 6px; background: var(--scraps-graphics-neutral-muted); }
+.steps span.done { background: var(--scraps-graphics-neutral-vibrant); }
+.steps span.now { background: var(--scraps-graphics-accent-vibrant); }
+
+@media (max-width: 991px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .mobile-bar { padding: 0 8px; background: var(--scraps-background-secondary); }
+  .rail { display: none; }
+  .app.sheet-open .rail { display: flex; position: fixed; top: 49px; bottom: 0; left: 0; width: 74px; z-index: 10; box-shadow: var(--scraps-shadow-high); }
+}
+</style>
+
+<!-- 4. Import map (from starter.html): add each subpath to SCRAPS or ICONS before importing it. -->
+<script>
+const SCRAPS = ['provider', 'layout', 'text', 'button', 'compactSelect', 'table', 'tooltip', 'info', 'badge', 'statusIndicator', 'link'];
+const ICONS = ['dashboard', 'terminal', 'stack', 'settings', 'sun', 'moon', 'menu', 'warning'];
+const EXT = '?external=react,react-dom,@emotion/react';
+const imports = {
+  'react': 'https://esm.sh/react@19.2.0',
+  'react/': 'https://esm.sh/react@19.2.0/',
+  'react-dom': 'https://esm.sh/react-dom@19.2.0?external=react',
+  'react-dom/client': 'https://esm.sh/react-dom@19.2.0/client?external=react',
+  'react-dom/': 'https://esm.sh/react-dom@19.2.0&external=react/',
+  '@emotion/react': 'https://esm.sh/@emotion/react@11.14.0?external=react',
+  '@emotion/react/': 'https://esm.sh/@emotion/react@11.14.0&external=react/',
+};
+for (const n of SCRAPS) imports['@sentry/scraps/' + n] = 'https://esm.sh/@sentry/scraps@0.9.0/' + n + EXT;
+for (const n of ICONS) imports['@sentry/icons/' + n] = 'https://esm.sh/@sentry/icons@0.1.0/' + n + EXT;
+document.currentScript.after(Object.assign(document.createElement('script'), {type: 'importmap', textContent: JSON.stringify({imports})}));
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import {createElement as h, useEffect, useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {ScrapsProvider} from '@sentry/scraps/provider';
+import {Container, Flex, Grid, Stack} from '@sentry/scraps/layout';
+import {Heading, Text} from '@sentry/scraps/text';
+import {Button} from '@sentry/scraps/button';
+import {CompactSelect} from '@sentry/scraps/compactSelect';
+import {Table} from '@sentry/scraps/table';
+import {Tooltip} from '@sentry/scraps/tooltip';
+import {InfoText, InfoTip} from '@sentry/scraps/info';
+import {Badge, Tag} from '@sentry/scraps/badge';
+import {StatusIndicator} from '@sentry/scraps/statusIndicator';
+import {Link} from '@sentry/scraps/link';
+import {IconDashboard} from '@sentry/icons/dashboard';
+import {IconTerminal} from '@sentry/icons/terminal';
+import {IconStack} from '@sentry/icons/stack';
+import {IconSettings} from '@sentry/icons/settings';
+import {IconSun} from '@sentry/icons/sun';
+import {IconMoon} from '@sentry/icons/moon';
+import {IconMenu} from '@sentry/icons/menu';
+import {IconWarning} from '@sentry/icons/warning';
+
+// ---------- Data (from the brief; daily split is filler that matches the totals) ----------
+const DAYS = [ // Dec 2-8, closed days only
+  {d: 'Dec 2', wd: 'Wed', runs: 312, failed: 22}, {d: 'Dec 3', wd: 'Thu', runs: 334, failed: 27},
+  {d: 'Dec 4', wd: 'Fri', runs: 298, failed: 26}, {d: 'Dec 5', wd: 'Sat', runs: 74, failed: 8},
+  {d: 'Dec 6', wd: 'Sun', runs: 61, failed: 5}, {d: 'Dec 7', wd: 'Mon', runs: 371, failed: 33},
+  {d: 'Dec 8', wd: 'Tue', runs: 396, failed: 38},
+];
+const REPOS = [ // median in seconds
+  {name: 'web-app', runs: 612, success: 88.2, median: 845, last: 'failed', flaky: 9},
+  {name: 'api-gateway', runs: 401, success: 95.5, median: 520, last: 'passed', flaky: 1},
+  {name: 'payments', runs: 288, success: 90.6, median: 750, last: 'passed', flaky: 4},
+  {name: 'mobile-ios', runs: 214, success: 86.0, median: 1330, last: 'running', flaky: 6, gap: 'No p90 for Dec 5–6 (exporter down)'},
+  {name: 'infra-terraform', runs: 189, success: 98.9, median: 255, last: 'passed', flaky: 0},
+  {name: 'docs-site', runs: 142, success: 100, median: 125, last: 'passed', flaky: 0},
+].sort((a, b) => a.success - b.success);
+const RUNNING = [
+  {repo: 'web-app', id: 8812, stage: 'test', at: 3, of: 5, min: 6},
+  {repo: 'mobile-ios', id: 2207, stage: 'build', at: 2, of: 4, min: 11},
+  {repo: 'payments', id: 3390, stage: 'deploy-staging', at: 4, of: 5, min: 9},
+];
+const TOTAL = DAYS.reduce((s, d) => s + d.runs, 0), FAILED = DAYS.reduce((s, d) => s + d.failed, 0);
+console.assert(TOTAL === 1846 && FAILED === 159 && REPOS.reduce((s, r) => s + r.runs, 0) === 1846, 'data totals');
+
+// ---------- Numbers (clear-ui ui.md §3): rates to three significant digits, elapsed times in two units ----------
+const sig = n => Number(n.toPrecision(3)).toLocaleString('en');
+const pct = n => sig(n) + '%';
+const elapsed = s => s % 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s` : `${s / 60} min`;
+console.assert(elapsed(680) === '11m 20s' && elapsed(845) === '14m 05s' && elapsed(1440) === '24 min', 'elapsed');
+
+// ---------- Shared widget card (rules: one card style, query container, no shadow) ----------
+function Widget({title, sub, info, badge, span = 2, children, footer}) {
+  return h(Container, {as: 'section', column: {zero: 'auto', lg: `span ${span}`}, background: 'primary', borderColor: 'primary', radius: 'md', containerType: 'inline-size', minWidth: 0, 'aria-label': title},
+    h(Stack, {gap: 'md', padding: 'lg xl', height: '100%'},
+      h(Flex, {justify: 'between', align: 'start', gap: 'sm'},
+        h(Stack, {gap: '2xs', minWidth: 0},
+          h(Flex, {gap: 'sm', align: 'center'},
+            h(Heading, {as: 'h3', size: 'lg', ellipsis: true}, title),
+            info && h(InfoTip, {title: info, size: 'sm'})),
+          sub && h(Text, {size: 'sm', variant: 'muted'}, sub)),
+        badge),
+      children),
+    footer && h(Container, {borderTopColor: 'primary', padding: 'md xl'}, footer));
+}
+
+function Stat({title, value, delta, note, info}) {
+  return h(Widget, {title, info},
+    h(Stack, {gap: 'xs'},
+      h(Text, {size: '2xl', tabular: true}, value),
+      delta && h(Text, {size: 'sm', variant: delta.bad ? 'danger' : 'success', tabular: true}, delta.text),
+      note));
+}
+
+// ---------- Runs per day ----------
+function RunsChart() {
+  const max = Math.max(...DAYS.map(d => d.runs));
+  return h(Widget, {title: 'Runs per day', sub: `Dec 2–8, closed days · ${TOTAL.toLocaleString('en')} runs, ${FAILED} failed`, span: 4},
+    h(Flex, {gap: 'lg', align: 'center', wrap: 'wrap'},
+      h(Flex, {gap: 'xs', align: 'center'}, h('span', {className: 'swatch', style: {background: 'var(--scraps-dataviz-semantic-other)'}}), h(Text, {size: 'xs'}, 'Succeeded')),
+      h(Flex, {gap: 'xs', align: 'center'}, h('span', {className: 'swatch', style: {background: 'var(--scraps-dataviz-semantic-accent)'}}), h(Text, {size: 'xs'}, 'Failed'))),
+    h('div', {role: 'img', 'aria-label': 'Runs per day, Dec 2 to 8. ' + DAYS.map(d => `${d.d}: ${d.runs} runs, ${d.failed} failed`).join('. ')},
+      h('div', {className: 'cols'}, DAYS.map(d => h(Tooltip, {key: d.d, skipWrapper: true,
+        title: `${d.wd} ${d.d}: ${d.runs} runs, ${d.runs - d.failed} succeeded, ${d.failed} failed (${pct(d.failed / d.runs * 100)})`},
+        h('div', {className: 'col'},
+          h(Text, {className: 'val', size: 'xs', tabular: true, variant: 'muted'}, d.runs),
+          h('div', {className: 'bad', style: {height: `${d.failed / max * 120}px`}}),
+          h('div', {className: 'ok', style: {height: `${(d.runs - d.failed) / max * 120}px`}}))))),
+      h('div', {className: 'axis', 'aria-hidden': true}, DAYS.map(d => h(Stack, {key: d.d, gap: '2xs'},
+        h(Text, {size: 'xs', variant: 'muted'}, d.d),
+        h(Text, {size: 'xs', tabular: true}, pct(d.failed / d.runs * 100))))),
+      h(Text, {size: 'xs', variant: 'muted', align: 'right'}, 'Second line: share of runs that failed')));
+}
+
+// ---------- Running now ----------
+function RunningNow() {
+  return h(Widget, {title: 'Running now', sub: 'Live', badge: h(Badge, {variant: 'muted'}, RUNNING.length)},
+    h(Stack, {as: 'ul', gap: 'lg', style: {listStyle: 'none', margin: 0, padding: 0}}, RUNNING.map(r => h(Stack, {as: 'li', key: r.id, gap: 'xs'},
+      h(Flex, {justify: 'between', align: 'center', gap: 'sm'},
+        h(Flex, {gap: 'sm', align: 'center', minWidth: 0},
+          h(StatusIndicator, {variant: 'accent', animationIterationCount: 0}),
+          h(Text, {bold: true, ellipsis: true}, `${r.repo} #${r.id}`)),
+        h(Text, {size: 'sm', tabular: true, variant: 'secondary', wrap: 'nowrap'}, `${r.min} min in`)),
+      h('div', {className: 'steps', role: 'img', 'aria-label': `Stage ${r.at} of ${r.of}`},
+        Array.from({length: r.of}, (_, i) => h('span', {key: i, className: i + 1 < r.at ? 'done' : i + 1 === r.at ? 'now' : undefined}))),
+      h(Text, {size: 'sm', variant: 'muted'}, `Stage ${r.at} of ${r.of}: `, h(Text, {monospace: true, size: 'sm', variant: 'secondary'}, r.stage))))),
+    h(Container, {borderTopColor: 'secondary', paddingTop: 'lg'},
+      h(Stack, {gap: '2xs'},
+        h(Text, {size: 'sm', variant: 'muted', bold: true}, 'Runner queue'),
+        h(Flex, {gap: 'sm', align: 'baseline', wrap: 'wrap'},
+          h(Text, {size: 'lg', tabular: true}, '4 jobs waiting'),
+          h(Text, {size: 'sm', variant: 'secondary', tabular: true}, 'average wait 2m 10s')))));
+}
+
+// ---------- Repos ----------
+const LAST = {failed: ['Failed', 'danger'], passed: ['Passed', 'success'], running: ['Running', 'info']};
+const COLUMNS = [
+  {key: 'repo', width: 'minmax(0, 1fr)'},
+  {key: 'runs', width: '80px', visible: {xs: true}},
+  {key: 'success', width: '84px'},
+  {key: 'median', width: '96px', visible: {sm: true}},
+  {key: 'flaky', width: '72px'},
+];
+const Head = ({children, right}) => h(Table.HeadCell, {align: right ? 'right' : 'left', style: {padding: 0}},
+  h(Flex, {flex: '1', padding: 'md', background: 'secondary', justify: right ? 'end' : 'start'}, h(Text, {size: 'sm', bold: true, variant: 'secondary'}, children)));
+const Cell = ({children, right}) => h(Table.Cell, null, h(Flex, {padding: 'lg md', height: '100%', align: 'center', justify: right ? 'end' : 'start'}, children));
+
+function Repos() {
+  return h(Widget, {title: 'Repos', sub: 'Last 7 days · lowest success rate first', span: 4},
+    h(Container, {containerType: 'inline-size'},
+      h(Table, {columns: COLUMNS, 'aria-label': 'Repos'},
+        h(Table.Head, null, h(Table.Row, null,
+          h(Head, null, 'Repo'), h(Head, {right: true}, 'Runs'),
+          h(Head, {right: true}, 'Success'), h(Head, {right: true}, 'Median'),
+          h(Table.HeadCell, {align: 'right', style: {padding: 0}}, h(Flex, {flex: '1', padding: 'md', background: 'secondary', justify: 'end'},
+            h(InfoText, {size: 'sm', bold: true, title: 'Tests that both passed and failed on the same commit in the last 7 days.'}, 'Flaky'))))),
+        h(Table.Body, null, REPOS.map(r => h(Table.Row, {key: r.name, divider: true},
+          h(Table.Cell, null, h(Stack, {padding: 'lg md', gap: 'xs', minWidth: 0},
+            h(Text, {bold: true, monospace: true, ellipsis: true}, r.name),
+            h(Flex, {gap: 'sm', align: 'center', wrap: 'wrap'},
+              h(Text, {size: 'sm', variant: 'muted'}, 'Last run'),
+              h(Tag, {variant: LAST[r.last][1]}, LAST[r.last][0]),
+              r.gap && h(Flex, {gap: 'xs', align: 'center'}, h(IconWarning, {size: 'xs', variant: 'warning'}), h(Text, {size: 'sm', variant: 'warning'}, r.gap))))),
+          h(Cell, {right: true}, h(Text, {tabular: true}, r.runs)),
+          h(Cell, {right: true}, h(Text, {tabular: true}, pct(r.success))),
+          h(Cell, {right: true}, h(Text, {tabular: true, wrap: 'nowrap'}, elapsed(r.median))),
+          h(Cell, {right: true}, h(Text, {tabular: true}, r.flaky))))))));
+}
+
+// ---------- Production delivery ----------
+function Delivery() {
+  const row = (label, value, def) => h(Flex, {justify: 'between', align: 'baseline', gap: 'md'},
+    def ? h(InfoText, {size: 'sm', title: def}, label) : h(Text, {size: 'sm', variant: 'secondary'}, label),
+    h(Text, {size: 'lg', tabular: true, wrap: 'nowrap'}, value));
+  return h(Widget, {title: 'Production delivery', sub: 'Last 7 days'},
+    h(Stack, {gap: 'lg'},
+      row('Production deploys', '38'),
+      row('Change failure rate', '7.9%', 'Share of production deploys that needed a fix or a rollback: 3 of 38.'),
+      row('Mean time to restore', '42 min', 'Average time from a failed production deploy to a working one.')),
+    h(Text, {size: 'sm', variant: 'muted'}, 'No figures for the 7 days before.'));
+}
+
+// ---------- Shell ----------
+const RAIL = [['Pipelines', IconDashboard, true], ['Runs', IconTerminal], ['Runners', IconStack], ['Settings', IconSettings]];
+const Rail = () => h('nav', {className: 'rail', 'aria-label': 'Primary'},
+  h('div', {className: 'bar-49'}, h('span', {className: 'org', 'aria-hidden': true}, 'P')),
+  h('ul', {className: 'rail-list'}, RAIL.map(([label, Icon, current]) => h('li', {key: label},
+    h('a', {className: 'rail-item', href: '#' + label.toLowerCase(), 'aria-current': current ? 'page' : undefined},
+      h('span', {className: 'rail-tile'}, h(Icon, {size: 'lg'})), h('span', {className: 'rail-label'}, label))))));
+
+function ScopeBar() {
+  const [repo, setRepo] = useState('all');
+  const [period, setPeriod] = useState('7d');
+  return h(Flex, {gap: 'md', align: 'center', wrap: 'wrap'},
+    h(Flex, {gap: 'xs', role: 'group', 'aria-label': 'Page scope'},
+      h(CompactSelect, {value: repo, onChange: o => setRepo(o.value), menuTitle: 'Repos', search: true,
+        options: [{value: 'all', label: 'All repos'}, ...REPOS.map(r => ({value: r.name, label: r.name}))]}),
+      h(CompactSelect, {value: period, onChange: o => setPeriod(o.value), menuTitle: 'Date range',
+        options: [['24h', 'Last 24 hours'], ['7d', 'Last 7 days'], ['14d', 'Last 14 days'], ['30d', 'Last 30 days']].map(([value, details]) => ({value, label: value, details}))})),
+    h(Text, {size: 'sm', variant: 'muted'}, 'Dec 2–8, compared with Nov 25 – Dec 1'));
+}
+
+function Dashboard({scheme, setScheme}) {
+  const [sheet, setSheet] = useState(false);
+  const themeButton = h(Button, {variant: 'transparent', size: 'sm', icon: h(scheme === 'dark' ? IconSun : IconMoon),
+    'aria-label': scheme === 'dark' ? 'Use light theme' : 'Use dark theme', onClick: () => setScheme(scheme === 'dark' ? 'light' : 'dark')});
+  return h('div', {className: sheet ? 'app sheet-open' : 'app'},
+    h(Flex, {as: 'header', className: 'mobile-bar bar-49', display: {zero: 'flex', 'screen:md': 'none'}, align: 'center', justify: 'between'},
+      h(Flex, {gap: 'sm', align: 'center'},
+        h(Button, {variant: 'transparent', size: 'sm', icon: h(IconMenu), 'aria-label': sheet ? 'Close navigation' : 'Open navigation', 'aria-expanded': sheet, onClick: () => setSheet(!sheet)}),
+        h(Heading, {as: 'h1', size: 'md'}, 'CI/CD pipelines')),
+      themeButton),
+    h(Rail),
+    h('main', {className: 'main'},
+      h(Flex, {as: 'header', className: 'topbar bar-49', display: {zero: 'none', 'screen:md': 'flex'}, align: 'center', justify: 'between'},
+        h(Flex, {as: 'nav', 'aria-label': 'Breadcrumb', gap: 'sm', align: 'center', minWidth: 0},
+          h(Link, {to: '#pipelines'}, 'Pipelines'), h(Text, {variant: 'muted', 'aria-hidden': true}, '/'),
+          h(Heading, {as: 'h1', size: 'md'}, 'CI/CD pipelines')),
+        themeButton),
+      h(Stack, {padding: 'lg xl', gap: 'xl'},
+        h(ScopeBar),
+        h(Container, {containerType: 'inline-size'},
+          h(Grid, {columns: {zero: '1fr', lg: 'repeat(6, 1fr)'}, autoRows: {zero: 'auto', lg: 'minmax(120px, auto)'}, gap: 'xl'},
+            h(Stat, {title: 'Success rate', value: '91.4%', delta: {bad: true, text: '−2.6 pts from 94%'},
+              info: 'Runs that finished green, out of all finished runs, across every repo.'}),
+            h(Stat, {title: 'Median duration', value: '11m 20s', delta: {bad: true, text: '+1m 30s (+15.3%) from 9m 50s'},
+              info: 'Half of all runs finished faster than this.'}),
+            h(Stat, {title: 'p90 duration', value: '24 min', info: '90% of runs finished faster than this.',
+              note: h(Flex, {gap: 'xs', align: 'center'}, h(IconWarning, {size: 'xs', variant: 'warning'}),
+                h(Text, {size: 'sm', variant: 'warning'}, 'Partial: no mobile-ios data for Dec 5–6'))}),
+            h(RunsChart), h(RunningNow), h(Repos), h(Delivery))))));
+}
+
+function App() {
+  const [scheme, setScheme] = useState(new URLSearchParams(location.search).get('scheme') || 'light');
+  useEffect(() => { window.__ready = true; }, []);
+  return h(ScrapsProvider, {colorScheme: scheme}, h(Dashboard, {scheme, setScheme}));
+}
+
+createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

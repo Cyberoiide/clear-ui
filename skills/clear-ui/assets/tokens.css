@@ -175,7 +175,7 @@ body {
   color: var(--text);
   font: var(--weight-regular) var(--text-base)/var(--lh-base) var(--font-sans);
   overflow-wrap: break-word; /* a long word at a large text size breaks instead of widening the page */
-  container-type: inline-size; /* breakpoints are container queries in rem: unlike media queries, they follow iOS Dynamic Type */
+  container: page / inline-size; /* breakpoints are container queries in rem: unlike media queries, they follow iOS Dynamic Type */
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -305,7 +305,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-6); }
 /* Phones: the pair stacks full width, primary on top. */
-@container (max-width: 47rem) { .dialog-actions { flex-direction: column-reverse; } .dialog-actions .btn { width: 100%; } }
+@container page (max-width: 47rem) { .dialog-actions { flex-direction: column-reverse; } .dialog-actions .btn { width: 100%; } }
 /* Command menu: one search box over the page (Cmd/Ctrl K), results grouped under small headings, the active row filled with ink like a menu's.
    The caret stays in the box (role=combobox + aria-activedescendant); arrows move the active option, Enter opens it. */
 .command { width: min(40rem, calc(100vw - 32px)); max-height: min(70vh, 30rem); margin: 13vh auto auto; padding: 0; border: 0; overflow: hidden; background: var(--bg-raised); color: var(--text); border-radius: var(--radius-xl); box-shadow: var(--shadow-dialog); }
@@ -329,7 +329,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .command-note { padding: 12px 8px; color: var(--text-3); font-size: var(--text-sm); }
 .command-foot { display: flex; gap: 16px; min-height: 2.25rem; align-items: center; padding: 0 16px; border-top: 1px solid var(--border); color: var(--text-3); font-size: var(--text-xs); flex: none; }
 .command-foot > span { display: inline-flex; align-items: center; gap: 4px; }
-@container (max-width: 40rem) { .command { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-radius: 0; } .command .command-item { min-height: max(48px, 1lh + 12px); } .command-foot { display: none; } }
+@container page (max-width: 40rem) { .command { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-radius: 0; } .command .command-item { min-height: max(48px, 1lh + 12px); } .command-foot { display: none; } }
 .tooltip { padding: 4px 8px; border-radius: var(--radius-sm); background: var(--ink); color: var(--on-ink); font-size: var(--text-xs); line-height: var(--lh-xs); }
 .toast { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 100%; overflow-wrap: anywhere; padding: 10px 12px; background: var(--bg-raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); }
 .toast > .btn { flex: none; margin-left: auto; overflow-wrap: normal; } /* Undo never breaks inside the word; it wraps under a long message */
@@ -394,7 +394,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .tabbar-item[aria-current="page"] { color: var(--text); box-shadow: inset 0 2px 0 var(--ink); } /* a mark, not only a colour */
 /* Below 47rem (752px at 16px, 799 at iOS's 17px, so portrait iPads 810 wide or more keep their sidebar; larger text, in the
    browser or iOS Dynamic Type, collapses it sooner): one column, the tab bar instead of the sidebar. */
-@container (max-width: 47rem) {
+@container page (max-width: 47rem) {
   body > * { --bottom-bar-h: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); } /* a fixed toast or composer sits var(--bottom-bar-h) up */
   .shell { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--bottom-bar-h); }
   .sidebar { display: none; }
@@ -420,7 +420,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 /* With a mouse or trackpad (a narrow desktop window) the bar sits at the top: a window's bottom edge can be off screen.
    So it does on a touch screen too big for a phone (an iPad, either way up), as iPadOS puts its tab bar at the top. */
 @media (pointer: fine), (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
-  @container (max-width: 47rem) {
+  @container page (max-width: 47rem) {
     .tabbar { top: 0; bottom: auto; padding-top: env(safe-area-inset-top); padding-bottom: 0; border-top: 0; border-bottom: 1px solid var(--border); } /* below the status bar */
     .tabbar-item[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--ink); }
     .tabbar-item { grid-auto-flow: column; justify-content: center; gap: 8px; } /* regular width: icon beside its label, as iPadOS does */
@@ -437,6 +437,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .table th { height: 2.25rem; padding: 0 12px; text-align: left; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap; }
 .table td { height: 2.75rem; padding: 0 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .table tr:last-child td { border-bottom: 0; }
+.table td[colspan] { height: auto; padding-block: 12px; white-space: normal; } /* a message row across the table ("No late payments…") wraps */
 @media (hover: hover) { .table tbody tr:hover td { background: var(--bg-subtle); } }
 .table .num, .table th.num { text-align: right; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 2.75rem; padding: 0 12px; border-bottom: 1px solid var(--border); }
@@ -446,6 +447,20 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 .empty { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; padding: var(--space-16) var(--space-6); text-align: center; }
 .empty > * { max-width: 100%; } /* centred items stay inside, so a long word breaks */
 .empty p { max-width: min(44ch, 100%); color: var(--text-2); }
+/* Missing is not zero: a dash in --text-3 with a name, <span class="no-data" role="img" aria-label="No data">—</span>. */
+.no-data { color: var(--text-3); font-weight: var(--weight-regular); }
+/* Loading: a block in the shape of what will come, one text line high (it takes its parent's line height). Set its width inline. */
+.skeleton { display: block; max-width: 100%; height: 0.75lh; margin-block: 0.125lh; border-radius: var(--radius-sm); background: var(--bg-soft); }
+
+/* ---------- Widget ----------
+   One card for every dashboard block: a header (title and period left; count, one link, more menu right), then the body.
+   The widget is a container, so @container rules inside it (the bar list) follow its width, not the window's. */
+.widget { container-type: inline-size; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-2xl); }
+.widget-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--border); }
+.widget-head > :first-child { margin-right: auto; min-width: 0; }
+.widget-body { padding: var(--space-5); } /* leave it out when the content draws its own rows (a table) */
+.widget-table { overflow-x: auto; } /* a table goes in this instead: no padding, and it scrolls in its own box when narrow (tabindex="0", role="region", aria-label) */
+.widget-body[role="alert"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); color: var(--text-2); }
 
 /* ---------- Charts ---------- */
 
@@ -514,7 +529,7 @@ a { color: inherit; text-decoration: underline; text-decoration-color: var(--bor
 @media (forced-colors: active) {
   .menu, .dialog, .command, .toast, .tooltip { outline: 1px solid CanvasText; }
   .input:focus, .select:focus, .textarea:focus, .composer:focus-within { outline: 2px solid Highlight; outline-offset: 1px; }
-  .menu-sep, .divider { forced-color-adjust: none; background: GrayText; }
+  .menu-sep, .divider, .skeleton { forced-color-adjust: none; background: GrayText; }
   .tab[aria-selected="true"] { text-decoration: underline 2px; text-underline-offset: 8px; }
   .segmented button[aria-pressed="true"], .nav-item[aria-current="page"] { outline: 1px solid CanvasText; }
   .menu-item[data-active], .command-item[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }

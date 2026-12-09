@@ -2,11 +2,14 @@
 
 Both parts of the skill rest on a study of four products made in November 2026: Linear, ChatGPT,
 Mistral and Alan. The study was done twice, once for behaviour and structure (UX) and once for the
-visual system (UI). This file summarises what each product contributed to each part. The full
-teardowns, with source URLs, are in:
+visual system (UI). A study of Sentry followed in December 2026 (Part 3): it added rules for
+dashboards to both parts, and it is the basis of Sentry mode. This file summarises what each
+product contributed to each part. The full teardowns, with source URLs, are in:
 
-- `research/ux/linear.md`, `research/ux/chatgpt.md`, `research/ux/mistral.md`, `research/ux/alan.md`
-- `research/ui/linear.md`, `research/ui/chatgpt.md`, `research/ui/mistral.md`, `research/ui/alan.md`
+- `research/ux/linear.md`, `research/ux/chatgpt.md`, `research/ux/mistral.md`, `research/ux/alan.md`,
+  `research/ux/sentry.md`
+- `research/ui/linear.md`, `research/ui/chatgpt.md`, `research/ui/mistral.md`, `research/ui/alan.md`,
+  `research/ui/sentry.md`, `research/ui/sentry-scraps.md` (the Scraps component and token catalogue)
 
 Read one when a task needs a detail this summary lacks, such as the exact steps of Alan's quote
 funnel or Linear's shadow stacks.
@@ -165,3 +168,106 @@ do not come from the four products. They were added in version 1.1.0 from two so
   design). What was taken from them: pale tints inside chart marks with dark labels on the marks,
   grey bars with a single highlighted one, dashed gridlines, and labelled bars for funnel stages.
   Only the screenshots were read; no CSS was measured, so the tint values are this system's own.
+
+## Part 3: Sentry
+
+Sentry redesigned its product in 2025 around its own design system, Scraps. It was studied in
+December 2026 for two reasons: its rules for dashboards and lists hold in any style, so they were
+added to the default; and its look is what Sentry mode builds, with Sentry's own components.
+
+### How it was gathered
+
+- **Repository:** getsentry/sentry at commit `5958e5a3` (master, 2026-12-08), a read-only sparse
+  clone. The rules come from its usage docs (`.mdx`), its agent skills (`.agents/skills/`), its
+  lint rules and the component code.
+- **Live product:** the production sentry.io front end run in a headless browser against a mocked
+  API, for computed styles and timings. No Sentry account or real API was used.
+- **The user's own Sentry:** two screenshots and the saved page of the Feed and an issue page.
+- **Published packages:** `@sentry/scraps` 0.9.0 and `@sentry/icons` 0.1.0 from npm. Their type
+  files are the API Sentry mode writes against; the repository's master has moved ahead of them
+  (for example, Button takes `variant="primary"` in 0.9.0).
+- **Blog:** [Sentry has a bold new look](https://blog.sentry.io/sentry-has-a-bold-new-look/)
+  (2025-11-17) and the changelog entries it links.
+- Two verification passes checked the claims; where a verifier corrected a note, the research files
+  carry the corrected version.
+
+Paths read in the repository (`S/` is `static/packages/scraps/src/`, `A/` is `static/app/`):
+
+| Rule | Paths |
+|---|---|
+| Number formatting | `A/components/core/patterns/numberFormatting.mdx` |
+| Stat states, scope in labels | `A/components/core/entityHeader/entityHeader.mdx`, `A/views/issueDetails/header/groupEntityHeaderItems.tsx` |
+| Widget card and its four states | `A/components/seer/markdown/embeds/components/seerEmbedBlock.tsx`, `.../dashboardBlock.tsx`, `.agents/skills/seer-embed/SKILL.md` |
+| Generated chart limits | `A/components/seer/markdown/embeds/schemas.ts` |
+| Container queries | `S/layout/container.mdx`, `.agents/skills/design-system/SKILL.md`, `static/oxlint/eslintPluginScraps/src/rules/preferContainerResponsiveProps.ts` |
+| Term definitions | `.agents/skills/design-system/SKILL.md` (info components), `static/oxlint/eslintPluginScraps/src/rules/preferInfoText.ts` |
+| Tables, not div grids | `static/oxlint/eslintPluginScraps/src/rules/noManualTable.ts` |
+| Hidden or dimmed actions | `.agents/skills/cmdk-actions/SKILL.md` |
+| Totals apart from the page | `.agents/skills/frontend-data-fetching/SKILL.md` |
+| Scope bar | `A/components/pageFilters/` (`persistence.tsx`) |
+| Split primary | `A/components/actions/resolve.tsx`, `archive.tsx` |
+| Saved views | `A/views/issueList/issueViews/`, `A/views/navigation/secondary/sections/issues/issuesSecondaryNavigation.tsx` |
+| Folding sections, tab counts | `A/views/issueDetails/foldSection.tsx`, `A/views/issueDetails/eventNavigation/index.tsx` |
+| Copy and voice | `A/components/core/principles/content-and-voice/contentAndVoice.mdx` |
+
+### What Sentry contributed to the default
+
+- **UX** (`ux.md`): the page scope set once and kept apart from the item filters, with every number
+  naming its scope; the real total beside the visible rows; tabs that show "0"; the split primary;
+  the table for dimming or hiding an action; terms defined where they appear; saved views in the
+  second-level navigation; folding sections that remember their state; dashboard widgets with four
+  states; the chart block of a generated panel (1 to 5 series, tint by series name, invalid data
+  draws nothing).
+- **UI** (`ui.md`): the "Numbers" rules, the four cases of an empty stat, the widget card, widgets
+  that reflow by their own width, tints given by name, the split button, counts on tabs, and the
+  term tooltip.
+
+### Rules that changed because of it
+
+Each change is written into the rule itself; this list is the record.
+
+- **Stat delta:** it was coloured by status (up green, down red). It is now coloured by its good
+  direction, and 0 has no colour, because a rise in cost or latency is bad news.
+- **Tooltip:** it was "never for information the user needs". It may now hold a term's definition,
+  the full text of something cut off and the exact value of a rounded number, never a status, an
+  action or a value missing from the screen.
+- **Unavailable menu item:** it always stayed in place, dimmed. That still holds when its input is
+  missing right now. One of a pair of states now shows only the one that applies, and a feature that
+  is off leaves its items out (`ux.md` section 6, the table under "What can I do").
+- **Submit button:** "prefer keeping it enabled" became a rule: a form's submit is never disabled
+  for being invalid or unchanged.
+
+### Where the default differs from Sentry, and why
+
+- **One filled button per screen.** Sentry allows one per action group, and a dashboard can show
+  two. The default keeps one; Sentry mode follows Scraps.
+- **Undo toasts stay until the user moves on.** Sentry's last 4 seconds, which takes Undo from
+  someone still reaching for it.
+- **Very small values keep their significant digits.** Sentry switches to scientific notation,
+  which reads as noise outside a technical tool. Both refuse to round to 0.
+- **Container conditions are in rem.** Sentry writes them in px; rem lets large text and iOS
+  Dynamic Type reach them sooner.
+- **A generated chart needs four points.** Sentry's floor for the model is three; the default keeps
+  its own rule that fewer than about four points is a number.
+- **The look stays black and white.** Weights 400/500 only, 12/14 type, small radii, raised slabs
+  and wells, a violet primary and a saturated chart palette are Sentry's look. They belong to Sentry
+  mode, which takes them from the real components instead of copying them into `tokens.css`.
+
+### Licence
+
+Sentry's code, including Scraps and its icons, is under the Functional Source License,
+FSL-1.1-Apache-2.0: any use except a product that competes with Sentry, becoming Apache 2.0 two
+years after each release. Nothing from it is copied into this skill. The skill holds install
+instructions, import paths, prop names, measured values (hex and px) and rules rewritten in its own
+words. In Sentry mode the user's project installs `@sentry/scraps` and `@sentry/icons` from npm, and
+their licence comes with them. Thanks to Sentry for publishing its design system and its docs.
+
+### Open points
+
+- npm 0.9.0 ships older, purple-tinted greys (`#dad9de`, `#302e36`) than live sentry.io
+  (`#DADADC`, `#2F2E33`). Sentry mode overrides them until a newer version is published.
+- Some Scraps values fail the default's contrast checks (a field edge at 1.40:1, white on danger
+  `#FF002B` at 3.97:1, status text on soft fills, the dark focus `#7553FF` at 2.96:1). Sentry mode
+  overrides only those values.
+- The rules from `numberFormatting.mdx` are marked "in progress" by Sentry, which lists trailing
+  zeros and full unit names as still under discussion.

@@ -7,8 +7,13 @@ categories apart. Every colour, size and component value below is in
 for the implementation to follow); `assets/components.html` shows them all
 on one page, in light and dark.
 
-Where the values come from: measured CSS of Linear, ChatGPT, Mistral and Alan. The evidence is
-summarised in `sources.md`, with the full teardowns in `research/ui/`.
+Where the values come from: measured CSS of Linear, ChatGPT, Mistral and Alan. The rules for
+numbers, stat states, widgets and term definitions come from Sentry's design system docs. The
+evidence is summarised in `sources.md`, with the full teardowns in `research/ui/`.
+
+This file is the default style. When the user chose Sentry mode, the visual values come from
+Sentry's own components instead (`sentry/README.md`); the rules here on numbers, states, widgets
+and container queries still hold.
 
 ## Contents
 
@@ -120,6 +125,8 @@ a timeline, use the five tints, in this order:
 
 - A category keeps its tint everywhere on the screen: its interval on the timeline, its bar, and an
   8px square (`.swatch`) before its name in the rows below. This is how a row is tied to its mark.
+- Give each category its tint by its name or key (a map from name to tint), never by its position
+  in the current result. By position, a filter that removes one series repaints all the others.
 - Text on a tint is `--text`. The tints are too pale to be read on their own, so every mark carries
   its name and value in text, and adjacent marks are separated by a 2px gap.
 - More than five categories: keep the four largest and group the rest as "Other" in
@@ -199,6 +206,43 @@ Rules:
 - Headings use `text-wrap: balance`; paragraphs `text-wrap: pretty`.
 - A hero heading drops from 56 to 32 on phones. The rest of the scale stays the same.
 
+### Numbers
+
+A dashboard is mostly numbers, and the same value written two ways reads as two values. These rules
+apply to every number in a stat, a table, a chart axis, a tooltip and a widget.
+
+- **Three significant digits** where space is short or values span orders of magnitude: chart
+  axes and labels, dense table columns. "1.24s", "12.3M", "0.0412%". A headline stat that fits wins: "1,284 req/min".
+- **In full** where the exact value is the point: a headline money or count stat that fits
+  ("€48,230", "1,312 orders"), money on a bill, a quantity the user acts on exactly, and IDs.
+- **A rate near its limit keeps the digits where it moves:** "99.62%" crash-free, never "99.6%",
+  which hides a 0.1-point drop.
+- **No trailing zeros:** "1.2", not "1.20". Money keeps its currency's two decimals.
+- **The nearest multiplier, with no space:** "12.3K", "4.5M", "1.2B".
+- **The unit is always there** when it is known, abbreviated in rows and stats ("340ms"), in full
+  in a detail panel ("340 milliseconds"). Zero keeps its unit too: "0ms".
+- **Zero is "0"**, with no decimals. A value that is small but not zero is never rounded to 0 and
+  never written "~0" or "<0.001": keep its significant digits ("0.000012/min").
+- **Missing is not zero.** In text and tables a missing value is an em dash in `--text-3` with an
+  accessible name ("No data"), so a screen reader does not say "dash". In a chart the point is left
+  out: a gap, never a 0.
+- **Duration units:** ns, μs, ms, s, min, hr, d, wk, mo, yr. Never "m" alone, which reads as
+  million: "11.3 min", not "11.3m".
+- **An elapsed time** (a build, a run, a wait) is written in two units, as a clock reads it:
+  "11m 20s", "1h 2m". Next to "s" or "h", "m" reads as minutes. Never round it to "11.3 min". A
+  whole number of minutes stands alone as "42 min", never "42m".
+- **Sizes** in bytes, never bits: B, KiB, MiB, GiB, after a space ("1.5 MiB", "11 B"), so bytes
+  never read as the billions multiplier ("11B").
+- **A percent change is signed and coloured by its good direction**: lower is good for a duration
+  or a cost, higher is good for visitors or revenue. The good direction is green, the bad one red,
+  and exactly 0 has no colour. The sign and the word or arrow stay, so the colour is never alone.
+- **A score** (0 to 100) is a whole number and its axis is fixed at 0 to 100.
+- **Time:** a relative time ("5 min ago") where recency matters, with the exact time in its
+  tooltip; a date ("Jun 8") on axes and in tables.
+- **A rate** says its period ("/s", "/min", "/hr"), chosen by what it measures, not by its size.
+- Format with the user's locale (`Intl.NumberFormat`), and the same function everywhere, so a
+  number in a tooltip matches the one in the row.
+
 ## 4. Spacing and layout
 
 **Scale (4px grid):** 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 112. Inside one control, 2, 6 and 10
@@ -226,7 +270,7 @@ gap before reaching for a divider or a box.
 width for tables and lists, but text and forms inside it keep their own maximum.
 
 **Breakpoints.** 640, 752, 1120, 1440 at the default text size, written as container queries on
-`<body>` in `rem` (40rem, 47rem, 70rem, 90rem), so a larger text setting reaches them sooner. (On
+`<body>` (the container named `page`) in `rem` (40rem, 47rem, 70rem, 90rem), so a larger text setting reaches them sooner. (On
 iOS 1rem is 17px: 47rem is 799, so a portrait iPad of 810 or wider keeps its sidebar, and an iPad
 mini in portrait, or any iPad at large text, gets the tab bar at the top, as iPadOS does.) A
 media query in `em` would not do: it always counts the browser's 16px and never sees iOS Dynamic
@@ -236,6 +280,21 @@ grids become one column, button pairs stack full width with 8px between (12 on t
 their own container or become stacked rows. A scroll container gets `tabindex="0"`, `role="region"`
 and an `aria-label`, so the keyboard can reach and scroll it in Safari, which never focuses one by
 itself.
+
+**Widgets reflow by their own width.** The breakpoints above decide the shell. Inside the page, a
+widget, a card or a side panel responds to the room it has, not to the window, so the same widget
+works in a wide column, a narrow column and a side panel:
+
+- The widget is the container: `container-type: inline-size` on it (`.widget` has it), and the
+  rules for what is inside it query it. An element cannot query its own size, so a rule that
+  changes the widget's own layout targets its children. Use `inline-size`, not `size`, which needs
+  a fixed height.
+- Shell rules name their container (`@container page (…)`); widget rules leave it unnamed, so they
+  ask the nearest container. Inside a widget, a bar list then puts its names on their own line by
+  the widget's width, not the window's.
+- Write the conditions in `rem`, like the shell's, so large text reaches them sooner. Choose each
+  breakpoint from the widget's real width; do not reuse the window's numbers.
+- Keep `@media` for what is not layout: `prefers-*`, `hover`, `pointer`, `forced-colors`, `print`.
 
 **Nothing scrolls sideways.** A page, a side panel or a card scrolls down only, at every width,
 not just on phones. Long text with no space in it (a file path, a URL, a branch name, inline code)
@@ -318,7 +377,10 @@ States:
 - **Pressed:** `transform: scale(0.98)` and the next fill step.
 - **Keyboard focus:** a 2px ink outline, 2px away from the button. Only on `:focus-visible`.
 - **Disabled:** 45% opacity, `not-allowed` cursor. Prefer keeping the button enabled and explaining
-  on click what is missing.
+  on click what is missing. A form's submit button is never disabled for being invalid or
+  unchanged: it stays enabled, and a click shows each error next to its field. Whether an
+  unavailable action is dimmed or hidden is decided by the table in `ux.md` section 6, "What can I
+  do".
 - **Loading:** keep the width, swap the icon for a spinner, keep the label.
 
 Rules:
@@ -335,6 +397,11 @@ Rules:
   controls take the arrow pointer, as Mac apps do; the pointing hand stays on links. On touch screens every target is at least 44: `tokens.css`
   raises buttons, menu, navigation and command rows, tabs and small inputs under `pointer: coarse`.
 - On phones, a pair of buttons stacks full width, primary first.
+- **Split button.** When the main action has variants ("Resolve" now, in the next release, at a
+  commit), the button does the safe, common one and a chevron button joined to its right opens the
+  variants in the product's menu. Both halves have the same variant and height, the inner corners
+  are square, and a 1px divider in the label's colour at 30% separates them. The chevron has its own
+  `aria-label` ("More resolve options"). A split primary still counts as the one filled button.
 
 ## 8. Form controls
 
@@ -402,9 +469,42 @@ border on hover; it does not lift. Cards in a grid do not need to be identical: 
 A grid of cards uses `repeat(auto-fit, minmax(min(100%, 14rem), 1fr))`, so columns drop as the window
 narrows or the text grows, and numbers never run into the next card.
 
+**Widget** (`.widget`, `.widget-head`, `.widget-body`). Every block on a dashboard (a stat group, a
+chart, a table, a generated block) uses one widget card, so the dashboard reads as one system. It
+is the card above plus a fixed header:
+
+- **Left:** the title (16/500, naming what it shows), and under it the period or freshness in
+  `--text-3` ("Last 14 days", "Updated 5 min ago") when it differs from the page's.
+- **Right:** an optional count badge ("12 rows"), then at most one link that names its destination
+  ("View all issues"), never the widget's own title again, then a "more" menu for the rest.
+- A link's label, target and icon come together or not at all, so no label points nowhere.
+- Leave `.widget-body` out when the content draws its own row dividers (a table). Wrap the table in
+  `.widget-table` instead, so a wide table scrolls inside the widget, not the page.
+- A tall or slow widget may start folded: its header becomes the toggle (`aria-expanded`), and the
+  folded body uses `hidden="until-found"`, so find-in-page still reaches it.
+- Never wrap a block in a second bordered box inside the widget. A new need becomes a slot in the
+  widget (a badge, a menu item), not a second card. This is "avoid cards inside cards" (section 6).
+
+A widget has four states, and each is designed, not left to chance:
+
+| State | Shows |
+|---|---|
+| Loading | Skeletons in the shape of the content (bars, rows, the value), with the header in place |
+| Error | The body as `role="alert"`: "Couldn't load <title>." in one sentence and a "Try again" button |
+| Empty | The axis or the column headers kept, and one sentence in `--text-2` saying what will appear ("No deploys in the last 14 days.") |
+| Loaded | The content |
+
+A preview of a long list inside a widget shows a fixed number of rows (five) and then "View all
+1,234": the total comes from the data source, not from the rows shown. When the source caps its
+count, say so ("1,000+").
+
 **Table.** Header row 36 high, 13px, weight 500, `--text-2`, sentence case. Body rows 44 high with
 hairlines between them and none after the last. Numbers right-aligned in tabular figures. Row hover
 is `--bg-subtle`. At most two row actions visible; the rest in a "more" menu at the row's end.
+A missing cell is the em dash from "Numbers" (section 3). When the table shows part of a longer
+list, a footer line in `--text-3` gives the real total: "Showing 25 of 1,234". Rows that share a
+header and three or more columns are a `<table>`, not a grid of `<div>`s; label and value rows
+(section 4) have no header and stay a list.
 
 **List row.** 44 high, hairline below, 12px gaps: leading icon or avatar, title, meta in `--text-3`,
 trailing status or action.
@@ -413,13 +513,30 @@ trailing status or action.
 the status colour on its soft background, with an optional 6px dot.
 
 **Stat.** A 13px label in `--text-2` and the value at 24/600 with tabular figures (capped at 11vw on
-phones, so an amount never breaks across lines). A delta, when
-there is one, is a small status-coloured number next to it. Use stats when the numbers are what the
-user came for, not as a default page header.
+phones, so an amount never breaks across lines). The label names what is counted and over which
+period ("Events (total)", "Cost (last 30 days)"), and the value follows "Numbers" in section 3. A
+delta, when there is one, is a small signed number next to it, coloured by its good direction (green
+when it moves the way the user wants, red when it does not, no colour at exactly 0). Use stats
+when the numbers are what the user came for, not as a default page header.
+
+A stat has four cases that look alike and must not:
+
+| Case | Shows |
+|---|---|
+| No data (never collected, and will not arrive) | An em dash in `--text-3`, announced "No data" |
+| Zero (a real measurement) | "0" with its unit |
+| Loading | A skeleton the size of the value, not a dash |
+| Does not apply here | Nothing: leave the stat out |
+
+Never type "—", "-" or "N/A" as the bare value: a screen reader reads it aloud. Give the dash a
+name: `<span class="no-data" role="img" aria-label="No data">—</span>`. The loading case is a
+`.skeleton`. A stat whose
+count is a core fact (events, users) shows even at 0; an optional fact (attachments, replays) shows
+only above 0.
 
 **Chart.** Sits directly on the page or in a card, under a 16/500 title that names what it shows.
-Axis labels are in `--text-3` with tabular figures, at the smallest text size already on the
-screen (12 or 13px), so a chart adds no new size; the baseline is a `--border-strong`
+Axis labels are in `--text-3` with tabular figures, formatted as in "Numbers" (section 3), at the
+smallest text size already on the screen (12 or 13px), so a chart adds no new size; the baseline is a `--border-strong`
 hairline, gridlines are `--border` and dashed, and there are at most four of them. No chart border,
 no background fill, no shadow, no gradient under a line, no 3D. Marks have 4 to 6px radius. A value
 label sits on or beside its mark at that same size. Hovering a mark shows a tooltip with the exact
@@ -455,7 +572,9 @@ configure it to these rules instead of keeping its defaults:
 
 **Tabs.** 40 high, 14px, weight 500, labels 20px apart (4px padding, 12px gap, so the focus ring
 clears the label), on a hairline. The selected tab is `--text` with a
-2px ink underline.
+2px ink underline. A tab over a list shows its count after the label, in `--text-3` with tabular
+figures ("Events 45K", "Replays 0"). A tab that applies but is empty shows "0" and stays; a tab that
+does not apply to this item is left out.
 
 **Menu and popover.** `--bg-raised`, 12px radius, 4px padding, `--shadow-float`. Items 32 high, 8px
 radius, 8px padding. The row the arrow keys are on (`data-active`) is
@@ -464,7 +583,10 @@ filled with ink and its text turns white, the way macOS fills it with the accent
 more before it acts (opens a dialog or a form) ends with an ellipsis: "Rename…". Destructive items
 (`.menu-item-danger`) are red and last, after a separator; their active row is filled red.
 An unavailable item stays in place, dimmed to `--text-placeholder` with its shortcut, and the arrow
-keys and the pointer skip it, as in macOS.
+keys and the pointer skip it, as in macOS. That covers an item whose input is missing right now
+(Paste with an empty clipboard). An item that is one of a pair (Resolve and Unresolve) shows only
+the one that applies, and a feature that is off leaves its items out: see the table in `ux.md`
+section 6, "What can I do".
 Moving the pointer moves `data-active` too, so there is one highlight, as in macOS; the soft hover
 fill shows only while no row is active.
 
@@ -507,8 +629,19 @@ the user does something else or closes it, since a timer would take Undo away fr
 reaching for it; one without stays at least 6 seconds and waits while the pointer or focus is on it.
 Cmd/Ctrl Z does the same Undo where there is a keyboard.
 
-**Tooltip.** Ink background, 12px text, 6px radius, 4×8 padding. For naming icon buttons and showing
-shortcuts, never for information the user needs.
+**Tooltip.** Ink background, 12px text, 6px radius, 4×8 padding. For naming icon buttons, showing
+shortcuts, and three more jobs:
+
+- **The definition of a visible term** (p95, apdex, "Breached metrics"). The term gets a dotted
+  underline in `--text-3` (`text-decoration: underline dotted`), is focusable (`tabindex="0"`), and
+  shows the definition on hover and on focus; the tooltip stays while the pointer is over it, and
+  Esc closes it. A label or heading can carry an info icon instead,
+  an icon button with `aria-label="More information"`. The definition also lives somewhere the
+  user can reach without hovering (docs, a help link), since touch has no hover.
+- **The full text of something cut off**, only when it is actually cut off, with no underline.
+- **The exact value of a rounded number or a relative time** ("12.3K" shows "12,341").
+
+A tooltip still never holds a value the user needs that is not on screen, a status or an action.
 
 **Empty state.** Centred in the area it fills: a 16/500 heading, one sentence of up to about 44
 characters per line, and a 40px primary button. No illustration needed.
@@ -522,7 +655,8 @@ the right.
 **Key cap.** 20 high, 12px, 4px radius, hairline border, `--bg-subtle`.
 
 **Loading.** Skeleton blocks in `--bg-soft` that match the final layout, or a 16px spinner inside the
-control that triggered the wait. No full-page spinners after the first load.
+control that triggered the wait. No full-page spinners after the first load. A loading value is a
+skeleton, never a dash: the dash means "no data" (see Stat).
 
 ### One component per job
 
@@ -654,9 +788,11 @@ Look at a screenshot of the result, at desktop and phone width, in light and dar
 10. With the browser's text size at 200%, does every label still show in full? With Increase
     Contrast and with forced colours on, can every edge, selected row and control state still be
     seen?
-11. Do empty, loading and error states exist and say what to do next?
+11. Do empty, loading and error states exist and say what to do next? Does every widget show all
+    four states (loading, error, empty, loaded)?
 12. Where the data has a shape (time, amounts, stages), is it drawn, and does every mark have its
-    name and value in text?
+    name and value in text? Does every number have its unit, three significant digits only where space is short, a missing
+    value a dash and not 0, and a change coloured by its good direction?
 13. Open every dropdown, picker and menu. Do they all use the same menu component, with the same
     radius, shadow, item height and tick? Is any of them the browser's native list?
 14. Is every item in section 14 absent?

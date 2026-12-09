@@ -1,0 +1,498 @@
+<!doctype html>
+<!-- Bookshop sales: clear-ui Sentry mode. Real @sentry/scraps 0.9.0 and @sentry/icons 0.1.0 from the CDN; head copied from the skill starter. -->
+<html lang="en" data-color-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookshop sales</title>
+
+<!-- 1. Scraps theme: fonts, --scraps-* variables, small reset. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sentry/scraps@0.9.0/theme.css">
+
+<!-- 2. Override block, pinned to 0.9.0. See README.md. Keep it after theme.css. -->
+<style id="sentry-overrides">
+/*
+ * Sentry mode: overrides for @sentry/scraps 0.9.0 (load AFTER theme.css).
+ *
+ * 1. Greys: npm 0.9.0 ships an older purple-tinted neutral set. These lines
+ *    set the values live sentry.io uses today (Sentry master 5958e5a3).
+ * 2. Contrast: fixes the few Scraps values below WCAG 2.2 AA
+ *    (4.5:1 text, 3:1 control edges and focus ring), keeping Sentry's hue.
+ *
+ * Scraps puts its variables in @layer scraps.tokens. These rules are
+ * unlayered, so they win whatever their specificity. The selectors copy the
+ * Scraps ones, so nested <ThemeScope> blocks keep working.
+ * Not covered: the opt-in dark variants data-theme-dark="ash" / "midnight"
+ * (these rules overwrite their greys; do not combine them).
+ */
+
+:root,
+[data-color-scheme="light"],
+[data-color-scheme="system"] {
+  --scraps-background-tertiary: #f1f1f2;
+  --scraps-background-transparent-neutral-muted: #0000120e;
+  --scraps-border-neutral-moderate: #bfbfc2;
+  --scraps-border-neutral-muted: #dadadc;
+  --scraps-border-neutral-vibrant: #a1a0a5;
+  --scraps-border-primary: #dadadc;
+  --scraps-border-secondary: #e6e6e7;
+  --scraps-border-transparent-neutral-moderate: #00000c40;
+  --scraps-border-transparent-neutral-muted: #00000e25;
+  --scraps-border-transparent-neutral-vibrant: #03000d5f;
+  --scraps-content-disabled: #86858b;
+  --scraps-content-primary: #2f2e33;
+  --scraps-content-secondary: #69686e;
+  --scraps-dataviz-semantic-neutral: #a1a0a5;
+  --scraps-dataviz-semantic-other: #dadadc;
+  --scraps-dataviz-semantic-release: #86858b;
+  --scraps-elevation-high: #00002407;
+  --scraps-elevation-low: #0000120e;
+  --scraps-graphics-neutral-moderate: #bfbfc2;
+  --scraps-graphics-neutral-muted: #dadadc;
+  --scraps-graphics-neutral-vibrant: #78767c;
+  --scraps-interactive-chonky-debossed-neutral-background: #00002407;
+  --scraps-interactive-chonky-debossed-neutral-chonk: #dadadc;
+  --scraps-interactive-chonky-debossed-neutral-content-secondary: #69686e;
+  --scraps-interactive-chonky-embossed-neutral-chonk: #dadadc;
+  --scraps-interactive-chonky-embossed-neutral-content-secondary: #69686e;
+  --scraps-interactive-link-neutral-active: #4c4a50;
+  --scraps-interactive-link-neutral-hover: #5a595f;
+  --scraps-interactive-link-neutral-rest: #69686e;
+  --scraps-interactive-transparent-accent-content-secondary: #69686e;
+  --scraps-interactive-transparent-neutral-background-active: #0000120e;
+  --scraps-interactive-transparent-neutral-background-hover: #00002407;
+  --scraps-interactive-transparent-neutral-border: #00000e25;
+  --scraps-interactive-transparent-neutral-content-primary: #2f2e33;
+  --scraps-interactive-transparent-neutral-content-secondary: #69686e;
+  --scraps-shadow-high: 0px 4px 0px 2px #00002407, 0px 1px 0px 1px #00002407;
+  --scraps-shadow-low: 0px 1px 0px 0px #0000120e;
+  --scraps-shadow-medium: 0px 2px 0px 1px #00002407, 0px 1px 0px 0px #00002407;
+  --scraps-syntax-ansi-black: #3d3c41;
+  --scraps-syntax-ansi-bright-black: #4c4a50;
+  --scraps-syntax-ansi-bright-white: #2f2e33;
+  --scraps-syntax-ansi-white: #3d3c41;
+  --scraps-syntax-base: #2f2e33;
+  --scraps-syntax-comment: #69686e;
+  --scraps-syntax-hightlight-accent: #00000e25;
+  --scraps-syntax-hightlight-background: #0000120e;
+  --scraps-syntax-inline-code: #2f2e33;
+  --scraps-syntax-punctuation: #2f2e33;
+  --scraps-syntax-variable: #2f2e33;
+
+  /* Contrast fixes. Each moves one step down Sentry's own ramp. */
+  --scraps-content-success: #007800;   /* was #008900: 3.87:1 on its soft fill over #f8f8f9 */
+  --scraps-content-danger: #c10000;    /* was #d50000: 4.39:1 on its soft fill over #f8f8f9 */
+  --scraps-content-promotion: #b5006f; /* was #c8007e: 4.46:1 on its soft fill over #f8f8f9 */
+  --scraps-interactive-chonky-embossed-danger-background: #d50000; /* was #ff002b: white label 3.97:1 */
+  --field-edge: #86858b;               /* used below; Sentry's #dadadc field edge is 1.40:1 */
+}
+
+[data-color-scheme="dark"] {
+  --scraps-background-overlay: #38363b;
+  --scraps-background-primary: #2d2b30;
+  --scraps-background-secondary: #232125;
+  --scraps-background-tertiary: #1a191c;
+  --scraps-background-transparent-neutral-muted: #e7dbff15;
+  --scraps-border-neutral-moderate: #8c8397;
+  --scraps-border-neutral-muted: #524f55;
+  --scraps-border-neutral-vibrant: #b4b1b6;
+  --scraps-border-primary: #131215;
+  --scraps-border-secondary: #1a191c;
+  --scraps-border-transparent-neutral-moderate: #ecddff97;
+  --scraps-border-transparent-neutral-muted: #efe4ff30;
+  --scraps-border-transparent-neutral-vibrant: #ecddff97;
+  --scraps-content-disabled: #939097;
+  --scraps-content-primary: #e6e5e7;
+  --scraps-content-secondary: #b4b1b6;
+  --scraps-dataviz-semantic-neutral: #8c8397;
+  --scraps-dataviz-semantic-other: #524f55;
+  --scraps-dataviz-semantic-release: #a3a0a6;
+  --scraps-elevation-high: #00000a19;
+  --scraps-elevation-low: #03000d5f;
+  --scraps-graphics-neutral-moderate: #8c8397;
+  --scraps-graphics-neutral-muted: #524f55;
+  --scraps-graphics-neutral-vibrant: #a3a0a6;
+  --scraps-interactive-chonky-debossed-neutral-background: #05001433;
+  --scraps-interactive-chonky-debossed-neutral-chonk: #131215;
+  --scraps-interactive-chonky-debossed-neutral-content-secondary: #b4b1b6;
+  --scraps-interactive-chonky-embossed-neutral-background: #2d2b30;
+  --scraps-interactive-chonky-embossed-neutral-chonk: #131215;
+  --scraps-interactive-chonky-embossed-neutral-content-secondary: #b4b1b6;
+  --scraps-interactive-link-neutral-active: #d4d3d6;
+  --scraps-interactive-link-neutral-hover: #c3c1c6;
+  --scraps-interactive-link-neutral-rest: #b4b1b6;
+  --scraps-interactive-transparent-accent-content-secondary: #b4b1b6;
+  --scraps-interactive-transparent-neutral-background-active: #e7dbff15;
+  --scraps-interactive-transparent-neutral-background-hover: #ebd8ff0d;
+  --scraps-interactive-transparent-neutral-border: #efe4ff30;
+  --scraps-interactive-transparent-neutral-content-primary: #e6e5e7;
+  --scraps-interactive-transparent-neutral-content-secondary: #b4b1b6;
+  --scraps-shadow-high: 0px 4px 0px 2px #00000a19, 0px 1px 0px 1px #00000a19;
+  --scraps-shadow-low: 0px 1px 0px 0px #03000d5f;
+  --scraps-shadow-medium: 0px 2px 0px 1px #00000a19, 0px 1px 0px 0px #00000a19;
+  --scraps-syntax-ansi-black: #e6e5e7;
+  --scraps-syntax-ansi-bright-black: #c3c1c6;
+  --scraps-syntax-ansi-bright-white: #f8f8f9;
+  --scraps-syntax-ansi-white: #e6e5e7;
+  --scraps-syntax-base: #e6e5e7;
+  --scraps-syntax-code-background: #232125;
+  --scraps-syntax-comment: #b4b1b6;
+  --scraps-syntax-hightlight-accent: #f1e3ff25;
+  --scraps-syntax-hightlight-background: #e7dbff15;
+  --scraps-syntax-inline-code: #e6e5e7;
+  --scraps-syntax-punctuation: #e6e5e7;
+  --scraps-syntax-variable: #e6e5e7;
+
+  /* Contrast fixes. */
+  /* Restate the dark status text: the light block above also matches <html> via :root. */
+  --scraps-content-success: #5ece73;
+  --scraps-content-danger: #f6938c;
+  --scraps-content-promotion: #ea95b9;
+  --scraps-focus-default: #8a82e8;     /* was #7553ff: 2.96:1 on #2d2b30 */
+  --scraps-interactive-chonky-embossed-danger-background: #d50000; /* was #ff002b: white label 3.97:1 */
+  --field-edge: #8c8397;               /* Sentry's #131215 field edge is 1.33:1 on #2d2b30 */
+}
+
+/* Same as the dark block, for colorScheme="system" on a dark OS. */
+@media (prefers-color-scheme: dark) {
+  [data-color-scheme="system"] {
+    --scraps-background-overlay: #38363b;
+    --scraps-background-primary: #2d2b30;
+    --scraps-background-secondary: #232125;
+    --scraps-background-tertiary: #1a191c;
+    --scraps-background-transparent-neutral-muted: #e7dbff15;
+    --scraps-border-neutral-moderate: #8c8397;
+    --scraps-border-neutral-muted: #524f55;
+    --scraps-border-neutral-vibrant: #b4b1b6;
+    --scraps-border-primary: #131215;
+    --scraps-border-secondary: #1a191c;
+    --scraps-border-transparent-neutral-moderate: #ecddff97;
+    --scraps-border-transparent-neutral-muted: #efe4ff30;
+    --scraps-border-transparent-neutral-vibrant: #ecddff97;
+    --scraps-content-disabled: #939097;
+    --scraps-content-primary: #e6e5e7;
+    --scraps-content-secondary: #b4b1b6;
+    --scraps-dataviz-semantic-neutral: #8c8397;
+    --scraps-dataviz-semantic-other: #524f55;
+    --scraps-dataviz-semantic-release: #a3a0a6;
+    --scraps-elevation-high: #00000a19;
+    --scraps-elevation-low: #03000d5f;
+    --scraps-graphics-neutral-moderate: #8c8397;
+    --scraps-graphics-neutral-muted: #524f55;
+    --scraps-graphics-neutral-vibrant: #a3a0a6;
+    --scraps-interactive-chonky-debossed-neutral-background: #05001433;
+    --scraps-interactive-chonky-debossed-neutral-chonk: #131215;
+    --scraps-interactive-chonky-debossed-neutral-content-secondary: #b4b1b6;
+    --scraps-interactive-chonky-embossed-neutral-background: #2d2b30;
+    --scraps-interactive-chonky-embossed-neutral-chonk: #131215;
+    --scraps-interactive-chonky-embossed-neutral-content-secondary: #b4b1b6;
+    --scraps-interactive-link-neutral-active: #d4d3d6;
+    --scraps-interactive-link-neutral-hover: #c3c1c6;
+    --scraps-interactive-link-neutral-rest: #b4b1b6;
+    --scraps-interactive-transparent-accent-content-secondary: #b4b1b6;
+    --scraps-interactive-transparent-neutral-background-active: #e7dbff15;
+    --scraps-interactive-transparent-neutral-background-hover: #ebd8ff0d;
+    --scraps-interactive-transparent-neutral-border: #efe4ff30;
+    --scraps-interactive-transparent-neutral-content-primary: #e6e5e7;
+    --scraps-interactive-transparent-neutral-content-secondary: #b4b1b6;
+    --scraps-shadow-high: 0px 4px 0px 2px #00000a19, 0px 1px 0px 1px #00000a19;
+    --scraps-shadow-low: 0px 1px 0px 0px #03000d5f;
+    --scraps-shadow-medium: 0px 2px 0px 1px #00000a19, 0px 1px 0px 0px #00000a19;
+    --scraps-syntax-ansi-black: #e6e5e7;
+    --scraps-syntax-ansi-bright-black: #c3c1c6;
+    --scraps-syntax-ansi-bright-white: #f8f8f9;
+    --scraps-syntax-ansi-white: #e6e5e7;
+    --scraps-syntax-base: #e6e5e7;
+    --scraps-syntax-code-background: #232125;
+    --scraps-syntax-comment: #b4b1b6;
+    --scraps-syntax-hightlight-accent: #f1e3ff25;
+    --scraps-syntax-hightlight-background: #e7dbff15;
+    --scraps-syntax-inline-code: #e6e5e7;
+    --scraps-syntax-punctuation: #e6e5e7;
+    --scraps-syntax-variable: #e6e5e7;
+
+    /* Contrast fixes. */
+    /* Restate the dark status text: the light block above also matches <html> via :root. */
+    --scraps-content-success: #5ece73;
+    --scraps-content-danger: #f6938c;
+    --scraps-content-promotion: #ea95b9;
+    --scraps-focus-default: #8a82e8;     /* was #7553ff: 2.96:1 on #2d2b30 */
+    --scraps-interactive-chonky-embossed-danger-background: #d50000; /* was #ff002b: white label 3.97:1 */
+    --field-edge: #8c8397;               /* Sentry's #131215 field edge is 1.33:1 on #2d2b30 */
+  }
+}
+
+/* Field edges: only inputs, textareas, checkboxes, radios and switches get
+   the darker edge. Cards, tables and dividers keep Sentry's light #dadadc. */
+input,
+textarea,
+input[type="checkbox"] + *,
+input[type="radio"] + * {
+  --scraps-border-primary: var(--field-edge);
+  --scraps-interactive-chonky-embossed-neutral-chonk: var(--field-edge);
+}
+
+/* Reduced motion: Scraps ships no global rule; Sentry's app sets one. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+</style>
+
+<!-- 3. Page parts Scraps does not ship (top bar frame, chart, category bars). var(--scraps-*) only. -->
+<style id="shell">
+body { background: var(--scraps-background-secondary); overflow-wrap: break-word; }
+.bar-49 { height: 49px; flex: none; border-bottom: 1px solid var(--scraps-border-primary); }
+.topbar { position: sticky; top: 0; z-index: 3; padding: 0 16px; background: var(--scraps-background-secondary); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Daily revenue: 7 columns, the 7 days before as a dotted line by weekday. */
+.chart { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.chart-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.chart-plot { height: 168px; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; border-bottom: 1px solid var(--scraps-border-primary); }
+.chart-bar { width: min(64%, 56px); background: var(--scraps-dataviz-semantic-accent); }
+.chart-prev { position: absolute; left: 0; top: 0; width: 100%; height: 168px; pointer-events: none; overflow: visible; }
+.chart-prev polyline { fill: none; stroke: var(--scraps-dataviz-semantic-neutral); stroke-width: 2; stroke-dasharray: 2 4; stroke-linecap: round; }
+@container (max-width: 30rem) { .chart .cur { display: none; } }
+.swatch { width: 10px; height: 10px; flex: none; background: var(--scraps-dataviz-semantic-accent); }
+.swatch-prev { width: 14px; height: 0; border-top: 2px dotted var(--scraps-dataviz-semantic-neutral); }
+
+/* Sales by category: sorted horizontal bars, name left, share right. */
+.cats { display: grid; grid-template-columns: fit-content(8rem) minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; margin: 0; }
+.cat-track { height: 8px; }
+.cat-bar { height: 100%; background: var(--scraps-dataviz-semantic-accent); }
+</style>
+
+<!-- 4. Import map, as in starter.html: add a name to SCRAPS or ICONS before importing it. -->
+<script>
+const SCRAPS = ['provider', 'layout', 'text', 'button', 'link', 'tooltip', 'info', 'table'];
+const ICONS = ['sun', 'moon', 'calendar', 'arrow', 'warning'];
+const EXT = '?external=react,react-dom,@emotion/react';
+const imports = {
+  'react': 'https://esm.sh/react@19.2.0',
+  'react/': 'https://esm.sh/react@19.2.0/',
+  'react-dom': 'https://esm.sh/react-dom@19.2.0?external=react',
+  'react-dom/client': 'https://esm.sh/react-dom@19.2.0/client?external=react',
+  'react-dom/': 'https://esm.sh/react-dom@19.2.0&external=react/',
+  '@emotion/react': 'https://esm.sh/@emotion/react@11.14.0?external=react',
+  '@emotion/react/': 'https://esm.sh/@emotion/react@11.14.0&external=react/',
+};
+for (const n of SCRAPS) imports['@sentry/scraps/' + n] = 'https://esm.sh/@sentry/scraps@0.9.0/' + n + EXT;
+for (const n of ICONS) imports['@sentry/icons/' + n] = 'https://esm.sh/@sentry/icons@0.1.0/' + n + EXT;
+document.currentScript.after(Object.assign(document.createElement('script'), {type: 'importmap', textContent: JSON.stringify({imports})}));
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import {createElement as h, Fragment, useEffect, useId, useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {ScrapsProvider} from '@sentry/scraps/provider';
+import {Container, Flex, Grid, Stack} from '@sentry/scraps/layout';
+import {Heading, Text} from '@sentry/scraps/text';
+import {Button} from '@sentry/scraps/button';
+import {Link} from '@sentry/scraps/link';
+import {Tooltip} from '@sentry/scraps/tooltip';
+import {InfoTip} from '@sentry/scraps/info';
+import {Table} from '@sentry/scraps/table';
+import {IconSun} from '@sentry/icons/sun';
+import {IconMoon} from '@sentry/icons/moon';
+import {IconCalendar} from '@sentry/icons/calendar';
+import {IconArrow} from '@sentry/icons/arrow';
+import {IconWarning} from '@sentry/icons/warning';
+
+// ---------- Data (from the brief; daily points are fillers that add up to the weekly totals) ----------
+const WEEK = {revenue: 48230, orders: 1312, avgOrder: 36.76, conversion: 2.8, refunds: 1140};
+const PREV = {revenue: 44910, orders: 1240, conversion: 3.1};
+const DAY_MS = 864e5;
+const START = Date.UTC(2026, 11, 2), PREV_START = START - 7 * DAY_MS;   // Dec 2-8 vs Nov 25-Dec 1
+const DAILY = [6410, 6580, 6920, 7730, 7650, 6390, 6550];
+const DAILY_PREV = [5980, 6120, 6450, 7240, 7010, 6030, 6080];
+console.assert(DAILY.reduce((a, b) => a + b) === WEEK.revenue && DAILY_PREV.reduce((a, b) => a + b) === PREV.revenue, 'daily points must add up');
+const CATEGORIES = [['Fiction', 38], ['Non-fiction', 22], ['Kids', 17], ['Comics', 12], ['Textbooks', 7], ['Other', 4]];
+const BOOKS = [
+  ['The Salt Path', 142, 1846],
+  ['Tomorrow, and Tomorrow, and Tomorrow', 118, 1652],
+  ['Atomic Habits', 104, 1768],
+  ['The Very Hungry Caterpillar', 96, 768],
+  ['Saga Vol. 1', 71, 1065],
+];
+const OUT_OF_STOCK = ['Piranesi', 'Circe', 'Dune', 'Maus'];
+const TODO = [
+  {key: 'to-ship', count: 12, label: 'Orders to ship today'},
+  {key: 'failed', count: 3, label: 'Failed payments'},
+  {key: 'unpaid', count: 7, label: 'Unpaid orders'},
+  {key: 'out-of-stock', count: OUT_OF_STOCK.length, label: 'Titles out of stock', detail: OUT_OF_STOCK.join(', ')},
+];
+
+// ---------- One formatter per kind, used everywhere ----------
+const euroShort = new Intl.NumberFormat('en', {style: 'currency', currency: 'EUR', notation: 'compact', maximumSignificantDigits: 3});
+const euroFull = new Intl.NumberFormat('en', {style: 'currency', currency: 'EUR', maximumFractionDigits: 0});
+const euroCents = new Intl.NumberFormat('en', {style: 'currency', currency: 'EUR', minimumFractionDigits: 2});
+const countFull = new Intl.NumberFormat('en');
+const change = new Intl.NumberFormat('en', {style: 'percent', signDisplay: 'exceptZero', maximumSignificantDigits: 3});
+const day = (t, opts) => new Intl.DateTimeFormat('en', {timeZone: 'UTC', ...opts}).format(t);
+// "Dec 2–8" in one month, "Nov 25–Dec 1" across two.
+const rangeLabel = from => {
+  const to = from + 6 * DAY_MS, sameMonth = day(from, {month: 'short'}) === day(to, {month: 'short'});
+  return `${day(from, {month: 'short', day: 'numeric'})}–${day(to, sameMonth ? {day: 'numeric'} : {month: 'short', day: 'numeric'})}`;
+};
+
+const STATE = new URLSearchParams(location.search).get('state') || 'loaded';   // preview: loading | error | empty
+
+// ---------- Widget: one card, four states ----------
+function Widget({title, what = title.toLowerCase(), aside, column = {zero: 'auto', lg: 'span 6'}, skeleton = 120, flush, children}) {
+  const id = useId();
+  const body = STATE === 'loading'
+    ? h(Container, {background: 'tertiary', radius: 'md', height: skeleton + 'px', 'aria-hidden': true})
+    : STATE === 'error'
+      ? h(Flex, {role: 'alert', gap: 'sm', align: 'center', wrap: 'wrap'},
+          h(IconWarning, {size: 'sm', variant: 'muted'}),
+          h(Text, {variant: 'muted'}, `Unable to load ${what}.`),
+          h(Button, {size: 'xs', onClick: () => location.assign(location.pathname)}, 'Retry'))
+      : STATE === 'empty'
+        ? h(Text, {variant: 'muted'}, 'No sales in the last 7 days yet.')
+        : children;
+  return h(Container, {as: 'section', 'aria-labelledby': id, 'aria-busy': STATE === 'loading' || undefined, column, minWidth: 0,
+      background: 'primary', borderColor: 'primary', radius: 'md', containerType: 'inline-size'},
+    h(Flex, {justify: 'between', align: 'center', gap: 'md', wrap: 'wrap', padding: 'lg xl 0'},
+      h(Heading, {as: 'h2', size: 'lg', id}, title),
+      STATE === 'loaded' && aside),
+    flush && STATE === 'loaded' ? h(Container, {paddingTop: 'lg'}, body) : h(Container, {padding: 'lg xl xl'}, body));
+}
+
+// ---------- Needs action today ----------
+function Todo() {
+  return h(Widget, {title: 'Needs action today', what: "today's tasks", skeleton: 72},
+    h(Grid, {as: 'ul', columns: {zero: 'minmax(0, 1fr)', '3xs': 'repeat(2, minmax(0, 1fr))', '2xl': 'repeat(4, minmax(0, 1fr))'}, gap: '2xl xl', style: {margin: 0, padding: 0, listStyle: 'none'}},
+      TODO.map(t => h(Stack, {as: 'li', key: t.key, gap: 'xs', minWidth: 0},
+        h(Text, {size: '2xl', tabular: true}, t.count),
+        h(Link, {to: '#' + t.key}, t.label),
+        t.detail && h(Text, {size: 'sm', variant: 'muted'}, t.detail)))));
+}
+
+// ---------- Sales numbers ----------
+function Stat({label, info, value, size = '2xl', below}) {
+  const shown = h(Text, {size, tabular: true}, value);
+  return h(Stack, {gap: 'xs', minWidth: 0},
+    h(Flex, {gap: 'xs', align: 'center'}, h(Text, {size: 'sm', bold: true, variant: 'secondary'}, label), info && h(InfoTip, {title: info, size: 'xs'})),
+    shown,
+    below);
+}
+const vs = (deltaText, variant, up, beforeText) => h(Flex, {gap: 'xs', align: 'center', wrap: 'wrap'},
+  h(IconArrow, {direction: up ? 'up' : 'down', size: 'xs', variant}),
+  h(Text, {size: 'sm', variant, tabular: true}, deltaText),
+  h(Text, {size: 'sm', variant: 'muted', tabular: true}, 'vs ' + beforeText));
+
+function Numbers() {
+  const pts = Math.round((WEEK.conversion - PREV.conversion) * 10) / 10;   // percentage points
+  return h(Widget, {title: 'Sales, last 7 days', what: 'sales numbers', skeleton: 150},
+    h(Stack, {gap: '2xl'},
+      h(Grid, {columns: {zero: 'minmax(0, 1fr)', '3xs': 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))'}, gap: 'xl'},
+        h(Stat, {label: 'Revenue', value: euroFull.format(WEEK.revenue),
+          below: vs(change.format(WEEK.revenue / PREV.revenue - 1), 'success', true, euroFull.format(PREV.revenue))}),
+        h(Stat, {label: 'Orders', value: countFull.format(WEEK.orders),
+          below: vs(change.format(WEEK.orders / PREV.orders - 1), 'success', true, countFull.format(PREV.orders))}),
+        h(Stat, {label: 'Conversion', value: WEEK.conversion + '%',
+          below: vs(`${pts} pts`.replace('-', '−'), pts < 0 ? 'danger' : 'success', pts > 0, PREV.conversion + '%')})),
+      h(Grid, {columns: {zero: 'minmax(0, 1fr)', '3xs': 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))'}, gap: 'xl',
+          borderTopColor: 'secondary', paddingTop: 'xl'},
+        h(Stat, {label: 'Average order', info: 'Revenue divided by orders.', size: 'xl', value: euroCents.format(WEEK.avgOrder)}),
+        h(Stat, {label: 'Refunds', size: 'xl', value: euroFull.format(WEEK.refunds)}),
+        h(Stat, {label: 'Newsletter signups', size: 'xl',
+          value: h('span', {role: 'img', 'aria-label': 'No data'}, h(Text, {variant: 'muted', size: 'xl'}, '—')),
+          below: h(Flex, {gap: 'xs', align: 'start'}, h(Container, {paddingTop: '2xs', flex: 'none'}, h(IconWarning, {size: 'xs', variant: 'warning'})),
+            h(Text, {size: 'sm', variant: 'muted'}, 'No data this week: signup tracking was broken.'))}))));
+}
+
+// ---------- Daily revenue ----------
+function DailyRevenue() {
+  const max = 9000;   // headroom so the value label fits above the tallest bar
+  const y = v => 168 - (v / max) * 168;
+  const points = DAILY_PREV.map((v, i) => `${(i + 0.5) / 7 * 100},${y(v)}`).join(' ');
+  const legend = h(Flex, {gap: 'xl', wrap: 'wrap', align: 'center'},
+    h(Flex, {gap: 'sm', align: 'center'}, h('span', {className: 'swatch', 'aria-hidden': true}),
+      h(Text, {size: 'sm'}, rangeLabel(START)), h(Text, {size: 'sm', tabular: true, bold: true}, euroFull.format(WEEK.revenue))),
+    h(Flex, {gap: 'sm', align: 'center'}, h('span', {className: 'swatch-prev', 'aria-hidden': true}),
+      h(Text, {size: 'sm'}, rangeLabel(PREV_START)), h(Text, {size: 'sm', tabular: true, bold: true}, euroFull.format(PREV.revenue))));
+  return h(Widget, {title: 'Daily revenue', aside: legend, skeleton: 210},
+    h('div', {style: {position: 'relative'}},
+      h('ul', {className: 'chart', 'aria-label': 'Revenue per day, last 7 days, with the same weekday of the week before'},
+        DAILY.map((v, i) => {
+          const t = START + i * DAY_MS, p = DAILY_PREV[i], pt = PREV_START + i * DAY_MS;
+          const tip = h(Stack, {gap: 'xs'},
+            h(Text, {size: 'sm', tabular: true}, `${day(t, {weekday: 'short', month: 'short', day: 'numeric'})}: ${euroFull.format(v)}`),
+            h(Text, {size: 'sm', tabular: true, variant: 'muted'}, `${day(pt, {weekday: 'short', month: 'short', day: 'numeric'})}: ${euroFull.format(p)}`));
+          return h('li', {key: i, className: 'chart-col'},
+            h(Tooltip, {title: tip, skipWrapper: true},
+              h('div', {className: 'chart-plot'},
+                h(Text, {size: 'xs', tabular: true}, h('span', {className: 'cur'}, '€'), euroShort.format(v).replace('€', '')),
+                h('div', {className: 'chart-bar', style: {height: (v / max) * 168 + 'px'}}))),
+            h(Text, {size: 'xs', variant: 'muted', tabular: true, align: 'center'}, day(t, {weekday: 'short'}), h('br'), day(t, {day: 'numeric'})),
+            h('span', {className: 'sr-only'}, `${day(t, {weekday: 'long', month: 'long', day: 'numeric'})}: ${euroFull.format(v)}; same weekday the week before: ${euroFull.format(p)}`));
+        })),
+      h('svg', {className: 'chart-prev', viewBox: '0 0 100 168', preserveAspectRatio: 'none', 'aria-hidden': true},
+        h('polyline', {points, vectorEffect: 'non-scaling-stroke'}))));
+}
+
+// ---------- Sales by category ----------
+function Categories() {
+  const top = CATEGORIES[0][1];
+  return h(Widget, {title: 'Sales by category', column: {zero: 'auto', lg: 'span 3'}, skeleton: 170},
+    h('dl', {className: 'cats', 'aria-label': 'Share of sales by category, last 7 days'},
+      CATEGORIES.map(([name, pct]) => h(Fragment, {key: name},
+        h('dt', null, h(Text, null, name)),
+        h('dd', {className: 'cat-track', style: {margin: 0}, 'aria-hidden': true}, h('div', {className: 'cat-bar', style: {width: pct / top * 100 + '%'}})),
+        h('dd', {style: {margin: 0}}, h(Text, {tabular: true, align: 'right'}, pct + '%'))))));
+}
+
+// ---------- Top 5 books ----------
+// Table cells in 0.9.0 draw no padding: a Flex inside each cell carries it (as in starter.html).
+const Cell = ({right, children}) => h(Table.Cell, null, h(Flex, {padding: 'md xl', height: '100%', align: 'center', justify: right ? 'end' : 'start', minWidth: 0}, children));
+const Head = ({right, children}) => h(Table.HeadCell, {align: right ? 'right' : 'left', style: {padding: 0}},
+  h(Flex, {flex: '1', padding: 'md xl', justify: right ? 'end' : 'start', background: 'secondary', borderTopColor: 'primary', borderBottomColor: 'primary'},
+    h(Text, {size: 'sm', bold: true, variant: 'secondary'}, children)));
+function TopBooks() {
+  return h(Widget, {title: 'Top 5 books', column: {zero: 'auto', lg: 'span 3'}, skeleton: 230, flush: true,
+      aside: h(Link, {to: '#books'}, 'View all books')},
+    h(Container, {overflow: 'hidden', radius: 'md'},
+      h(Table, {'aria-label': 'Top 5 books by units sold, last 7 days', flexibleLastColumn: false,
+          columns: [{key: 'title', width: 'minmax(0, 1fr)'}, {key: 'units', width: '72px'}, {key: 'revenue', width: '96px'}]},
+        h(Table.Head, null, h(Table.Row, null, h(Head, null, 'Title'), h(Head, {right: true}, 'Units'), h(Head, {right: true}, 'Revenue'))),
+        h(Table.Body, null, BOOKS.map(([title, units, revenue]) => h(Table.Row, {key: title, divider: true},
+          h(Cell, null, h(Text, null, title)),
+          h(Cell, {right: true}, h(Text, {tabular: true}, countFull.format(units))),
+          h(Cell, {right: true}, h(Text, {tabular: true}, euroFull.format(revenue)))))))));
+}
+
+// ---------- Page ----------
+function Page({scheme, setScheme}) {
+  return h(Fragment, null,
+    h(Flex, {as: 'header', className: 'topbar bar-49', align: 'center', justify: 'between', gap: 'sm'},
+      h(Heading, {as: 'h1', size: 'md'}, 'Bookshop sales'),
+      h(Button, {variant: 'transparent', size: 'sm', icon: h(scheme === 'dark' ? IconSun : IconMoon),
+        'aria-label': scheme === 'dark' ? 'Use light theme' : 'Use dark theme', onClick: () => setScheme(scheme === 'dark' ? 'light' : 'dark')})),
+    h(Stack, {as: 'main', padding: 'lg xl xl', gap: 'lg'},
+      h(Flex, {gap: 'sm', align: 'center', wrap: 'wrap'},
+        h(IconCalendar, {size: 'sm', variant: 'muted'}),
+        h(Text, {bold: true}, `Last 7 days: ${rangeLabel(START)}`),
+        h(Text, {variant: 'muted'}, `compared with ${rangeLabel(PREV_START)}. Today is not included yet.`)),
+      h(Container, {containerType: 'inline-size'},
+        h(Grid, {columns: {zero: 'minmax(0, 1fr)', lg: 'repeat(6, minmax(0, 1fr))'}, autoRows: {zero: 'auto', lg: 'minmax(120px, auto)'}, gap: 'xl'},
+          h(Todo), h(Numbers), h(DailyRevenue), h(Categories), h(TopBooks)))));
+}
+
+function App() {
+  const [scheme, setScheme] = useState(new URLSearchParams(location.search).get('scheme') || 'light');
+  useEffect(() => { document.documentElement.dataset.ready = '1'; }, []);
+  // ScrapsProvider writes data-color-scheme on <html>; the override block follows it.
+  return h(ScrapsProvider, {colorScheme: scheme}, h(Page, {scheme, setScheme}));
+}
+
+createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
