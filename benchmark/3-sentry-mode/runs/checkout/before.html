@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checkout service health</title>
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<style>
+/*
+  clear-ui tokens and base components.
+  Copy the :root blocks into any project; the component classes below are a reference
+  implementation (plain CSS) to copy or to translate into the project's own component system.
+  Dark mode: follows the OS, and can be forced with data-theme="dark" / "light" on <html>.
+*/
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #ffffff;            /* page */
+  --bg-subtle: #fafafa;     /* sidebar, alternate section */
+  --bg-soft: #f4f4f4;       /* hover, soft button, badge, user chat bubble */
+  --bg-soft-hover: #ececec;
+  --bg-raised: #ffffff;     /* menus, dialogs, inputs */
+  --bg-selected: #ffffff;   /* the selected segment, raised above its soft track */
+
+  /* Ink and text. #0d0d0d instead of #000: pure black vibrates on white. */
+  --ink: #0d0d0d;
+  --ink-hover: #303030;     /* primary button hover goes lighter */
+  --ink-active: #414141;
+  --on-ink: #ffffff;
+  --text: #0d0d0d;
+  --text-2: #5d5d5d;        /* secondary: descriptions, column headers (6.6:1) */
+  --text-3: #6e6e6e;        /* tertiary: meta, timestamps (5.1:1 on white, 4.6:1 on --bg-soft) */
+  --text-placeholder: #8f8f8f; /* placeholders and disabled only */
+  --on-ink-2: #c4c4c4;      /* meta text on an ink row (11:1) */
+
+  /* Borders are ink at low opacity, so they sit correctly on any surface. */
+  --border: rgba(13, 13, 13, 0.08);        /* dividers, cards */
+  --border-strong: rgba(13, 13, 13, 0.16); /* outlined buttons */
+  --border-control: #858585;               /* field, checkbox and switch outlines: 3.1:1 or more on every light surface */
+  --ring: rgba(13, 13, 13, 0.12);          /* soft halo behind a focused input */
+  --focus: #0d0d0d;                        /* keyboard focus outline */
+
+  /* Status: the only hues in the system. Text colours pass 4.5:1 on white. */
+  --success: #15803d;  --success-soft: #edf7f0;
+  --warning: #b45309;  --warning-soft: #fdf4e7;
+  --danger:  #cf2a1e;  --danger-soft:  #fdeeed;  --on-danger: #ffffff;
+  --info:    #2563eb;  --info-soft:    #edf2fe;
+
+  /* Chart marks only. Neutral by default; tints when categories must be told apart. */
+  --data-neutral: #e4e4e4;
+  --data-1: #dbe7fe;  --data-2: #fde6cc;  --data-3: #fbd8ee;  --data-4: #e5dcfb;  --data-5: #cdf0dc;
+
+  /* Shadows: floating surfaces only. A 1px ring plus a tight drop. */
+  --shadow-float: 0 0 0 1px rgba(13, 13, 13, 0.06), 0 1px 2px rgba(13, 13, 13, 0.04), 0 6px 16px -4px rgba(13, 13, 13, 0.10);
+  --shadow-dialog: 0 0 0 1px rgba(13, 13, 13, 0.06), 0 2px 4px rgba(13, 13, 13, 0.04), 0 20px 48px -12px rgba(13, 13, 13, 0.20);
+
+  /* Type, in rem so text follows the reader's text-size setting (1rem = 16px by default). */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;   --lh-xs: 1rem;
+  --text-sm: 0.8125rem;   --lh-sm: 1.25rem;
+  --text-base: 0.875rem; --lh-base: 1.25rem;
+  --text-md: 1rem;   --lh-md: 1.5rem;
+  --text-lg: 1.25rem;   --lh-lg: 1.75rem;
+  --text-xl: 1.5rem;   --lh-xl: 2rem;
+  --text-2xl: 2rem;  --lh-2xl: 2.5rem;
+  --text-3xl: 2.5rem;  --lh-3xl: 3rem;   /* marketing only from here up */
+  --text-4xl: 3.5rem;  --lh-4xl: 3.75rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --tracking-tight: -0.01em;    /* 16 to 20px */
+  --tracking-tighter: -0.02em;  /* 24px and up */
+
+  /* Spacing: 4px grid */
+  --space-1: 4px;  --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
+  --space-5: 20px; --space-6: 24px;  --space-8: 32px;  --space-10: 40px;
+  --space-12: 48px; --space-16: 64px; --space-20: 80px; --space-28: 112px;
+
+  /* Radius grows with the size of the thing. Controls: about a third of their height. */
+  --radius-xs: 4px;   /* checkbox */
+  --radius-sm: 6px;   /* tooltip, small highlight */
+  --radius-md: 8px;   /* 28px controls, tags with corners */
+  --radius-lg: 10px;  /* 32px controls */
+  --radius-xl: 12px;  /* 40px controls, menus, popovers */
+  --radius-2xl: 16px; /* 48px controls, cards */
+  --radius-3xl: 20px; /* 56px controls, dialogs, composer */
+  --radius-4xl: 24px; /* large panels, marketing cards */
+  --radius-full: 999px; /* badges, avatars, switches. Not buttons. */
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 100ms;
+  --dur: 150ms;
+  --dur-slow: 200ms;
+
+  /* Layout */
+  --tabbar-h: calc(min(3.25rem, 64px) + 1px); /* the tab bar and its hairline */
+  --bottom-bar-h: env(safe-area-inset-bottom); /* what covers the bottom edge: the safe area, plus the tab bar when it is at the bottom */
+}
+
+/* Dark: surfaces get lighter as they rise; shadows barely show, so rings do the separating. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111111; --bg-subtle: #161616; --bg-soft: #1f1f1f; --bg-soft-hover: #292929; --bg-raised: #1c1c1c; --bg-selected: #2e2e2e;
+    --ink: #f2f2f2; --ink-hover: #d9d9d9; --ink-active: #c4c4c4; --on-ink: #0d0d0d;
+    --text: #f2f2f2; --text-2: #a3a3a3; --text-3: #8a8a8a; --text-placeholder: #6b6b6b; --on-ink-2: #444444;
+    --border: rgba(255, 255, 255, 0.09); --border-strong: rgba(255, 255, 255, 0.18); --border-control: rgba(255, 255, 255, 0.4);
+    --ring: rgba(255, 255, 255, 0.16); --focus: #f2f2f2;
+    --success: #4ade80; --success-soft: rgba(74, 222, 128, 0.12);
+    --warning: #fbbf24; --warning-soft: rgba(251, 191, 36, 0.12);
+    --danger: #f87171;  --danger-soft: rgba(248, 113, 113, 0.12); --on-danger: #0d0d0d;
+    --info: #7aa7ff;    --info-soft: rgba(122, 167, 255, 0.12);
+    --data-neutral: #333333;
+    --data-1: #24365c; --data-2: #57391a; --data-3: #552a48; --data-4: #3a2f63; --data-5: #1f4a35;
+    --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 8px 20px -4px rgba(0, 0, 0, 0.5);
+    --shadow-dialog: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111111; --bg-subtle: #161616; --bg-soft: #1f1f1f; --bg-soft-hover: #292929; --bg-raised: #1c1c1c; --bg-selected: #2e2e2e;
+  --ink: #f2f2f2; --ink-hover: #d9d9d9; --ink-active: #c4c4c4; --on-ink: #0d0d0d;
+  --text: #f2f2f2; --text-2: #a3a3a3; --text-3: #8a8a8a; --text-placeholder: #6b6b6b; --on-ink-2: #444444;
+  --border: rgba(255, 255, 255, 0.09); --border-strong: rgba(255, 255, 255, 0.18); --border-control: rgba(255, 255, 255, 0.4);
+  --ring: rgba(255, 255, 255, 0.16); --focus: #f2f2f2;
+  --success: #4ade80; --success-soft: rgba(74, 222, 128, 0.12);
+  --warning: #fbbf24; --warning-soft: rgba(251, 191, 36, 0.12);
+  --danger: #f87171;  --danger-soft: rgba(248, 113, 113, 0.12); --on-danger: #0d0d0d;
+  --info: #7aa7ff;    --info-soft: rgba(122, 167, 255, 0.12);
+  --data-neutral: #333333;
+  --data-1: #24365c; --data-2: #57391a; --data-3: #552a48; --data-4: #3a2f63; --data-5: #1f4a35;
+  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 8px 20px -4px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Increase Contrast (the macOS and iOS setting, prefers-contrast: more): stronger lines and greys in
+   both themes. :is() lifts the selector to (0,2,0) so it beats the theme blocks above. */
+@media (prefers-contrast: more) {
+  :root:is([data-theme], :not([data-theme])) {
+    --text-3: var(--text-2);
+    --text-placeholder: color-mix(in srgb, var(--text) 60%, var(--bg));
+    --border: color-mix(in srgb, var(--ink) 24%, transparent);
+    --border-strong: var(--border-control);
+    --bg-soft: color-mix(in srgb, var(--ink) 10%, var(--bg));
+    --bg-soft-hover: color-mix(in srgb, var(--ink) 16%, var(--bg));
+    --border-control: color-mix(in srgb, var(--ink) 60%, var(--bg)); /* stays above 3:1 on the darker soft fills */
+    --shadow-float: 0 0 0 1px var(--border-control), 0 6px 16px -4px rgba(0, 0, 0, 0.2);
+    --shadow-dialog: 0 0 0 1px var(--border-control), 0 20px 48px -12px rgba(0, 0, 0, 0.3);
+  }
+  .bar, .span { box-shadow: inset 0 0 0 1px var(--border-control); } /* pale chart marks get an edge */
+  .timeline .span { box-shadow: inset 0 0 0 1px var(--border-control), 0 0 0 1px var(--bg-subtle); }
+  .switch:not(:checked)::after { background: var(--bg); } /* the darker track would swallow a white knob in dark */
+  .nav-item[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--border-control); }
+}
+
+/* Increase Contrast, light theme only: status text one step darker (5.3:1 or more on every soft fill). */
+@media (prefers-contrast: more) and (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --success: #166534; --warning: #92400e; --danger: #b42318; --info: #1d4ed8; } }
+@media (prefers-contrast: more) { :root[data-theme="light"] { --success: #166534; --warning: #92400e; --danger: #b42318; --info: #1d4ed8; } }
+
+/* iOS: rem starts from the Dynamic Type body size, so the system text-size setting reaches the page.
+   -webkit-touch-callout limits it to iOS; macOS Safari would shrink the base to 13px. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html { font: -apple-system-body; }
+  /* Body and controls at the iOS default of 17pt (1rem here), not 14.9. */
+  :root { --text-xs: max(0.75rem, 11px); --text-sm: 0.875rem; --text-base: 1rem; --lh-base: 1.375rem; --text-md: 1.125rem; --lh-md: 1.625rem; } /* 11pt is Apple's minimum */
+}
+
+/* ---------- Base ---------- */
+/* Every :hover rule sits in @media (hover: hover): on a touch screen a tapped control would keep its hover fill. */
+
+/* In a native shell or Home Screen app the page scrolls under the status bar: keep a band of page colour there. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 11; height: env(safe-area-inset-top); background: var(--bg); }
+html { scroll-padding-block: calc(var(--tabbar-h) + env(safe-area-inset-top)) calc(var(--tabbar-h) + env(safe-area-inset-bottom)); } /* focus and anchors never land under a fixed tab bar */
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--weight-regular) var(--text-base)/var(--lh-base) var(--font-sans);
+  overflow-wrap: break-word; /* a long word at a large text size breaks instead of widening the page */
+  container-type: inline-size; /* breakpoints are container queries in rem: unlike media queries, they follow iOS Dynamic Type */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4 { margin: 0; font-weight: var(--weight-medium); text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+@media (hover: hover) { a:hover { text-decoration-color: currentColor; } }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.t-title   { font-size: var(--text-xl);  line-height: var(--lh-xl);  font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tighter); }
+.t-heading { font-size: var(--text-md);  line-height: var(--lh-md);  font-weight: var(--weight-medium);   letter-spacing: var(--tracking-tight); }
+.t-body    { font-size: var(--text-base); line-height: var(--lh-base); }
+.t-small   { font-size: var(--text-sm);  line-height: var(--lh-sm);  color: var(--text-2); }
+.t-meta    { font-size: var(--text-xs);  line-height: var(--lh-xs);  color: var(--text-3); }
+
+/* ---------- Button ----------
+   Fixed minimum height in rem (so it grows with text), labels that wrap rather than clip, a 1px border on every variant (transparent unless outlined)
+   so variants never differ in size. Radius is about a third of the height: rounded, not a pill. */
+
+.btn {
+  --h: 2rem; --px: 12px; --r: var(--radius-lg);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--h); min-width: var(--h); padding: 4px var(--px);
+  border: 1px solid transparent; border-radius: var(--r);
+  background: var(--ink); color: var(--on-ink);
+  font: var(--weight-medium) var(--text-base)/1.25 var(--font-sans);
+  text-align: center; cursor: pointer; user-select: none; text-decoration: none;
+  /* Hover appears at once and fades out: instant response, calm release. */
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+}
+@media (hover: hover) { .btn:not([disabled], [aria-disabled="true"]):hover { background: var(--ink-hover); transition-duration: 0s, 0s, var(--dur-fast); } }
+.btn:active { background: var(--ink-active); transform: scale(0.98); }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn svg { width: 1rem; height: 1rem; flex: none; }
+
+.btn-xs { --h: 1.75rem; --px: 10px; --r: var(--radius-md); gap: 4px; font-size: var(--text-sm); }
+.btn-md { --h: 2.5rem; --px: 16px; --r: var(--radius-xl); }
+.btn-lg { --h: 3rem; --px: 20px; --r: var(--radius-2xl); font-size: var(--text-md); }
+.btn-xl { --h: 3.5rem; --px: 28px; --r: var(--radius-3xl); gap: 12px; font-size: var(--text-lg); }
+.btn-icon { width: var(--h); padding: 0; }
+.btn-block { display: flex; width: 100%; }
+
+.btn-secondary { background: var(--bg-raised); color: var(--text); border-color: var(--border-strong); }
+@media (hover: hover) { .btn-secondary:not([disabled], [aria-disabled="true"]):hover { background: var(--bg-soft); border-color: var(--border-control); } } /* the edge darkens too: the fill alone is 1.03:1 in dark */
+.btn-secondary:active { background: var(--bg-soft-hover); }
+.btn-soft { background: var(--bg-soft); color: var(--text); }
+@media (hover: hover) { .btn-soft:not([disabled], [aria-disabled="true"]):hover { background: var(--bg-soft-hover); } }
+.btn-soft:active { background: var(--bg-soft-hover); }
+.btn-ghost { background: transparent; color: var(--text-2); }
+@media (hover: hover) { .btn-ghost:not([disabled], [aria-disabled="true"]):hover { background: var(--bg-soft); color: var(--text); } }
+.btn-ghost:active { background: var(--bg-soft-hover); }
+.btn-danger { background: var(--bg-raised); color: var(--danger); border-color: var(--border-strong); }
+@media (hover: hover) { .btn-danger:not([disabled], [aria-disabled="true"]):hover { background: var(--danger-soft); } }
+.btn-danger:active { background: var(--danger-soft); }
+.btn-danger-solid { background: var(--danger); color: var(--on-danger); } /* only as the confirm button of a destructive dialog */
+@media (hover: hover) { .btn-danger-solid:not([disabled], [aria-disabled="true"]):hover { background: var(--danger); filter: brightness(0.92); } }
+.btn-danger-solid:active { background: var(--danger); filter: brightness(0.92); }
+
+/* ---------- Field ---------- */
+
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.label { font-size: var(--text-sm); line-height: var(--lh-sm); font-weight: var(--weight-medium); }
+.hint { font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--text-2); overflow-wrap: anywhere; } /* an address in an error must not widen the form */
+.hint.error { color: var(--danger); }
+/* .select styles a button that opens a .menu picker, not a native <select>: the browser draws that list. */
+.input, .select, .textarea {
+  width: 100%; min-height: 2.5rem; padding: 0 12px;
+  border: 1px solid var(--border-control); border-radius: var(--radius-xl); /* an empty field's edge reads at 3:1 */
+  background: var(--bg-raised); color: var(--text);
+  font: var(--weight-regular) var(--text-base)/var(--lh-base) var(--font-sans);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.select { appearance: none; position: relative; padding: 6px calc(1rem + 18px) 6px 12px; text-align: left; cursor: pointer; overflow-wrap: anywhere; } /* wraps rather than truncates */
+.select::after { content: ""; position: absolute; top: 50%; right: 10px; width: 1rem; height: 1rem; translate: 0 -50%; background: var(--text-3);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.textarea { height: auto; min-height: 6rem; padding: 10px 12px; resize: vertical; }
+.input-sm { min-height: 2rem; border-radius: var(--radius-lg); }
+.input-lg { min-height: 3rem; padding: 0 16px; border-radius: var(--radius-2xl); font-size: var(--text-md); }
+.input::placeholder, .textarea::placeholder, .composer textarea::placeholder { color: var(--text-placeholder); }
+@media (hover: hover) { :is(.input, .select, .textarea):not([disabled]):hover { border-color: var(--text-3); transition-duration: 0s, var(--dur); } } /* appears at once */
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--ring); }
+:is(.input, .textarea, .select)[aria-invalid="true"] { border-color: var(--danger); }
+/* Focused and invalid: the border stays red, so the ink focus ring shows outside it (the soft halo alone is 1.13:1). */
+:is(.input, .textarea, .select)[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--danger-soft); outline: 2px solid var(--focus); outline-offset: 2px; }
+:is(.input, .textarea, .select)[disabled] { background: var(--bg-soft); color: var(--text-placeholder); cursor: not-allowed; }
+
+.checkbox { appearance: none; width: 1rem; height: 1rem; margin: 0; flex: none; border: 1px solid var(--border-control); border-radius: var(--radius-xs); background: var(--bg-raised); cursor: pointer; }
+.checkbox:checked { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E") center/100%; border-color: var(--ink); }
+.checkbox:indeterminate { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.5 8h7'/%3E%3C/svg%3E") center/100%; border-color: var(--ink); }
+.checkbox:disabled, .switch:disabled { opacity: 0.45; cursor: not-allowed; }
+.switch { appearance: none; width: 2rem; height: 1.25rem; margin: 0; flex: none; border-radius: var(--radius-full); background: var(--border-control); position: relative; cursor: pointer; transition: background-color var(--dur) var(--ease); }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.25rem - 4px); height: calc(1.25rem - 4px); border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform var(--dur) var(--ease); }
+.switch:checked { background: var(--ink); }
+.switch:checked::after { transform: translateX(0.75rem); }
+/* The label is the hit area of a checkbox or switch: at least 24 high with a pointer, 44 on touch. */
+:where(label):has(> .checkbox, > .switch) { display: flex; align-items: center; gap: 8px; min-height: 1.5rem; } /* :where keeps it below .row */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .checkbox:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230d0d0d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E"); } :root:not([data-theme="light"]) .switch:checked::after { background: #0d0d0d; } :root:not([data-theme="light"]) .checkbox:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230d0d0d' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.5 8h7'/%3E%3C/svg%3E"); } }
+:root[data-theme="dark"] .checkbox:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230d0d0d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] .switch:checked::after { background: #0d0d0d; }
+:root[data-theme="dark"] .checkbox:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230d0d0d' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.5 8h7'/%3E%3C/svg%3E"); }
+
+/* ---------- Surfaces ---------- */
+
+/* Static surfaces get a hairline border and no shadow. */
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: var(--space-5); }
+.card-lg { border-radius: var(--radius-4xl); padding: var(--space-8); }
+.divider { height: 1px; border: 0; background: var(--border); margin: 0; }
+
+/* Floating surfaces get the shadow and no border. */
+.menu { min-width: min(12.5rem, calc(100vw - 32px)); padding: 4px; background: var(--bg-raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); }
+.menu-item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; overflow-wrap: anywhere; width: 100%; min-height: 2rem; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+@media (hover: hover) { .menu-item:hover { background: var(--bg-soft); } }
+/* Moving the pointer moves the active row (set data-active on pointermove), so there is one highlight, as in macOS. */
+@media (hover: hover) { .menu:has([data-active]) .menu-item:hover:not([data-active]) { background: none; } }
+.menu-item-danger { color: var(--danger); } /* destructive items: last, after a .menu-sep */
+/* Unavailable: stays in place, dimmed, and doesn't answer the pointer. */
+.menu-item:is([disabled], [aria-disabled="true"]) { color: var(--text-placeholder); cursor: default; }
+@media (hover: hover) { .menu-item:is([disabled], [aria-disabled="true"]):hover { background: none; } }
+.menu-item .kbd { margin-left: auto; }
+/* Picker: a menu of choices. The current one is aria-checked and shows the tick. */
+.menu-item svg { width: 1rem; height: 1rem; flex: none; }
+.menu-item .tick { margin-left: auto; width: 1rem; height: 1rem; flex: none; visibility: hidden; }
+.menu-item[aria-checked="true"] .tick { visibility: visible; }
+.menu-sep { height: 1px; margin: 4px -4px; background: var(--border); }
+.dialog { width: min(30rem, calc(100vw - 32px)); padding: var(--space-6); border: 0; color: var(--text); background: var(--bg-raised); border-radius: var(--radius-3xl); box-shadow: var(--shadow-dialog); }
+.dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: var(--space-6); }
+/* Phones: the pair stacks full width, primary on top. */
+@container (max-width: 47rem) { .dialog-actions { flex-direction: column-reverse; } .dialog-actions .btn { width: 100%; } }
+/* Command menu: one search box over the page (Cmd/Ctrl K), results grouped under small headings, the active row filled with ink like a menu's.
+   The caret stays in the box (role=combobox + aria-activedescendant); arrows move the active option, Enter opens it. */
+.command { width: min(40rem, calc(100vw - 32px)); max-height: min(70vh, 30rem); margin: 13vh auto auto; padding: 0; border: 0; overflow: hidden; background: var(--bg-raised); color: var(--text); border-radius: var(--radius-xl); box-shadow: var(--shadow-dialog); }
+.command[open] { display: flex; flex-direction: column; }
+.command::backdrop { background: rgba(0, 0, 0, 0.2); } /* lighter than a dialog's: the page stays readable behind a quick search */
+.command-input { display: flex; align-items: center; gap: 12px; min-height: 3rem; padding: 0 16px; border-bottom: 1px solid var(--border); flex: none; }
+.command-input svg { width: 1rem; height: 1rem; flex: none; color: var(--text-3); }
+.command-cancel { display: none; } /* shown on touch, where there is no Esc */
+.command-input input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--text); font: var(--text-md)/var(--lh-md) var(--font-sans); }
+.command-input input::placeholder { color: var(--text-placeholder); }
+.command-input input::-webkit-search-cancel-button { display: none; }
+.command-list { overflow-y: auto; padding: 4px 8px 8px; }
+.command-group { min-height: 2rem; display: flex; align-items: flex-end; padding: 0 8px 6px; color: var(--text-3); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+.command-item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; width: 100%; min-height: 2.5rem; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) { .command-item:hover { background: var(--bg-soft); } }
+@media (hover: hover) { .command-list:has([aria-selected="true"]) .command-item:hover:not([aria-selected="true"]) { background: none; } }
+.command-id { flex: 0 1 auto; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.command-item > svg { width: 1rem; height: 1rem; flex: none; color: var(--text-3); }
+.command-label { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; } /* wraps rather than truncates; at very large text the row wraps under the ID */
+.command-meta { flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: auto; overflow-wrap: anywhere; text-align: right; color: var(--text-3); font-size: var(--text-sm); }
+.command-note { padding: 12px 8px; color: var(--text-3); font-size: var(--text-sm); }
+.command-foot { display: flex; gap: 16px; min-height: 2.25rem; align-items: center; padding: 0 16px; border-top: 1px solid var(--border); color: var(--text-3); font-size: var(--text-xs); flex: none; }
+.command-foot > span { display: inline-flex; align-items: center; gap: 4px; }
+@container (max-width: 40rem) { .command { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-radius: 0; } .command .command-item { min-height: max(48px, 1lh + 12px); } .command-foot { display: none; } }
+.tooltip { padding: 4px 8px; border-radius: var(--radius-sm); background: var(--ink); color: var(--on-ink); font-size: var(--text-xs); line-height: var(--lh-xs); }
+.toast { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: 100%; overflow-wrap: anywhere; padding: 10px 12px; background: var(--bg-raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-float); }
+.toast > .btn { flex: none; margin-left: auto; overflow-wrap: normal; } /* Undo never breaks inside the word; it wraps under a long message */
+
+/* The keyboard-active row of a menu or command menu is ink, the way macOS fills it with the accent:
+   a pale fill is 1.1:1 on white and 1.03:1 in dark, and the caret in a command menu never moves. */
+.menu-item[data-active], .command-item[aria-selected="true"] { background: var(--ink); color: var(--on-ink); }
+.menu-item[data-active] .kbd { background: none; border-color: currentColor; color: var(--on-ink-2); }
+.command-item[aria-selected="true"] :is(.command-id, .command-meta), .command-item[aria-selected="true"] > svg { color: var(--on-ink-2); }
+.menu-item-danger[data-active] { background: var(--danger); color: var(--on-danger); }
+.menu-item-danger[data-active] .kbd { color: var(--on-danger); }
+/* Arrows and the pointer skip unavailable items; if one is ever active, it still looks unavailable. */
+.menu-item:is([disabled], [aria-disabled="true"])[data-active] { background: none; color: var(--text-placeholder); }
+.menu-item:is([disabled], [aria-disabled="true"]) .kbd { color: var(--text-placeholder); }
+
+/* ---------- Small parts ---------- */
+
+.badge { display: inline-flex; align-items: center; gap: 6px; min-height: 1.375rem; padding: 0 8px; border-radius: var(--radius-full); background: var(--bg-soft); color: var(--text-2); font-size: var(--text-xs); font-weight: var(--weight-medium); white-space: nowrap; }
+.badge::before { content: none; }
+.badge-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge-success { background: var(--success-soft); color: var(--success); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
+.badge-danger  { background: var(--danger-soft);  color: var(--danger); }
+.badge-info    { background: var(--info-soft);    color: var(--info); }
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; min-height: 1.25rem; padding: 0 4px; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--bg-subtle); color: var(--text-3); font: var(--weight-medium) var(--text-xs)/1 var(--font-sans); }
+.avatar { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; background: var(--bg-soft-hover); color: var(--text-2); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+
+.tabs { display: flex; gap: 12px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; } /* too many for the width: scroll, never overlap */
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; position: relative; min-width: 1.5rem; min-height: 2.5rem; padding: 0 4px; border: 0; background: none; color: var(--text-2); font: var(--weight-medium) var(--text-base)/1 var(--font-sans); cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
+.tab::before { content: ""; position: absolute; inset: 0 -6px; } /* the gap between tabs is clickable too; labels sit 20 apart */
+.tab:first-child::before { left: 0; } .tab:last-child::before { right: 0; }
+.tab:focus-visible, .tabbar-item:focus-visible { outline-offset: -2px; } /* .tabs scrolls and the tab bar meets the screen edge: an outline outside would be cut */
+@media (hover: hover) { .tab:hover { color: var(--text); } }
+@media (hover: hover) { .segmented button:not([aria-pressed="true"]):hover { background: var(--bg-soft-hover); color: var(--text); } }
+@media (hover: hover) { .tabbar-item:hover { color: var(--text); } }
+.tab[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--ink); }
+.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 2px; gap: 2px; border-radius: var(--radius-lg); background: var(--bg-soft); }
+.segmented button { min-height: 1.75rem; padding: 0 12px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font: var(--weight-medium) var(--text-sm)/1 var(--font-sans); cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--bg-selected); color: var(--text); box-shadow: 0 0 0 1px var(--border-control), 0 1px 2px rgba(13, 13, 13, 0.06); } /* ring 3.3:1: the choice must be seen */
+
+/* ---------- App shell ---------- */
+
+.shell { display: grid; grid-template-columns: min(15.5rem, 30%) minmax(0, 1fr); min-height: 100vh; } /* large text can't squeeze the content out */
+.sidebar { position: sticky; top: 0; align-self: start; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-3) max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left)); background: var(--bg-subtle); border-right: 1px solid var(--border); }
+.nav-label { padding: 12px 8px 4px; font-size: var(--text-xs); color: var(--text-3); }
+.nav-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 2rem; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font-family: inherit; text-align: left; font-size: var(--text-base); text-decoration: none; cursor: pointer; transition: background-color var(--dur) var(--ease); }
+@media (hover: hover) { .nav-item:hover { background: var(--bg-soft); transition-duration: 0s; } } /* only the current row turns --text */
+.nav-item[aria-current="page"] { background: var(--bg-soft-hover); color: var(--text); font-weight: var(--weight-medium); }
+.nav-item svg { width: 1rem; height: 1rem; flex: none; }
+.nav-search { margin: 4px 0 8px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); } /* the Search row at the top of the sidebar; its hover still applies */
+.nav-item .count { margin-left: auto; font-size: var(--text-xs); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.nav-item[aria-current="page"] .count { color: var(--text-2); } /* --text-3 on this fill is 4.3:1 */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 3.5rem; padding: max(var(--space-2), env(safe-area-inset-top)) max(var(--space-6), env(safe-area-inset-right)) var(--space-2) var(--space-6); border-bottom: 1px solid var(--border); }
+.topbar h1 { font-size: var(--text-md); line-height: var(--lh-md); letter-spacing: var(--tracking-tight); margin-right: auto; }
+.content { padding: var(--space-6); padding-right: max(var(--space-6), env(safe-area-inset-right)); } /* landscape iPhones: clear the notch */
+.narrow-only { display: none; } /* shown only when the sidebar is gone: search and workspace move to the top bar */
+/* Phone navigation: below 47rem the sidebar becomes three to five destinations at the bottom. */
+.tabbar { position: fixed; inset: auto 0 0; z-index: 10; display: none; padding: 0 max(var(--space-2), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--space-2), env(safe-area-inset-left)); background: var(--bg); border-top: 1px solid var(--border); }
+.tabbar-item { flex: 1; display: grid; line-height: 1.25; justify-items: center; align-content: center; gap: 2px; min-height: min(3.25rem, 64px); color: var(--text-2); font-size: min(var(--text-xs), 15px, 3.75vw); font-weight: var(--weight-medium); text-decoration: none; }
+.tabbar-item svg { width: min(1.5rem, 28px); height: min(1.5rem, 28px); } /* tab titles grow only a little with text size, as on iOS */
+.tabbar-item[aria-current="page"] { color: var(--text); box-shadow: inset 0 2px 0 var(--ink); } /* a mark, not only a colour */
+/* Below 47rem (752px at 16px, 799 at iOS's 17px, so portrait iPads 810 wide or more keep their sidebar; larger text, in the
+   browser or iOS Dynamic Type, collapses it sooner): one column, the tab bar instead of the sidebar. */
+@container (max-width: 47rem) {
+  body > * { --bottom-bar-h: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); } /* a fixed toast or composer sits var(--bottom-bar-h) up */
+  .shell { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--bottom-bar-h); }
+  .sidebar { display: none; }
+  .tabbar { display: flex; }
+  .narrow-only { display: inline-flex; }
+  .wide-only { display: none; }
+  .topbar, .content { padding-left: max(var(--space-4), env(safe-area-inset-left)); padding-right: max(var(--space-4), env(safe-area-inset-right)); } /* 16 on phones */
+}
+/* A phone on its side is still a phone: with viewport-fit=cover it is 844 to 932 wide, past 47rem, so the same rules
+   apply to any short touch screen. */
+@media (pointer: coarse) and (max-height: 500px) {
+  .dialog-actions { flex-direction: column-reverse; } .dialog-actions .btn { width: 100%; }
+  .command { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-radius: 0; } .command .command-item { min-height: max(48px, 1lh + 12px); } .command-foot { display: none; }
+  .menu-item .kbd, .nav-item .kbd { display: none; }
+  body > * { --bottom-bar-h: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); } /* a fixed toast or composer sits var(--bottom-bar-h) up */
+  .shell { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--bottom-bar-h); }
+  .sidebar { display: none; }
+  .tabbar { display: flex; }
+  .narrow-only { display: inline-flex; }
+  .wide-only { display: none; }
+  .topbar, .content { padding-left: max(var(--space-4), env(safe-area-inset-left)); padding-right: max(var(--space-4), env(safe-area-inset-right)); } /* 16 on phones */
+}
+/* With a mouse or trackpad (a narrow desktop window) the bar sits at the top: a window's bottom edge can be off screen.
+   So it does on a touch screen too big for a phone (an iPad, either way up), as iPadOS puts its tab bar at the top. */
+@media (pointer: fine), (pointer: coarse) and (min-width: 700px) and (min-height: 700px) {
+  @container (max-width: 47rem) {
+    .tabbar { top: 0; bottom: auto; padding-top: env(safe-area-inset-top); padding-bottom: 0; border-top: 0; border-bottom: 1px solid var(--border); } /* below the status bar */
+    .tabbar-item[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--ink); }
+    .tabbar-item { grid-auto-flow: column; justify-content: center; gap: 8px; } /* regular width: icon beside its label, as iPadOS does */
+    @media (max-width: 539px) { .tabbar-item { grid-auto-flow: row; gap: 2px; } } /* too narrow for that: icon over label again */
+    body > * { --bottom-bar-h: env(safe-area-inset-bottom); }
+    .shell { padding-top: calc(var(--tabbar-h) + env(safe-area-inset-top)); }
+    .topbar { padding-top: var(--space-2); } /* the bar above it already cleared the status bar */
+  }
+}
+
+/* ---------- Data ---------- */
+
+.table { width: 100%; border-collapse: collapse; }
+.table th { height: 2.25rem; padding: 0 12px; text-align: left; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.table td { height: 2.75rem; padding: 0 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.table tr:last-child td { border-bottom: 0; }
+@media (hover: hover) { .table tbody tr:hover td { background: var(--bg-subtle); } }
+.table .num, .table th.num { text-align: right; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 2.75rem; padding: 0 12px; border-bottom: 1px solid var(--border); }
+@media (hover: hover) { .row:hover { background: var(--bg-subtle); } }
+.stat-label { font-size: min(var(--text-sm), 8vw); color: var(--text-2); } /* stays smaller than its value, which caps at 11vw */
+.stat-value { margin-top: 4px; font-size: min(var(--text-xl), 11vw); line-height: var(--lh-xl); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-tighter); font-variant-numeric: tabular-nums; }
+.empty { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; padding: var(--space-16) var(--space-6); text-align: center; }
+.empty > * { max-width: 100%; } /* centred items stay inside, so a long word breaks */
+.empty p { max-width: min(44ch, 100%); color: var(--text-2); }
+
+/* ---------- Charts ---------- */
+
+.bar-list { display: grid; grid-template-columns: minmax(0, max-content) minmax(min(4rem, 20%), 1fr) minmax(0, max-content); align-items: center; gap: 8px 12px; }
+.bar-list .num { text-align: right; font-variant-numeric: tabular-nums; }
+.bar, .span, .swatch { background: var(--data-neutral); } /* neutral unless a .data-N class is added */
+.bar { height: 24px; min-width: 2px; border-radius: var(--radius-sm); } /* width: share of the largest value, set inline */
+/* .timeline-wrap holds the track and its axis: below 24rem (more on large text) it scrolls sideways instead of crushing labels. */
+.timeline-wrap { overflow-x: auto; }
+.timeline-wrap > * { min-width: 24rem; }
+.timeline { position: relative; height: 2.5rem; border-radius: var(--radius-md); background: var(--bg-subtle); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.timeline .span { position: absolute; top: 4px; bottom: 4px; padding: 0 6px; border-radius: var(--radius-xs); color: var(--text); font-size: var(--text-xs); line-height: 2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 0 0 1px var(--bg-subtle); } /* left and width in %, set inline */
+.timeline .now { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); }
+.timeline-axis { display: flex; justify-content: space-between; gap: var(--space-2); margin-top: 4px; color: var(--text-3); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.swatch { display: inline-block; width: 0.5rem; height: 0.5rem; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px var(--border-strong); } /* ring: the tints are too pale at this size */
+.data-1 { background: var(--data-1); } .data-2 { background: var(--data-2); } .data-3 { background: var(--data-3); }
+.data-4 { background: var(--data-4); } .data-5 { background: var(--data-5); } .data-ink { background: var(--ink); color: var(--on-ink); }
+
+/* Narrow or large text: each bar-list row becomes the name on its own line, then the bar and its value. */
+@container (max-width: 40rem) {
+  .bar-list { grid-template-columns: minmax(0, 1fr) max-content; row-gap: 4px; }
+  .bar-list > :nth-child(3n+1) { grid-column: 1 / -1; }
+  .bar-list > :nth-child(3n+1):not(:first-child) { margin-top: 8px; }
+}
+@container (max-width: 19rem) { .bar-list > * { grid-column: 1 / -1; } .bar-list .num { text-align: left; } } /* the very largest text: name, bar, value, one per line */
+
+/* ---------- Conversation ---------- */
+
+.thread { width: min(48rem, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+.msg-user { justify-self: end; max-width: 70%; padding: 10px 16px; border-radius: var(--radius-3xl); background: var(--bg-soft); }
+.msg-assistant { max-width: 37.5rem; font-size: var(--text-md); line-height: 1.625rem; } /* no bubble: the answer is the page; under about 75 characters a line */
+.composer { display: flex; align-items: flex-end; gap: 8px; width: min(48rem, 100%); margin: 0 auto; padding: 10px; background: var(--bg-raised); border: 1px solid var(--border-control); border-radius: var(--radius-3xl); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.composer:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px var(--ring); }
+.composer textarea { flex: 1; min-height: 2rem; padding: 6px 4px; border: 0; outline: 0; resize: none; background: none; color: var(--text); font: var(--weight-regular) var(--text-md)/1.25rem var(--font-sans); }
+.composer .btn { border-radius: 50%; } /* the send button is the one round button */
+
+/* Native shells (Tauri, Electron): set data-shell="native" on <html>. Controls take the arrow, as in every Mac
+   app; the pointing hand is for links that open a page. */
+:root[data-shell="native"] :is(.btn, .menu-item, .command-item, .tab, .nav-item, .segmented button, .select, .checkbox, .switch, .tabbar-item) { cursor: default; }
+
+/* ---------- Touch ----------
+   Every target at least 44 high, Apple's default; a checkbox or switch takes its hit area from its label. */
+
+@media (pointer: coarse) {
+  /* 44, or one line of text plus 12 when the text is larger: controls grow with their label, not with rem. */
+  .btn:not(.btn-lg, .btn-xl) { --h: max(44px, 1.25em + 12px); --r: var(--radius-xl); }
+  .input:not(.input-lg), .select, .menu-item, .nav-item, .command-item, .tab, .segmented button, .composer textarea,
+  label:has(> .checkbox, > .switch) { min-height: max(44px, 1lh + 12px); }
+  .tab { min-width: 44px; }
+  .dialog-actions { gap: 12px; } /* about 12 between 44-high buttons, as Apple suggests */
+  /* Icon-only buttons hold no text, so like tab bar icons they grow only a little with text size. */
+  .btn.btn-icon:not(.btn-lg, .btn-xl) { --h: max(44px, min(1.25em + 12px, 56px)); }
+  .btn-icon > svg, .btn-icon > .avatar { width: min(1.5rem, 28px); height: min(1.5rem, 28px); font-size: min(var(--text-xs), 15px); }
+  .command-foot { display: none; } /* key hints mean nothing without a keyboard */
+  .command-cancel { display: inline-flex; flex: none; }
+  .input, .select, .textarea, .composer textarea, .command-input input { font-size: max(1rem, 16px); } /* stops iOS zooming on focus */
+}
+@media (pointer: coarse) and (max-width: 699px) {
+  .menu-item .kbd, .nav-item .kbd { display: none; } /* a phone has no keyboard shortcuts to show */
+}
+
+/* ---------- Forced colours ----------
+   Windows high contrast drops box-shadow and replaces colours, so every edge or state drawn with a
+   shadow or a fill gets an outline or a system colour. */
+
+@media (forced-colors: active) {
+  .menu, .dialog, .command, .toast, .tooltip { outline: 1px solid CanvasText; }
+  .input:focus, .select:focus, .textarea:focus, .composer:focus-within { outline: 2px solid Highlight; outline-offset: 1px; }
+  .menu-sep, .divider { forced-color-adjust: none; background: GrayText; }
+  .tab[aria-selected="true"] { text-decoration: underline 2px; text-underline-offset: 8px; }
+  .segmented button[aria-pressed="true"], .nav-item[aria-current="page"] { outline: 1px solid CanvasText; }
+  .menu-item[data-active], .command-item[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .menu-item[data-active] *, .command-item[aria-selected="true"] * { color: inherit; border-color: currentColor; }
+  .menu-item[data-active] .kbd, .command-item[aria-selected="true"] :is(.command-id, .command-meta), .command-item[aria-selected="true"] > svg { color: HighlightText; }
+  :is(.input, .textarea, .select)[aria-invalid="true"] { border-width: 2px; } /* the red is gone; the error text below still says what to fix */
+  .menu-item:is([disabled], [aria-disabled="true"]) { color: GrayText; }
+  .checkbox, .switch { forced-color-adjust: none; border: 1px solid ButtonText; background-color: ButtonFace; }
+  .checkbox:checked, .checkbox:indeterminate, .switch:checked { border-color: Highlight; background-color: Highlight; }
+  .select::after { forced-color-adjust: none; background: ButtonText; }
+  .tabbar-item[aria-current="page"] { text-decoration: underline 2px; text-underline-offset: 4px; }
+  .switch::after, .switch:not(:checked)::after { background: ButtonText; box-shadow: none; } /* the second beats the Increase Contrast knob rule */
+  .switch:checked::after { background: HighlightText !important; } /* beats the theme's knob colour, whatever the page theme */
+  /* The tick is drawn in HighlightText, not a fixed-colour image, so it shows on any system Highlight. */
+  .checkbox { position: relative; }
+  .checkbox:checked, .checkbox:indeterminate { background-image: none !important; }
+  .checkbox:checked::after, .checkbox:indeterminate::after { content: ""; position: absolute; inset: 0; background: HighlightText; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5'/%3E%3C/svg%3E") center / 100% no-repeat; }
+  .checkbox:indeterminate::after { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.5 8h7'/%3E%3C/svg%3E"); }
+  .bar, .span, .swatch, .timeline .now { forced-color-adjust: none; } /* chart marks keep their fills */
+  .bar, .span { outline: 1px solid CanvasText; outline-offset: -1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+/* ---------- Page ---------- */
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); max-width: 80rem; }
+.section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.section > h2 { font-size: var(--text-md); line-height: var(--lh-md); letter-spacing: var(--tracking-tight); }
+.period { color: var(--text-3); font-size: var(--text-sm); }
+.verdict { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); justify-items: start; }
+.verdict h2 { max-width: 40ch; }
+.verdict p { max-width: 70ch; color: var(--text-2); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-4); }
+.stat-note { margin-top: 4px; font-size: var(--text-sm); line-height: var(--lh-sm); color: var(--text-2); }
+.delta-up { color: var(--danger); font-weight: var(--weight-medium); }
+.stat-warn { margin-top: 8px; display: grid; gap: 6px; justify-items: start; }
+.facts { color: var(--text-2); font-size: var(--text-sm); }
+.card h3 { font-size: var(--text-md); line-height: var(--lh-md); letter-spacing: var(--tracking-tight); }
+.card .caption { margin-top: 4px; color: var(--text-2); font-size: var(--text-sm); max-width: 75ch; }
+.bar-list { margin-top: var(--space-4); }
+.card.flush { padding: 0; overflow-x: auto; }
+.card.flush > h3 { padding: var(--space-5) var(--space-5) var(--space-3); }
+.table td.wrap { white-space: normal; min-width: 16rem; padding-block: 12px; }
+.card.flush .table :is(th, td):first-child { padding-left: var(--space-5); }
+.card.flush .table :is(th, td):last-child { padding-right: var(--space-5); }
+.table td.t-small { color: var(--text-2); }
+
+/* Columns: one per hour, from a zero baseline, every column labelled with its value. */
+.cols-wrap { margin-top: var(--space-5); overflow-x: auto; }
+.cols-plot { position: relative; min-width: 40rem; padding-top: 2.25rem; }
+.cols { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 4px; align-items: end; height: 12rem; border-bottom: 1px solid var(--border-strong); }
+.col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
+.col b { font-weight: var(--weight-regular); font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.col i { display: block; width: 100%; height: calc(var(--v) / 700 * 10.5rem); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--data-neutral); }
+.col.now i { background: var(--ink); }
+.col.now b { color: var(--text); font-weight: var(--weight-medium); }
+.cols-axis { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 4px; margin-top: 4px; color: var(--text-3); font-size: var(--text-xs); line-height: var(--lh-xs); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.deploy { position: absolute; top: 0; bottom: calc(var(--lh-xs) + 4px); left: var(--x); width: 0; border-left: 1px dashed var(--text-2); }
+.deploy span { position: absolute; top: 0; right: 6px; white-space: nowrap; font-size: var(--text-xs); line-height: var(--lh-xs); color: var(--text-2); }
+.deploy span strong { color: var(--text); font-weight: var(--weight-medium); }
+@container (max-width: 70rem) { .cols-axis span:not(:nth-child(3n+1)) { visibility: hidden; } }
+
+/* Log: time, then what happened and who, oldest first. The time column is as wide as its longest label. */
+.log { display: grid; grid-template-columns: fit-content(8rem) minmax(0, 1fr); margin: var(--space-4) 0 0; }
+.log > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: var(--space-4); padding: 10px 0; border-top: 1px solid var(--border); }
+.log dt { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.log dd { margin: 0; }
+.log .who { color: var(--text-3); }
+.log .muted { color: var(--text-2); }
+
+/* Phones: each issue becomes a stacked row, title first, then its facts on one wrapping line. */
+@container (max-width: 40rem) {
+  .issues thead { display: none; }
+  .issues tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px var(--space-5); border-bottom: 1px solid var(--border); }
+  .issues tr:last-child { border-bottom: 0; }
+  .card.flush .issues tr td { display: block; height: auto; min-width: 0; padding: 0; border: 0; color: var(--text-2); font-size: var(--text-sm); }
+  .card.flush .issues tr td.wrap { flex: 1 0 100%; padding: 0; color: var(--text); font-size: var(--text-base); }
+  .issues td.num::after { content: " " attr(data-label); }
+  .issues td.t-small::before { content: attr(data-label) " "; }
+}
+@container (max-width: 47rem) { .page { gap: var(--space-8); } }
+@media (prefers-contrast: more) { .col i { box-shadow: inset 0 0 0 1px var(--border-control); } }
+@media (forced-colors: active) { .col i { forced-color-adjust: none; outline: 1px solid CanvasText; outline-offset: -1px; } .deploy { border-left-color: CanvasText; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <h1>Checkout service health</h1>
+    <span class="period">Last 24 hours, to 20:00 today</span>
+  </header>
+
+  <div class="content">
+    <div class="page">
+
+      <section class="section" aria-labelledby="now-title">
+        <div class="verdict">
+          <span class="badge badge-dot badge-danger">Degraded</span>
+          <h2 id="now-title" class="t-title">Checkout errors jumped at 14:00 and are still high</h2>
+          <p>600 to 700 errors an hour since 14:00, against 20 to 40 an hour before. The jump follows v2.41.0, deployed at 13:52 by ana; the new TypeError was first seen at 13:55.</p>
+        </div>
+        <div class="stats">
+          <div class="card">
+            <div class="stat-label">Error rate</div>
+            <div class="stat-value">0.42%</div>
+            <div class="stat-note"><span class="delta-up">Up</span> from 0.18% in the previous 24 hours</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">p95 latency</div>
+            <div class="stat-value">812 ms</div>
+            <div class="stat-note"><span class="delta-up">Up</span> from 640 ms in the previous 24 hours</div>
+            <div class="stat-warn">
+              <span class="badge badge-dot badge-warning">Incomplete</span>
+              <span class="stat-note">No p95 data from eu-west-1 for the last 2 hours (agent outage), so 18:00 to 20:00 leaves that region out.</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Apdex</div>
+            <div class="stat-value">0.91</div>
+          </div>
+        </div>
+        <p class="facts">Throughput 1,284 req/min. Crash-free sessions 99.62%.</p>
+      </section>
+
+      <section class="section" aria-labelledby="broke-title">
+        <h2 id="broke-title">What broke</h2>
+        <div class="card">
+          <h3>Errors by endpoint</h3>
+          <p class="caption">Two endpoints hold almost all errors: POST /checkout and POST /payments/capture.</p>
+          <div class="bar-list">
+            <span>POST /checkout</span><div><div class="bar data-ink" style="width:100%"></div></div><span class="num">3,412</span>
+            <span>POST /payments/capture</span><div><div class="bar" style="width:55.9%"></div></div><span class="num">1,906</span>
+            <span>GET /cart</span><div><div class="bar" style="width:6.2%"></div></div><span class="num">211</span>
+            <span>POST /coupons/apply</span><div><div class="bar" style="width:2.9%"></div></div><span class="num">98</span>
+            <span>GET /shipping/rates</span><div><div class="bar" style="width:0"></div></div><span class="num">0</span>
+          </div>
+        </div>
+        <div class="card flush" tabindex="0" role="region" aria-label="Top issues">
+          <h3>Top issues</h3>
+          <table class="table issues">
+            <thead><tr><th>Issue</th><th class="num">Events</th><th class="num">Users</th><th>First seen</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="wrap">TypeError: Cannot read properties of undefined (reading 'total')</td><td data-label="events" class="num">2,980</td><td data-label="users" class="num">1,204</td><td data-label="First seen" class="t-small">Today 13:55</td><td><span class="badge badge-info">New</span></td></tr>
+              <tr><td class="wrap">PaymentProviderTimeout: capture exceeded 10s</td><td data-label="events" class="num">1,640</td><td data-label="users" class="num">702</td><td data-label="First seen" class="t-small">3 days ago</td><td><span class="badge badge-warning">Regressed</span></td></tr>
+              <tr><td class="wrap">DeadlockDetected on orders_lock</td><td data-label="events" class="num">266</td><td data-label="users" class="num">88</td><td data-label="First seen" class="t-small">Today 14:02</td><td><span class="badge badge-info">New</span></td></tr>
+              <tr><td class="wrap">CouponNotFound</td><td data-label="events" class="num">98</td><td data-label="users" class="num">61</td><td data-label="First seen" class="t-small">2 weeks ago</td><td><span class="badge">Ongoing</span></td></tr>
+              <tr><td class="wrap">RedisConnectionReset</td><td data-label="events" class="num">41</td><td data-label="users" class="num">0</td><td data-label="First seen" class="t-small">1 month ago</td><td><span class="badge">Ongoing</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="since-title">
+        <h2 id="since-title">Since when</h2>
+        <div class="card">
+          <h3>Errors per hour</h3>
+          <p class="caption">Each column is one hour, labelled by its start. The highlighted column is the last full hour, 19:00 to 20:00; the hour that started at 20:00 is not shown yet.</p>
+          <div class="cols-wrap" tabindex="0" role="region" aria-label="Errors per hour, scrolls sideways on small screens">
+            <div class="cols-plot">
+              <div class="cols" id="cols" role="img"></div>
+              <div class="deploy" style="--x: calc((17 + 52 / 60) / 24 * 100%)" aria-hidden="true"><span><strong>v2.41.0</strong> 13:52 · ana</span></div>
+              <div class="cols-axis" id="axis" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>What happened, oldest first</h3>
+          <dl class="log">
+            <div><dt>Yesterday 17:10</dt><dd>Deployed v2.40.3 <span class="who">· tom</span> <span class="muted">(before this period)</span></dd></div>
+            <div><dt>Today 13:52</dt><dd>Deployed v2.41.0 <span class="who">· ana</span></dd></div>
+            <div><dt>13:55</dt><dd>New issue: TypeError: Cannot read properties of undefined (reading 'total')</dd></div>
+            <div><dt>14:00</dt><dd>Errors go from 20 to 40 an hour to 600 to 700 an hour</dd></div>
+            <div><dt>14:02</dt><dd>New issue: DeadlockDetected on orders_lock</dd></div>
+            <div><dt>18:00</dt><dd>eu-west-1 stops sending p95 data (agent outage)</dd></div>
+            <div><dt>20:00</dt><dd>Now. Errors are still at 600 to 700 an hour.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+<script>
+  // Hourly error counts, one per hour starting at 20:00 yesterday. Filler values within the brief's ranges.
+  const hours = [20,21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19];
+  const errors = [31,27,24,22,20,21,20,23,22,25,29,33,36,38,40,37,39,35,642,688,671,655,693,617];
+  console.assert(hours.length === 24 && errors.length === 24, 'need 24 hourly points');
+  const label = h => String(h).padStart(2, '0') + ':00';
+  const cols = document.getElementById('cols'), axis = document.getElementById('axis');
+  cols.innerHTML = errors.map((v, i) => `<div class="col${i === 23 ? ' now' : ''}"><b>${v}</b><i style="--v:${v}"></i></div>`).join('');
+  axis.innerHTML = hours.map(h => `<span>${label(h)}</span>`).join('');
+  // The present is at the right: on a narrow screen the scroll region opens there, on the jump and the deploy.
+  const wrap = cols.closest('.cols-wrap'); wrap.scrollLeft = wrap.scrollWidth;
+  cols.setAttribute('aria-label', 'Errors per hour: ' + hours.map((h, i) => `${label(h)} ${errors[i]}`).join(', ') + '. v2.41.0 deployed at 13:52.');
+</script>
+</body>
+</html>

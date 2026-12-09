@@ -1,15 +1,14 @@
 ---
 name: clear-ui
 description: >-
-  UX-first design for clean, black-and-white product UI in the spirit of Linear, ChatGPT, Mistral
-  and Alan. Works in two parts: first propose a few UX directions as wireframes in the chat and get
-  the user's choice, then build the UI with a fixed token system (ink on white, hairline borders,
-  one filled button per screen, colour only for status and chart categories). Use this whenever the user asks to design,
-  build, redesign, restyle or review any interface: a web app, dashboard, admin panel, landing page,
-  form, settings page, onboarding flow, chat interface, mobile screen, context menu or single component. Also use
-  it when they say "clean", "simple", "minimal", "like Linear", "black and white", "not AI slop",
-  "make this look better" or "the user gets lost", and when a frontend task has no stated visual
-  direction.
+  UX-first product UI design. Shows two or three structures as wireframes in the chat, lets the
+  user pick, then builds the UI in a clean black-and-white system (ink on white, hairline borders,
+  one filled button) or, in Sentry mode, with Sentry's real Scraps components. Use when the user
+  asks to design, build, redesign, restyle or review any interface (app, dashboard, landing page,
+  form, settings, chat, mobile screen, menu, component), or when a frontend task has no visual
+  direction. Trigger on "clean", "minimal", "like Linear", "black and white", "not AI slop", "make
+  this look better", "the user gets lost", "like Sentry", "Sentry style", "Scraps", "tactile
+  buttons", "3D buttons". Not for logos, pixel art, slides or video.
 ---
 
 # clear-ui
@@ -18,10 +17,11 @@ A way of designing interfaces where the user always knows where they are and wha
 nothing on screen is there for decoration. White page, near-black ink, hairline borders, one filled
 button per screen, colour only to report status or tell chart categories apart.
 
-The work has two parts, in this order:
+The work has two parts, in this order, with one choice between them:
 
 1. **UX:** decide the structure with the user, using wireframes shown in the chat.
-2. **UI:** apply the visual system to the structure they chose.
+2. **Pick the style:** the default black-and-white system, or Sentry mode.
+3. **UI:** apply the visual system to the structure they chose.
 
 The order matters because a clean look cannot rescue a confusing structure, and structure is cheap
 to change as a wireframe and expensive to change as styled code. Showing options also lets the user
@@ -29,7 +29,8 @@ react to something concrete instead of describing what they want in the abstract
 
 ## Part 1: UX
 
-Read `references/ux.md` before starting. In short:
+Read `references/ux.md` sections 1 to 7 before starting, plus the pattern in section 8 that fits
+the screen (the table under "Reference files" says which). In short:
 
 1. **Understand the job.** Who uses the screen, the one thing it is for, what they need to see
    first, the primary action, and the real content. Read existing code or screens first. Where
@@ -48,7 +49,8 @@ Read `references/ux.md` before starting. In short:
    When they do, restate the agreed structure in three to five lines.
 
 The directions should already follow the rules in `references/ux.md` section 6, which come from
-how the four reference products behave. The ones that shape structure most:
+how the reference products behave (Linear, ChatGPT, Mistral and Alan, with Sentry for dashboards
+and lists). The ones that shape structure most:
 
 - **The user can always tell where they are:** selected navigation, breadcrumb, title and URL agree.
 - **The main task comes first:** usable before any signup or choice, from one entry point.
@@ -66,6 +68,10 @@ how the four reference products behave. The ones that shape structure most:
   and the app draws it with its own components, one block per question, with facts the app read
   itself marked apart from facts the model reports. See "Generated panel" in `references/ux.md`
   section 8.
+- **Scope apart from filters:** what the whole page is about (project, environment, period) is one
+  control at the top that every number names; searches and filters on the items sit beside it.
+- **Dim or hide by what the user can do:** an action the user can unlock stays visible with the
+  reason; one that cannot apply here is hidden. The table is in `references/ux.md` section 6.
 
 Skip Part 1 only when the user asks to go straight to the UI, or when the task changes the look of
 an existing screen without changing its structure. Say that you are skipping it.
@@ -73,11 +79,39 @@ an existing screen without changing its structure. Say that you are skipping it.
 For right-click or row action menus, read [Context menus](references/context-menus.md). Decide
 what the menu acts on, how users open it, and which actions need a submenu before styling it.
 
+## Pick the style
+
+Once the user has chosen a structure, pick the look. Part 1 is the same for both.
+
+| Style | When | Build with |
+|---|---|---|
+| Default | Always, unless the user asked for Sentry | Part 2 below and `assets/tokens.css` |
+| Sentry mode | The user says "like Sentry", "Sentry style" or "Scraps", asks for tactile or 3D buttons, or the project already uses `@sentry/scraps` | Sentry's real Scraps components. Read `references/sentry/README.md` first |
+
+In Sentry mode:
+
+- Build with the real components from the npm packages `@sentry/scraps` and `@sentry/icons`,
+  installed by the user's project. Never redraw them in your own CSS, and never copy Sentry's
+  source, component code or icons into the project. Scraps is React; the README gives a bundler
+  setup and a single-file setup for a preview in the chat.
+- Scraps is under the FSL-1.1-Apache-2.0 licence: any use except a product that competes with
+  Sentry. If the product is an error or performance monitoring tool, tell the user.
+- Do not load `assets/tokens.css`. The colours, type, radii and depth come from Scraps, with the
+  small override in the README that fixes its contrast failures and its older greys.
+- Everything in Part 1 still holds, and so do these rules from `references/ui.md`: "Numbers"
+  (section 3), widgets reflowing by their own width (section 4), and Stat, Widget, Tabs and
+  Tooltip (section 9).
+- When the user asked only for tactile or 3D buttons, say that this skill does them through
+  Sentry's look, and offer the default instead.
+
+Name the style in the restated structure ("Style: Sentry mode").
+
 ## Part 2: UI
 
-Read `references/ui.md` before writing code. It holds every value: colour, type, spacing, radius,
-buttons, form controls, components, motion, dark mode, and the list of things that make a screen
-look generated. The rules that shape everything else:
+This is the default style. Read `references/ui.md` sections 1 and 14 before writing code, then the
+sections the table under "Reference files" names for the task. The file holds every value: colour,
+type, spacing, radius, buttons, form controls, components, motion, dark mode, and the list of
+things that make a screen look generated. The rules that shape everything else:
 
 - **Ink on white.** Text and the primary button are `#0d0d0d` on a `#ffffff` page. Hierarchy comes
   from three text greys, size and weight (400, 500, 600 only).
@@ -89,6 +123,10 @@ look generated. The rules that shape everything else:
 - **Charts are grey with one ink mark.** Five pale tints exist only to tell categories apart inside
   a chart, and a category keeps its tint in the rows below it. Every mark has its name and value in
   text.
+- **Numbers are written one way.** Three significant digits where space is short, exact values in a
+  headline stat that fits, elapsed times as "11m 20s", the unit always, a dash for missing (never 0), and a change coloured by whether it is good for the user.
+- **Every widget has four states.** Loading, error, empty and loaded, in one shared widget card that
+  reflows by its own width.
 - **Borders on the page, shadows above it.** Static surfaces get a 1px border at 8 to 16% ink and no
   shadow. Menus, dialogs and toasts get a shadow and no border.
 - **Fixed, generous sizes.** Buttons and inputs are 28, 32, 40, 48 or 56 high with radius about a
@@ -136,17 +174,31 @@ states say what to do next.
 
 Take a screenshot of the result when the environment allows it: at desktop and phone width, in both
 themes, once with the text size at 200% and once with increased contrast. Then go through the
-checklist in `references/ui.md` section 15. Fix what fails, then
+checklist in `references/ui.md` section 15. In Sentry mode, items 2 to 6 and 15 (colour, type,
+sizes, depth, a look of its own) are Scraps' job; check the rest. Fix what fails, then
 remove one more thing that is not earning its place. Tell the user what was built and anything left
 unverified.
 
 ## Reference files
 
-| File | Read it when |
+Read what the task needs, not every file. Section numbers are the `## N.` headings of each file.
+
+| Task | Read |
 |---|---|
-| `references/ux.md` | Starting any task: the UX method, wireframe rules, the rules that keep users oriented, common patterns |
-| `references/ui.md` | Building or reviewing the UI: all tokens and component specifications |
-| `references/context-menus.md` | Designing, implementing or reviewing right-click, row action or cascading menus |
-| `references/sources.md` | The user asks why a rule exists, or a rule needs adapting: what each product contributed to the UX and to the UI |
-| `references/research/ux/*.md` | A detail of how Linear, ChatGPT, Mistral or Alan structure a flow or word a state is needed |
-| `references/research/ui/*.md` | A visual detail from one of them is needed that the summary lacks |
+| Any new screen or flow (Part 1) | `references/ux.md` sections 1 to 7, then the pattern in section 8 |
+| Any UI build in the default style | `references/ui.md` sections 1 and 14, `assets/tokens.css`, `assets/components.html` |
+| Dashboard, stats, charts | `ux.md` 6 "Show data in its shape" and 8 "Dashboard"; `ui.md` 2 "Data colours", 3 "Numbers", 4 "Widgets reflow by their own width", 9 Stat, Widget, Chart |
+| List, table, detail page | `ux.md` 8 "List then detail", "Saved views", "Folding sections"; `ui.md` 9 Table, List row, Tabs |
+| Form or settings | `ux.md` 6 "Ask less" and 8 "Settings"; `ui.md` 8 |
+| Menus, pickers, right-click | `references/context-menus.md`; `ui.md` 9 Menu, Picker menu, "One component per job" |
+| Search or command menu | `ux.md` 8 "Command menu"; `ui.md` 9 Command menu |
+| Chat interface | `ux.md` 8 "Conversation"; `ui.md` 9 Conversation |
+| A panel a model writes | `ux.md` 8 "Generated panel" |
+| Phone or touch | `ui.md` 4 Breakpoints, 7 Buttons, 9 Tab bar and Top bar |
+| Dark mode, contrast settings | `ui.md` 2 "Increase Contrast and forced colours", 12 |
+| Tailwind or shadcn/ui project | `ui.md` 13 |
+| Marketing page | `ux.md` 8 "Marketing page"; `ui.md` 3 and 4 marketing rows |
+| Sentry mode | `references/sentry/README.md`, then the files it names (`components.md`, `rules.md`, `ux.md`, `starter.html`) |
+| Review or finish | `ui.md` 14 and 15 |
+| Why a rule exists, or adapting one | `references/sources.md` |
+| A detail the summaries lack | `references/research/ux/*.md` and `references/research/ui/*.md`: Linear, ChatGPT, Mistral, Alan, Sentry (`sentry-scraps.md` is the Scraps component catalogue) |

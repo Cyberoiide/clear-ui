@@ -1,0 +1,654 @@
+<!doctype html>
+<!--
+  Sentry mode starter: one HTML file, real Scraps 0.9.0 components from a CDN.
+  Copy the whole <head> into a new page, then replace the App below.
+  Nothing from Sentry is copied into this file: the browser loads
+  @sentry/scraps and @sentry/icons from npm (FSL-1.1-Apache-2.0).
+  Custom CSS is only for parts Scraps does not ship (rail, nav rows,
+  sparkline, avatar) and uses var(--scraps-*) only.
+-->
+<html lang="en" data-color-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout service health · Dashboards</title>
+
+<!-- 1. Scraps theme: fonts, --scraps-* variables, small reset. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sentry/scraps@0.9.0/theme.css">
+
+<!-- 2. Override block, pinned to 0.9.0. See README.md. Keep it after theme.css. -->
+<style id="sentry-overrides">
+/*
+ * Sentry mode: overrides for @sentry/scraps 0.9.0 (load AFTER theme.css).
+ *
+ * 1. Greys: npm 0.9.0 ships an older purple-tinted neutral set. These lines
+ *    set the values live sentry.io uses today (Sentry master 5958e5a3).
+ * 2. Contrast: fixes the few Scraps values below WCAG 2.2 AA
+ *    (4.5:1 text, 3:1 control edges and focus ring), keeping Sentry's hue.
+ *
+ * Scraps puts its variables in @layer scraps.tokens. These rules are
+ * unlayered, so they win whatever their specificity. The selectors copy the
+ * Scraps ones, so nested <ThemeScope> blocks keep working.
+ * Not covered: the opt-in dark variants data-theme-dark="ash" / "midnight"
+ * (these rules overwrite their greys; do not combine them).
+ */
+
+:root,
+[data-color-scheme="light"],
+[data-color-scheme="system"] {
+  --scraps-background-tertiary: #f1f1f2;
+  --scraps-background-transparent-neutral-muted: #0000120e;
+  --scraps-border-neutral-moderate: #bfbfc2;
+  --scraps-border-neutral-muted: #dadadc;
+  --scraps-border-neutral-vibrant: #a1a0a5;
+  --scraps-border-primary: #dadadc;
+  --scraps-border-secondary: #e6e6e7;
+  --scraps-border-transparent-neutral-moderate: #00000c40;
+  --scraps-border-transparent-neutral-muted: #00000e25;
+  --scraps-border-transparent-neutral-vibrant: #03000d5f;
+  --scraps-content-disabled: #86858b;
+  --scraps-content-primary: #2f2e33;
+  --scraps-content-secondary: #69686e;
+  --scraps-dataviz-semantic-neutral: #a1a0a5;
+  --scraps-dataviz-semantic-other: #dadadc;
+  --scraps-dataviz-semantic-release: #86858b;
+  --scraps-elevation-high: #00002407;
+  --scraps-elevation-low: #0000120e;
+  --scraps-graphics-neutral-moderate: #bfbfc2;
+  --scraps-graphics-neutral-muted: #dadadc;
+  --scraps-graphics-neutral-vibrant: #78767c;
+  --scraps-interactive-chonky-debossed-neutral-background: #00002407;
+  --scraps-interactive-chonky-debossed-neutral-chonk: #dadadc;
+  --scraps-interactive-chonky-debossed-neutral-content-secondary: #69686e;
+  --scraps-interactive-chonky-embossed-neutral-chonk: #dadadc;
+  --scraps-interactive-chonky-embossed-neutral-content-secondary: #69686e;
+  --scraps-interactive-link-neutral-active: #4c4a50;
+  --scraps-interactive-link-neutral-hover: #5a595f;
+  --scraps-interactive-link-neutral-rest: #69686e;
+  --scraps-interactive-transparent-accent-content-secondary: #69686e;
+  --scraps-interactive-transparent-neutral-background-active: #0000120e;
+  --scraps-interactive-transparent-neutral-background-hover: #00002407;
+  --scraps-interactive-transparent-neutral-border: #00000e25;
+  --scraps-interactive-transparent-neutral-content-primary: #2f2e33;
+  --scraps-interactive-transparent-neutral-content-secondary: #69686e;
+  --scraps-shadow-high: 0px 4px 0px 2px #00002407, 0px 1px 0px 1px #00002407;
+  --scraps-shadow-low: 0px 1px 0px 0px #0000120e;
+  --scraps-shadow-medium: 0px 2px 0px 1px #00002407, 0px 1px 0px 0px #00002407;
+  --scraps-syntax-ansi-black: #3d3c41;
+  --scraps-syntax-ansi-bright-black: #4c4a50;
+  --scraps-syntax-ansi-bright-white: #2f2e33;
+  --scraps-syntax-ansi-white: #3d3c41;
+  --scraps-syntax-base: #2f2e33;
+  --scraps-syntax-comment: #69686e;
+  --scraps-syntax-hightlight-accent: #00000e25;
+  --scraps-syntax-hightlight-background: #0000120e;
+  --scraps-syntax-inline-code: #2f2e33;
+  --scraps-syntax-punctuation: #2f2e33;
+  --scraps-syntax-variable: #2f2e33;
+
+  /* Contrast fixes. Each moves one step down Sentry's own ramp. */
+  --scraps-content-success: #007800;   /* was #008900: 3.87:1 on its soft fill over #f8f8f9 */
+  --scraps-content-danger: #c10000;    /* was #d50000: 4.39:1 on its soft fill over #f8f8f9 */
+  --scraps-content-promotion: #b5006f; /* was #c8007e: 4.46:1 on its soft fill over #f8f8f9 */
+  --scraps-interactive-chonky-embossed-danger-background: #d50000; /* was #ff002b: white label 3.97:1 */
+  --field-edge: #86858b;               /* used below; Sentry's #dadadc field edge is 1.40:1 */
+}
+
+[data-color-scheme="dark"] {
+  --scraps-background-overlay: #38363b;
+  --scraps-background-primary: #2d2b30;
+  --scraps-background-secondary: #232125;
+  --scraps-background-tertiary: #1a191c;
+  --scraps-background-transparent-neutral-muted: #e7dbff15;
+  --scraps-border-neutral-moderate: #8c8397;
+  --scraps-border-neutral-muted: #524f55;
+  --scraps-border-neutral-vibrant: #b4b1b6;
+  --scraps-border-primary: #131215;
+  --scraps-border-secondary: #1a191c;
+  --scraps-border-transparent-neutral-moderate: #ecddff97;
+  --scraps-border-transparent-neutral-muted: #efe4ff30;
+  --scraps-border-transparent-neutral-vibrant: #ecddff97;
+  --scraps-content-disabled: #939097;
+  --scraps-content-primary: #e6e5e7;
+  --scraps-content-secondary: #b4b1b6;
+  --scraps-dataviz-semantic-neutral: #8c8397;
+  --scraps-dataviz-semantic-other: #524f55;
+  --scraps-dataviz-semantic-release: #a3a0a6;
+  --scraps-elevation-high: #00000a19;
+  --scraps-elevation-low: #03000d5f;
+  --scraps-graphics-neutral-moderate: #8c8397;
+  --scraps-graphics-neutral-muted: #524f55;
+  --scraps-graphics-neutral-vibrant: #a3a0a6;
+  --scraps-interactive-chonky-debossed-neutral-background: #05001433;
+  --scraps-interactive-chonky-debossed-neutral-chonk: #131215;
+  --scraps-interactive-chonky-debossed-neutral-content-secondary: #b4b1b6;
+  --scraps-interactive-chonky-embossed-neutral-background: #2d2b30;
+  --scraps-interactive-chonky-embossed-neutral-chonk: #131215;
+  --scraps-interactive-chonky-embossed-neutral-content-secondary: #b4b1b6;
+  --scraps-interactive-link-neutral-active: #d4d3d6;
+  --scraps-interactive-link-neutral-hover: #c3c1c6;
+  --scraps-interactive-link-neutral-rest: #b4b1b6;
+  --scraps-interactive-transparent-accent-content-secondary: #b4b1b6;
+  --scraps-interactive-transparent-neutral-background-active: #e7dbff15;
+  --scraps-interactive-transparent-neutral-background-hover: #ebd8ff0d;
+  --scraps-interactive-transparent-neutral-border: #efe4ff30;
+  --scraps-interactive-transparent-neutral-content-primary: #e6e5e7;
+  --scraps-interactive-transparent-neutral-content-secondary: #b4b1b6;
+  --scraps-shadow-high: 0px 4px 0px 2px #00000a19, 0px 1px 0px 1px #00000a19;
+  --scraps-shadow-low: 0px 1px 0px 0px #03000d5f;
+  --scraps-shadow-medium: 0px 2px 0px 1px #00000a19, 0px 1px 0px 0px #00000a19;
+  --scraps-syntax-ansi-black: #e6e5e7;
+  --scraps-syntax-ansi-bright-black: #c3c1c6;
+  --scraps-syntax-ansi-bright-white: #f8f8f9;
+  --scraps-syntax-ansi-white: #e6e5e7;
+  --scraps-syntax-base: #e6e5e7;
+  --scraps-syntax-code-background: #232125;
+  --scraps-syntax-comment: #b4b1b6;
+  --scraps-syntax-hightlight-accent: #f1e3ff25;
+  --scraps-syntax-hightlight-background: #e7dbff15;
+  --scraps-syntax-inline-code: #e6e5e7;
+  --scraps-syntax-punctuation: #e6e5e7;
+  --scraps-syntax-variable: #e6e5e7;
+
+  /* Contrast fixes. */
+  /* Restate the dark status text: the light block above also matches <html> via :root. */
+  --scraps-content-success: #5ece73;
+  --scraps-content-danger: #f6938c;
+  --scraps-content-promotion: #ea95b9;
+  --scraps-focus-default: #8a82e8;     /* was #7553ff: 2.96:1 on #2d2b30 */
+  --scraps-interactive-chonky-embossed-danger-background: #d50000; /* was #ff002b: white label 3.97:1 */
+  --field-edge: #8c8397;               /* Sentry's #131215 field edge is 1.33:1 on #2d2b30 */
+}
+
+/* Same as the dark block, for colorScheme="system" on a dark OS. */
+@media (prefers-color-scheme: dark) {
+  [data-color-scheme="system"] {
+    --scraps-background-overlay: #38363b;
+    --scraps-background-primary: #2d2b30;
+    --scraps-background-secondary: #232125;
+    --scraps-background-tertiary: #1a191c;
+    --scraps-background-transparent-neutral-muted: #e7dbff15;
+    --scraps-border-neutral-moderate: #8c8397;
+    --scraps-border-neutral-muted: #524f55;
+    --scraps-border-neutral-vibrant: #b4b1b6;
+    --scraps-border-primary: #131215;
+    --scraps-border-secondary: #1a191c;
+    --scraps-border-transparent-neutral-moderate: #ecddff97;
+    --scraps-border-transparent-neutral-muted: #efe4ff30;
+    --scraps-border-transparent-neutral-vibrant: #ecddff97;
+    --scraps-content-disabled: #939097;
+    --scraps-content-primary: #e6e5e7;
+    --scraps-content-secondary: #b4b1b6;
+    --scraps-dataviz-semantic-neutral: #8c8397;
+    --scraps-dataviz-semantic-other: #524f55;
+    --scraps-dataviz-semantic-release: #a3a0a6;
+    --scraps-elevation-high: #00000a19;
+    --scraps-elevation-low: #03000d5f;
+    --scraps-graphics-neutral-moderate: #8c8397;
+    --scraps-graphics-neutral-muted: #524f55;
+    --scraps-graphics-neutral-vibrant: #a3a0a6;
+    --scraps-interactive-chonky-debossed-neutral-background: #05001433;
+    --scraps-interactive-chonky-debossed-neutral-chonk: #131215;
+    --scraps-interactive-chonky-debossed-neutral-content-secondary: #b4b1b6;
+    --scraps-interactive-chonky-embossed-neutral-background: #2d2b30;
+    --scraps-interactive-chonky-embossed-neutral-chonk: #131215;
+    --scraps-interactive-chonky-embossed-neutral-content-secondary: #b4b1b6;
+    --scraps-interactive-link-neutral-active: #d4d3d6;
+    --scraps-interactive-link-neutral-hover: #c3c1c6;
+    --scraps-interactive-link-neutral-rest: #b4b1b6;
+    --scraps-interactive-transparent-accent-content-secondary: #b4b1b6;
+    --scraps-interactive-transparent-neutral-background-active: #e7dbff15;
+    --scraps-interactive-transparent-neutral-background-hover: #ebd8ff0d;
+    --scraps-interactive-transparent-neutral-border: #efe4ff30;
+    --scraps-interactive-transparent-neutral-content-primary: #e6e5e7;
+    --scraps-interactive-transparent-neutral-content-secondary: #b4b1b6;
+    --scraps-shadow-high: 0px 4px 0px 2px #00000a19, 0px 1px 0px 1px #00000a19;
+    --scraps-shadow-low: 0px 1px 0px 0px #03000d5f;
+    --scraps-shadow-medium: 0px 2px 0px 1px #00000a19, 0px 1px 0px 0px #00000a19;
+    --scraps-syntax-ansi-black: #e6e5e7;
+    --scraps-syntax-ansi-bright-black: #c3c1c6;
+    --scraps-syntax-ansi-bright-white: #f8f8f9;
+    --scraps-syntax-ansi-white: #e6e5e7;
+    --scraps-syntax-base: #e6e5e7;
+    --scraps-syntax-code-background: #232125;
+    --scraps-syntax-comment: #b4b1b6;
+    --scraps-syntax-hightlight-accent: #f1e3ff25;
+    --scraps-syntax-hightlight-background: #e7dbff15;
+    --scraps-syntax-inline-code: #e6e5e7;
+    --scraps-syntax-punctuation: #e6e5e7;
+    --scraps-syntax-variable: #e6e5e7;
+
+    /* Contrast fixes. */
+    /* Restate the dark status text: the light block above also matches <html> via :root. */
+    --scraps-content-success: #5ece73;
+    --scraps-content-danger: #f6938c;
+    --scraps-content-promotion: #ea95b9;
+    --scraps-focus-default: #8a82e8;     /* was #7553ff: 2.96:1 on #2d2b30 */
+    --scraps-interactive-chonky-embossed-danger-background: #d50000; /* was #ff002b: white label 3.97:1 */
+    --field-edge: #8c8397;               /* Sentry's #131215 field edge is 1.33:1 on #2d2b30 */
+  }
+}
+
+/* Field edges: only inputs, textareas, checkboxes, radios and switches get
+   the darker edge. Cards, tables and dividers keep Sentry's light #dadadc. */
+input,
+textarea,
+input[type="checkbox"] + *,
+input[type="radio"] + * {
+  --scraps-border-primary: var(--field-edge);
+  --scraps-interactive-chonky-embossed-neutral-chonk: var(--field-edge);
+}
+
+/* Reduced motion: Scraps ships no global rule; Sentry's app sets one. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+</style>
+
+<!-- 3. App shell: only the parts Scraps does not ship. -->
+<style id="shell">
+body { background: var(--scraps-background-primary); }
+.app { display: grid; grid-template-columns: 74px 190px minmax(0, 1fr); height: 100dvh; }
+.app.nav-collapsed { grid-template-columns: 74px minmax(0, 1fr); }
+.app.nav-collapsed .secnav { display: none; }
+
+/* Primary rail: boxed icon tiles with a label under each. */
+.rail { display: flex; flex-direction: column; min-height: 0; background: var(--scraps-background-primary); border-right: 1px solid var(--scraps-border-primary); }
+.bar-49 { height: 49px; flex: none; display: flex; align-items: center; border-bottom: 1px solid var(--scraps-border-primary); }
+.rail .bar-49 { justify-content: center; }
+.rail-list { display: flex; flex-direction: column; padding: 4px; list-style: none; margin: 0; }
+.rail-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 4px 8px; text-decoration: none; color: var(--scraps-interactive-transparent-neutral-content-secondary); border-radius: 6px; }
+.rail-tile { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; border: 1px solid transparent; }
+.rail-label { font-size: 11px; font-weight: 500; letter-spacing: -0.05em; color: var(--scraps-content-secondary); }
+.rail-item:hover .rail-tile { background: var(--scraps-interactive-transparent-neutral-background-hover); border-color: var(--scraps-interactive-transparent-neutral-border); }
+.rail-item[aria-current] { color: var(--scraps-interactive-transparent-neutral-content-primary); }
+.rail-item[aria-current] .rail-tile { background: var(--scraps-interactive-transparent-accent-selected-background-rest); border-color: var(--scraps-interactive-transparent-accent-border); }
+.rail-item:focus-visible { outline: none; }
+.rail-item:focus-visible .rail-tile { box-shadow: 0 0 0 2px var(--scraps-focus-default); }
+.rail-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 8px; }
+
+/* Secondary nav rows. */
+.secnav { display: flex; flex-direction: column; min-height: 0; background: var(--scraps-background-secondary); border-right: 1px solid var(--scraps-border-primary); }
+.secnav .bar-49 { justify-content: space-between; padding: 0 4px 0 12px; }
+.nav-body { padding: 8px 4px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.nav-row { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 4px; height: 32px; padding: 0 8px; border-radius: 6px; border: 1px solid transparent; font: inherit; font-size: 14px; text-align: left; text-decoration: none; color: var(--scraps-interactive-transparent-neutral-content-secondary); background: none; cursor: pointer; width: 100%; }
+.nav-row > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-row:hover { background: var(--scraps-interactive-transparent-neutral-background-hover); border-color: var(--scraps-interactive-transparent-neutral-border); }
+.nav-row[aria-current] { color: var(--scraps-interactive-transparent-neutral-content-primary); background: var(--scraps-interactive-transparent-accent-selected-background-rest); border-color: var(--scraps-interactive-transparent-accent-border); }
+.nav-row.section { font-weight: 500; color: var(--scraps-content-primary); }
+.nav-row:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--scraps-focus-default); }
+.nav-sep { height: 1px; background: var(--scraps-border-secondary); margin: 6px 0 6px 36px; }
+
+/* Main column. */
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; }
+.topbar { position: sticky; top: 0; z-index: 3; gap: 6px; padding: 0 16px; background: var(--scraps-background-secondary); }
+
+/* Issue rows: the whole row opens the issue; controls sit above the link. */
+.issue-row:hover::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0.06; pointer-events: none; }
+.issue-link { color: inherit; text-decoration: none; }
+.issue-link::before { content: ""; position: absolute; inset: 0; }
+.issue-row:hover .issue-link { text-decoration: underline; }
+.above { position: relative; z-index: 1; }
+.level { flex: none; width: 3px; height: 1em; border-radius: 3px; }
+.meta > * + *::before { content: ""; display: inline-block; width: 1px; height: 10px; margin-right: 6px; background: var(--scraps-border-secondary); vertical-align: -1px; }
+.spark rect { fill: var(--scraps-graphics-neutral-muted); }
+.spark rect.hit { fill: var(--scraps-graphics-accent-vibrant); }
+.spark line { stroke: var(--scraps-border-transparent-neutral-moderate); stroke-dasharray: 4 3; }
+
+/* Avatar: Scraps 0.9.0 has none. */
+.avatar { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 500; background: var(--scraps-background-accent-vibrant); color: var(--scraps-content-on-vibrant-light); }
+.avatar.lg { width: 32px; height: 32px; border-radius: 6px; font-size: 14px; }
+
+/* Below 992px Sentry swaps the rail for a 49px bar; the nav opens as a sheet. */
+@media (max-width: 991px) {
+  .app, .app.nav-collapsed { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .mobile-bar { padding: 0 8px; background: var(--scraps-background-secondary); }
+  .rail, .secnav { display: none; }
+  .app.sheet-open .rail, .app.sheet-open .secnav { display: flex; position: fixed; top: 49px; bottom: 0; z-index: 10; }
+  .app.sheet-open .rail { left: 0; width: 74px; }
+  .app.sheet-open .secnav { left: 74px; width: min(294px, calc(100vw - 74px)); box-shadow: var(--scraps-shadow-high); }
+}
+</style>
+
+<!-- 4. Page parts Scraps does not ship: widget grid spans, hand-drawn charts, skip link. var(--scraps-*) only. -->
+<style id="dashboard">
+.skip { position: absolute; left: 8px; top: -48px; z-index: 20; padding: 8px 12px; border-radius: 6px; background: var(--scraps-background-primary); color: var(--scraps-content-primary); box-shadow: 0 0 0 2px var(--scraps-focus-default); }
+.skip:focus { top: 8px; }
+.band { position: sticky; top: 49px; z-index: 2; background: var(--scraps-background-primary); border-bottom: 1px solid var(--scraps-border-primary); }
+@media (max-width: 991px) { .band { top: 0; } }
+
+
+/* Charts: bars and gridlines drawn by hand on dataviz tokens. */
+.plot { position: relative; height: 150px; margin-left: 40px; }
+.grid-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--scraps-border-secondary); }
+.grid-line > span { position: absolute; right: calc(100% + 6px); top: -7px; font-size: 11px; line-height: 14px; color: var(--scraps-content-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+.bar { flex: 1 1 0; min-width: 0; background: var(--scraps-dataviz-semantic-other); }
+.bar { position: relative; }
+.bar-value { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); font-size: 10px; line-height: 12px; color: var(--scraps-content-secondary); font-variant-numeric: tabular-nums; }
+/* Per-bar values need about 20px a bar; narrower widgets keep the range labels instead. */
+@container (max-width: 600px) { .bar-value { display: none; } }
+@container (min-width: 601px) { .range-label { display: none; } }
+.bar.hit { background: var(--scraps-dataviz-semantic-accent); }
+.release { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--scraps-dataviz-semantic-release); }
+.x-axis { position: relative; height: 32px; margin-left: 40px; font-size: 11px; color: var(--scraps-content-secondary); font-variant-numeric: tabular-nums; }
+.x-axis > span { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; }
+.x-axis > .release-label { top: 16px; color: var(--scraps-content-primary); font-weight: 500; }
+.line-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.line-svg polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.line-svg .now { stroke: var(--scraps-dataviz-semantic-accent); }
+.line-svg .partial { stroke: var(--scraps-dataviz-semantic-accent); stroke-dasharray: 2 3; }
+.line-svg .prev { stroke: var(--scraps-dataviz-semantic-neutral); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.gap-zone { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, transparent 0 4px, var(--scraps-border-secondary) 4px 5px); border-left: 1px solid var(--scraps-border-primary); }
+.swatch { display: inline-block; width: 12px; height: 0; border-top: 2px solid var(--scraps-dataviz-semantic-accent); vertical-align: middle; }
+.swatch.prev { border-top: 2px dotted var(--scraps-dataviz-semantic-neutral); }
+.track { height: 8px; background: var(--scraps-background-tertiary); }
+.track > div { height: 100%; background: var(--scraps-dataviz-semantic-other); }
+.mark-label { position: absolute; font-size: 11px; line-height: 14px; color: var(--scraps-content-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.break { overflow-wrap: break-word; min-width: 0; }
+</style>
+
+<!-- 5. Import map, as in starter.html. Add a name to SCRAPS or ICONS before you import it. -->
+<script>
+const SCRAPS = ['provider', 'layout', 'text', 'button', 'compactSelect', 'dropdownMenu', 'overlayTrigger', 'table',
+  'link', 'tooltip', 'badge', 'alert', 'info'];
+const ICONS = ['issues', 'compass', 'dashboard', 'siren', 'chevron', 'sun', 'moon', 'menu', 'ellipsis', 'star',
+  'releases', 'warning'];
+const EXT = '?external=react,react-dom,@emotion/react';
+const imports = {
+  'react': 'https://esm.sh/react@19.2.0',
+  'react/': 'https://esm.sh/react@19.2.0/',
+  'react-dom': 'https://esm.sh/react-dom@19.2.0?external=react',
+  'react-dom/client': 'https://esm.sh/react-dom@19.2.0/client?external=react',
+  'react-dom/': 'https://esm.sh/react-dom@19.2.0&external=react/',
+  '@emotion/react': 'https://esm.sh/@emotion/react@11.14.0?external=react',
+  '@emotion/react/': 'https://esm.sh/@emotion/react@11.14.0&external=react/',
+};
+for (const n of SCRAPS) imports['@sentry/scraps/' + n] = 'https://esm.sh/@sentry/scraps@0.9.0/' + n + EXT;
+for (const n of ICONS) imports['@sentry/icons/' + n] = 'https://esm.sh/@sentry/icons@0.1.0/' + n + EXT;
+document.currentScript.after(Object.assign(document.createElement('script'), {type: 'importmap', textContent: JSON.stringify({imports})}));
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import {createElement as h, useState, useEffect, useId} from 'react';
+import {createRoot} from 'react-dom/client';
+import {ScrapsProvider} from '@sentry/scraps/provider';
+import {Container, Flex, Grid, Stack} from '@sentry/scraps/layout';
+import {Heading, Text} from '@sentry/scraps/text';
+import {Button} from '@sentry/scraps/button';
+import {CompactSelect} from '@sentry/scraps/compactSelect';
+import {DropdownMenu} from '@sentry/scraps/dropdownMenu';
+import {OverlayTrigger} from '@sentry/scraps/overlayTrigger';
+import {Table} from '@sentry/scraps/table';
+import {Link} from '@sentry/scraps/link';
+import {Tooltip} from '@sentry/scraps/tooltip';
+import {Tag} from '@sentry/scraps/badge';
+import {Alert} from '@sentry/scraps/alert';
+import {InfoText} from '@sentry/scraps/info';
+import {IconIssues} from '@sentry/icons/issues';
+import {IconCompass} from '@sentry/icons/compass';
+import {IconDashboard} from '@sentry/icons/dashboard';
+import {IconSiren} from '@sentry/icons/siren';
+import {IconChevron} from '@sentry/icons/chevron';
+import {IconSun} from '@sentry/icons/sun';
+import {IconMoon} from '@sentry/icons/moon';
+import {IconMenu} from '@sentry/icons/menu';
+import {IconEllipsis} from '@sentry/icons/ellipsis';
+import {IconStar} from '@sentry/icons/star';
+import {IconReleases} from '@sentry/icons/releases';
+import {IconWarning} from '@sentry/icons/warning';
+
+// ---------- Data: from the brief. Hourly points are fillers in the ranges it gives. ----------
+// 24 closed hourly buckets, 20:00 yesterday to 19:00-20:00 today. Now is 20:00.
+const HOURS = Array.from({length: 24}, (_, i) => (20 + i) % 24);
+const ERRORS = [34, 29, 26, 22, 21, 20, 23, 25, 28, 31, 36, 38, 37, 35, 33, 36, 39, 32, 612, 668, 698, 655, 689, 642];
+// p95 per hour in ms; the last two hours have no eu-west-1 data (agent outage).
+const P95 = [628, 615, 602, 598, 590, 594, 605, 622, 641, 655, 662, 668, 659, 650, 646, 652, 661, 657, 934, 971, 989, 958, 941, 925];
+const PARTIAL_FROM = 22; // bucket index of 18:00
+const RELEASE_AT = 17 + 52 / 60; // 13:52, in hours from 20:00 yesterday
+const ENDPOINTS = [['POST /checkout', 3412], ['POST /payments/capture', 1906], ['GET /cart', 211], ['POST /coupons/apply', 98], ['GET /shipping/rates', 0]];
+const ISSUES = [
+  {type: 'TypeError', message: "Cannot read properties of undefined (reading 'total')", events: 2980, users: 1204, first: 'Today 13:55', after: '3 min after v2.41.0', status: 'New'},
+  {type: 'PaymentProviderTimeout', message: 'capture exceeded 10s', events: 1640, users: 702, first: '3 days ago', status: 'Regressed'},
+  {type: 'DeadlockDetected', message: 'on orders_lock', events: 266, users: 88, first: 'Today 14:02', after: '10 min after v2.41.0', status: 'New'},
+  {type: 'CouponNotFound', events: 98, users: 61, first: '2 weeks ago', status: 'Ongoing'},
+  {type: 'RedisConnectionReset', events: 41, users: 0, first: '1 month ago', status: 'Ongoing'},
+];
+const STATUS_TAG = {New: 'info', Regressed: 'danger', Ongoing: 'muted'};
+
+// One number format everywhere: three significant digits, exact value one hover away.
+const short = n => new Intl.NumberFormat('en', {notation: 'compact', maximumSignificantDigits: 3}).format(n);
+const exact = n => n.toLocaleString('en');
+const pct = (now, prev) => `${now > prev ? '+' : ''}${new Intl.NumberFormat('en', {maximumSignificantDigits: 3}).format((now - prev) / prev * 100)}%`;
+const hh = hr => String(hr).padStart(2, '0') + ':00';
+const Count = ({n, unit}) => n === 0 ? h(Text, {tabular: true}, '0')
+  : h(Tooltip, {title: `${exact(n)} ${unit}`}, h(Text, {tabular: true}, short(n)));
+
+// ---------- Widget: one card for every block, four states, reflows by its own width ----------
+function Widget({title, sub, cols = 2, rows = 1, state = 'loaded', onRetry, children}) {
+  const id = useId();
+  const body = {
+    loading: h(Container, {background: 'tertiary', radius: 'md', height: '100%', minHeight: '64px', 'aria-hidden': true}),
+    error: h(Stack, {gap: 'md', align: 'start', role: 'alert'},
+      h(Flex, {gap: 'sm', align: 'center'}, h(IconWarning, {size: 'sm', variant: 'warning'}), h(Text, {variant: 'muted'}, `Unable to load ${typeof title === 'string' ? title.toLowerCase() : 'this widget'}.`)),
+      h(Button, {size: 'xs', onClick: onRetry}, 'Retry')),
+    empty: h(Stack, {gap: 'xs'}, h(Text, null, 'No data to plot.'), h(Text, {size: 'sm', variant: 'muted'}, 'Try adjusting the filters.')),
+  }[state] ?? children;
+  return h(Container, {as: 'section', column: {zero: 'auto', lg: `span ${cols}`}, row: {zero: 'auto', lg: `span ${rows}`}, background: 'primary', borderColor: 'primary', radius: 'md',
+      containerType: 'inline-size', minHeight: '96px', 'aria-labelledby': id, 'aria-busy': state === 'loading' || undefined},
+    h(Stack, {height: '100%'},
+      h(Stack, {padding: 'lg xl 0', gap: '2xs', minWidth: 0},
+        h(Heading, {as: 'h3', size: 'lg', id}, title),
+        sub && h(Text, {size: 'sm', variant: 'muted'}, sub)),
+      h(Stack, {padding: 'md xl lg', flex: '1', minWidth: 0, justify: 'between', gap: 'md'}, body)));
+}
+
+// ---------- Stats: the three numbers the engineer came for ----------
+function Stat({label, value, delta, note}) {
+  return h(Widget, {title: label},
+    h(Stack, {gap: 'xs'},
+      h(Text, {size: '2xl', tabular: true}, value),
+      delta && h(Text, {size: 'sm', variant: delta.bad ? 'danger' : 'success', tabular: true}, delta.text),
+      note));
+}
+
+// ---------- Charts ----------
+function Gridlines({ticks, max, fmt = short}) {
+  return ticks.map(t => h('div', {key: t, className: 'grid-line', style: {bottom: `${t / max * 100}%`}, 'aria-hidden': true}, h('span', null, fmt(t))));
+}
+function XAxis({release}) {
+  // Labels every 6 hours; the first and last are left out.
+  return h('div', {className: 'x-axis', 'aria-hidden': true},
+    [4, 10, 16, 22].map(i => h('span', {key: i, style: {left: `${i / 24 * 100}%`}}, hh(HOURS[i]))),
+    release && h('span', {className: 'release-label', style: {left: `${RELEASE_AT / 24 * 100}%`}}, 'v2.41.0 13:52'));
+}
+function ErrorsChart() {
+  const max = 750;
+  return h('div', {role: 'img', 'aria-label': 'Errors per hour, last 24 hours: about 20 to 40 an hour until 14:00, then 612 to 698 an hour from 14:00 to 20:00. v2.41.0 was deployed at 13:52.'},
+    h('div', {className: 'plot'},
+      h(Gridlines, {ticks: [0, 250, 500, 750], max}),
+      h('div', {className: 'bars'}, ERRORS.map((v, i) => h(Tooltip, {key: i, skipWrapper: true, title: `${hh(HOURS[i])}–${hh((HOURS[i] + 1) % 24)}: ${exact(v)} errors`},
+        h('div', {className: i >= 18 ? 'bar hit' : 'bar', style: {height: `${v / max * 100}%`}}, h('span', {className: 'bar-value', 'aria-hidden': true}, v))))),
+      h('div', {className: 'release', style: {left: `${RELEASE_AT / 24 * 100}%`}}),
+      h('span', {className: 'mark-label range-label', style: {left: '2%', bottom: '10%'}, 'aria-hidden': true}, `${Math.min(...ERRORS.slice(0, 18))}–${Math.max(...ERRORS.slice(0, 18))} an hour`),
+      h('span', {className: 'mark-label range-label', style: {right: `${100 - RELEASE_AT / 24 * 100 + 1}%`, bottom: '78%'}, 'aria-hidden': true}, `${Math.min(...ERRORS.slice(18))}–${Math.max(...ERRORS.slice(18))} an hour from 14:00`)),
+    h(XAxis, {release: true}));
+}
+function LatencyChart() {
+  const max = 1200, x = i => (i + 0.5) * 10, y = v => 100 - v / max * 100;
+  const pts = arr => arr.map(([i, v]) => `${x(i)},${y(v)}`).join(' ');
+  const all = P95.map((v, i) => [i, v]);
+  return h('div', {role: 'img', 'aria-label': 'p95 latency per hour: about 590 to 670 ms until 14:00, then 925 to 989 ms. From 18:00 eu-west-1 sent no data, so those two hours cover the other regions only. Previous 24 hours p95: 640 ms.'},
+    h('div', {className: 'plot'},
+      h(Gridlines, {ticks: [0, 400, 800, 1200], max, fmt: t => t >= 1000 ? `${t / 1000}s` : `${t}ms`}),
+      h('div', {className: 'gap-zone', style: {left: `${PARTIAL_FROM / 24 * 100}%`}}),
+      h('svg', {className: 'line-svg', viewBox: '0 0 240 100', preserveAspectRatio: 'none', 'aria-hidden': true},
+        h('polyline', {className: 'prev', points: `0,${y(640)} 240,${y(640)}`}),
+        h('polyline', {className: 'now', points: pts(all.slice(0, PARTIAL_FROM))}),
+        h('polyline', {className: 'partial', points: pts(all.slice(PARTIAL_FROM - 1))})),
+      h('span', {className: 'mark-label', style: {left: '2%', bottom: `${700 / max * 100}%`}, 'aria-hidden': true}, `${Math.min(...P95.slice(0, 18))}–${Math.max(...P95.slice(0, 18))}ms until 14:00`),
+      h('span', {className: 'mark-label', style: {right: `${100 - 18 / 24 * 100}%`, bottom: `${1030 / max * 100}%`}, 'aria-hidden': true}, `${Math.min(...P95.slice(18))}–${Math.max(...P95.slice(18))}ms from 14:00`)),
+    h(XAxis));
+}
+
+// ---------- Rows behind the charts ----------
+function EndpointBars() {
+  const max = ENDPOINTS[0][1];
+  return h(Stack, {as: 'ul', gap: 'lg', style: {listStyle: 'none', margin: 0, padding: 0}},
+    ENDPOINTS.map(([name, n]) => h(Stack, {as: 'li', key: name, gap: 'xs'},
+      h(Flex, {justify: 'between', gap: 'md', align: 'baseline'},
+        h(Text, {monospace: true, size: 'sm', className: 'break'}, name),
+        h(Count, {n, unit: 'errors'})),
+      h('div', {className: 'track', 'aria-hidden': true}, h('div', {style: {width: `${n / max * 100}%`}})))));
+}
+
+const COLUMNS = [{key: 'issue', width: 'minmax(0, 1fr)'}, {key: 'events', width: {zero: '64px', xs: '90px'}}, {key: 'users', width: {zero: '64px', xs: '90px'}}];
+const HeadCell = ({align, children}) => h(Table.HeadCell, {align, style: {padding: 0}},
+  h(Flex, {flex: '1', align: 'center', justify: align === 'right' ? 'end' : 'start', padding: 'md', background: 'secondary'},
+    h(Text, {size: 'sm', bold: true, variant: 'secondary'}, children)));
+const Cell = ({children}) => h(Table.Cell, null, h(Flex, {padding: 'lg md', height: '100%', align: 'start', justify: 'end'}, children));
+function IssuesTable() {
+  return h(Table, {columns: COLUMNS, flexibleLastColumn: false, minimumColumnWidth: 56, 'aria-label': 'Top issues'},
+    h(Table.Head, null, h(Table.Row, null, h(HeadCell, null, 'Issue'), h(HeadCell, {align: 'right'}, 'Events'), h(HeadCell, {align: 'right'}, 'Users'))),
+    h(Table.Body, null, ISSUES.map(issue => h(Table.Row, {key: issue.type, divider: true},
+      h(Table.Cell, null, h(Stack, {padding: 'lg md', gap: 'xs', minWidth: 0},
+        // <wbr> lets long CamelCase names break between words, not mid-word, in a narrow table.
+        h(Text, {bold: true, className: 'break'}, issue.type.split(/(?=[A-Z])/).flatMap((part, i) => i ? [h('wbr', {key: i}), part] : [part])),
+        issue.message && h(Text, {className: 'break'}, issue.message),
+        h(Flex, {gap: 'sm', align: 'center', wrap: 'wrap'},
+          h(Tag, {variant: STATUS_TAG[issue.status]}, issue.status),
+          h(Text, {size: 'sm', variant: 'muted'}, `First seen ${issue.first.toLowerCase().startsWith('today') ? issue.first.replace('Today', 'today') : issue.first}`),
+          issue.after && h(Text, {size: 'sm', variant: 'accent'}, issue.after)))),
+      h(Cell, null, h(Count, {n: issue.events, unit: 'events'})),
+      h(Cell, null, h(Count, {n: issue.users, unit: 'users'}))))));
+}
+
+function Deploys() {
+  const row = (version, when, by, note, accent) => h(Flex, {gap: 'md', align: 'start'},
+    h(IconReleases, {size: 'sm', variant: accent ? 'accent' : 'muted'}),
+    h(Stack, {gap: '2xs', minWidth: 0},
+      h(Text, {bold: true}, version),
+      h(Text, {size: 'sm', variant: 'muted'}, `${when} by ${by}`),
+      h(Text, {size: 'sm', variant: accent ? 'primary' : 'muted'}, note)));
+  return h(Stack, {gap: 'lg'},
+    row('v2.41.0', 'Today 13:52', 'ana', 'Errors rose 8 min later, at 14:00.', true),
+    row('v2.40.3', 'Yesterday 17:10', 'tom', 'Before this period.'));
+}
+
+function Experience() {
+  const item = (label, def, value, exactValue) => h(Stack, {gap: '2xs'},
+    h(InfoText, {title: def, size: 'sm', variant: 'muted'}, label),
+    h(Tooltip, {title: exactValue}, h(Text, {size: 'xl', tabular: true}, value)));
+  return h(Stack, {gap: 'xl'},
+    item('Apdex', 'Share of requests users found satisfying, from 0 (none) to 1 (all), against a response-time target.', '0.91', 'Apdex 0.91'),
+    item('Crash-free sessions', 'Share of user sessions that ended without a crash.', '99.62%', '99.62% of sessions'),
+    h(Text, {size: 'sm', variant: 'muted'}, 'No previous-period values for these two.'));
+}
+
+// ---------- Navigation shell (as in starter.html) ----------
+const RAIL = [['Issues', IconIssues], ['Explore', IconCompass], ['Dashboards', IconDashboard, true], ['Monitors', IconSiren]];
+function Rail() {
+  return h('nav', {className: 'rail', 'aria-label': 'Primary'},
+    h('div', {className: 'bar-49'}, h(Tooltip, {title: 'Shop organization'}, h(Container, {width: '32px', height: '32px', radius: 'md', background: 'secondary', borderColor: 'primary'},
+      h(Flex, {height: '100%', align: 'center', justify: 'center'}, h(Text, {bold: true}, 'S'))))),
+    h('ul', {className: 'rail-list'}, RAIL.map(([label, Icon, current]) => h('li', {key: label},
+      h('a', {className: 'rail-item', href: '#' + label.toLowerCase(), 'aria-current': current ? 'location' : undefined},
+        h('span', {className: 'rail-tile'}, h(Icon, {size: 'lg'})),
+        h('span', {className: 'rail-label'}, label))))));
+}
+function SecondaryNav({onCollapse}) {
+  const row = (label, current) => h('a', {className: 'nav-row', href: '#', 'aria-current': current ? 'page' : undefined}, h('span'), h('span', null, label));
+  return h('nav', {className: 'secnav', 'aria-label': 'Dashboards'},
+    h('div', {className: 'bar-49'},
+      h(Text, {bold: true}, 'Dashboards'),
+      h(Button, {variant: 'transparent', size: 'sm', icon: h(IconChevron, {direction: 'left', isDouble: true}), 'aria-label': 'Collapse navigation', onClick: onCollapse})),
+    h('div', {className: 'nav-body'},
+      row('All dashboards'),
+      h('div', {className: 'nav-sep'}),
+      row('Checkout service health', true)));
+}
+
+function ScopeBar() {
+  const [project, setProject] = useState('checkout');
+  const [env, setEnv] = useState('all');
+  const [period, setPeriod] = useState('24h');
+  return h(Flex, {gap: 'xs', wrap: 'wrap', role: 'group', 'aria-label': 'Page scope'},
+    h(CompactSelect, {value: project, onChange: o => setProject(o.value), menuTitle: 'Projects', options: [{value: 'checkout', label: 'checkout'}]}),
+    h(CompactSelect, {value: env, onChange: o => setEnv(o.value), menuTitle: 'Environments', options: [{value: 'all', label: 'All envs'}]}),
+    h(CompactSelect, {value: period, onChange: o => setPeriod(o.value), menuTitle: 'Date range',
+      options: [['1h', 'Last hour'], ['24h', 'Last 24 hours'], ['7d', 'Last 7 days'], ['14d', 'Last 14 days']].map(([value, details]) => ({value, label: value, details}))}));
+}
+
+// ---------- Page ----------
+function Dashboard({scheme, setScheme}) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const [starred, setStarred] = useState(true);
+  const themeButton = h(Button, {variant: 'transparent', size: 'sm', icon: h(scheme === 'dark' ? IconSun : IconMoon),
+    'aria-label': scheme === 'dark' ? 'Use light theme' : 'Use dark theme', onClick: () => setScheme(scheme === 'dark' ? 'light' : 'dark')});
+  const actions = h(DropdownMenu, {size: 'sm', position: 'bottom-end', items: [{key: 'rename', label: 'Rename…'}, {key: 'duplicate', label: 'Duplicate'}, {key: 'export', label: 'Export'}, {key: 'delete', label: 'Delete…', priority: 'danger'}],
+    trigger: props => h(OverlayTrigger.IconButton, {...props, size: 'sm', variant: 'transparent', icon: h(IconEllipsis), 'aria-label': 'Dashboard actions'})});
+  const p95Note = h(Flex, {gap: 'xs', align: 'start'}, h(IconWarning, {size: 'xs', variant: 'warning'}),
+    h(Text, {size: 'sm', variant: 'muted'}, 'No eu-west-1 data 18:00–20:00'));
+
+  return h('div', {className: ['app', collapsed && 'nav-collapsed', sheet && 'sheet-open'].filter(Boolean).join(' ')},
+    h('a', {className: 'skip', href: '#main'}, 'Skip to main content'),
+    h(Flex, {as: 'header', className: 'mobile-bar bar-49', display: {zero: 'flex', 'screen:md': 'none'}, align: 'center', justify: 'between', gap: 'sm'},
+      h(Flex, {gap: 'sm', align: 'center', minWidth: 0},
+        h(Button, {variant: 'transparent', size: 'sm', icon: h(IconMenu), 'aria-label': sheet ? 'Close navigation' : 'Open navigation', 'aria-expanded': sheet, onClick: () => setSheet(!sheet)}),
+        h(Heading, {as: 'h1', size: 'md', ellipsis: true}, 'Checkout service health')),
+      h(Flex, {gap: 'xs'}, themeButton, actions)),
+    h(Rail),
+    h(SecondaryNav, {onCollapse: () => sheet ? setSheet(false) : setCollapsed(true)}),
+    h('main', {className: 'main', id: 'main', inert: sheet || undefined},
+      h(Flex, {as: 'header', className: 'topbar bar-49', display: {zero: 'none', 'screen:md': 'flex'}, align: 'center', justify: 'between'},
+        h(Flex, {as: 'nav', 'aria-label': 'Breadcrumb', gap: 'sm', align: 'center', minWidth: 0},
+          collapsed && h(Button, {variant: 'transparent', size: 'sm', icon: h(IconChevron, {direction: 'right', isDouble: true}), 'aria-label': 'Expand navigation', onClick: () => setCollapsed(false)}),
+          h(Link, {to: '#dashboards'}, h(Text, {variant: 'muted'}, 'Dashboards')),
+          h(Text, {variant: 'muted', 'aria-hidden': true}, '/'),
+          h(Heading, {as: 'h1', size: 'md', ellipsis: true}, 'Checkout service health'),
+          h(Button, {variant: 'transparent', size: 'zero', icon: h(IconStar, {isSolid: starred, variant: starred ? 'accent' : undefined}),
+            'aria-label': 'Star dashboard', 'aria-pressed': starred, onClick: () => setStarred(!starred)})),
+        h(Flex, {gap: 'xs', align: 'center'}, themeButton, actions)),
+      h(Flex, {className: 'band', padding: 'lg xl', gap: 'md', align: 'center', justify: 'between', wrap: 'wrap'},
+        h(ScopeBar),
+        h(Text, {size: 'sm', variant: 'muted'}, 'Data to 20:00 today')),
+      h(Stack, {padding: 'xl', gap: 'xl'},
+        h(Alert, {variant: 'danger'},
+          'Errors rose from about 30 to about 650 an hour at 14:00 and have not come down. v2.41.0 was deployed at 13:52 by ana; two new issues started at 13:55 and 14:02.'),
+        h(Container, {containerType: 'inline-size'},
+          h(Grid, {columns: {zero: 'minmax(0, 1fr)', lg: 'repeat(6, minmax(0, 1fr))'}, autoRows: {zero: 'auto', lg: 'minmax(120px, auto)'}, gap: 'xl'},
+            h(Stat, {label: 'Error rate', value: '0.42%', delta: {bad: true, text: `${pct(0.42, 0.18)} vs previous 24h (0.18%)`}}),
+            h(Stat, {label: h(InfoText, {title: '95% of requests finished faster than this.'}, 'p95 latency'), value: '812ms',
+              delta: {bad: true, text: `${pct(812, 640)} vs previous 24h (640ms)`}, note: p95Note}),
+            h(Stat, {label: 'Throughput', value: '1,284 req/min'}),
+            h(Widget, {title: 'Top issues', sub: 'By events', cols: 4, rows: 3}, h(IssuesTable)),
+            h(Widget, {title: 'Errors by endpoint', cols: 2, rows: 3}, h(EndpointBars)),
+            h(Widget, {title: 'Errors per hour', cols: 4, rows: 2}, h(ErrorsChart)),
+            h(Widget, {title: 'Deploys', cols: 2, rows: 2}, h(Deploys)),
+            h(Widget, {title: h(InfoText, {title: '95% of requests finished faster than this.'}, 'p95 latency per hour'), cols: 4, rows: 2,
+              sub: h(Flex, {as: 'span', gap: 'md', wrap: 'wrap'},
+                h('span', null, h('span', {className: 'swatch'}), ' p95'),
+                h('span', null, h('span', {className: 'swatch prev'}), ' Previous 24h p95, 640ms'),
+                h(Flex, {as: 'span', gap: 'xs', align: 'center'}, h(IconWarning, {size: 'xs', variant: 'warning'}), 'Hatched: no eu-west-1 data 18:00–20:00 (agent outage)'))},
+              h(LatencyChart)),
+            h(Widget, {title: 'User experience', cols: 2, rows: 2}, h(Experience)))))));
+}
+
+function App() {
+  const [scheme, setScheme] = useState(new URLSearchParams(location.search).get('scheme') || 'light');
+  useEffect(() => { window.__ready = true; }, []);
+  // ScrapsProvider writes data-color-scheme on <html>; the override block follows it.
+  return h(ScrapsProvider, {colorScheme: scheme}, h(Dashboard, {scheme, setScheme}));
+}
+
+createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

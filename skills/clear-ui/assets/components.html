@@ -83,6 +83,7 @@
                 <tr><td>INV-0141</td><td>Bergström &amp; Lindqvist Arkitekter</td><td><span class="badge badge-dot badge-warning">Due soon</span></td><td class="t-small">28 Nov</td><td class="num">€12,750.00</td></tr>
                 <tr><td>INV-0140</td><td>Halcyon Labs</td><td><span class="badge badge-dot badge-danger">Overdue</span></td><td class="t-small">3 Nov</td><td class="num">€1,470.00</td></tr>
                 <tr><td>INV-0139</td><td>Maple &amp; Co</td><td><span class="badge">Draft</span></td><td class="t-small">Not sent</td><td class="num">€860.00</td></tr>
+                <tr><td>INV-0138</td><td>Contoso</td><td><span class="badge badge-dot badge-info">Scheduled</span></td><td class="t-small">5 Dec</td><td class="num">€2,300.00</td></tr>
               </tbody>
             </table>
           </div>
@@ -110,6 +111,8 @@
                 <span><span class="swatch data-1"></span> Northwind</span><div><div class="bar data-1" style="width:100%"></div></div><span class="num">14 h 30</span>
                 <span><span class="swatch data-2"></span> Halcyon Labs</span><div><div class="bar data-2" style="width:52%"></div></div><span class="num">7 h 30</span>
                 <span><span class="swatch data-3"></span> Maple &amp; Co</span><div><div class="bar data-3" style="width:21%"></div></div><span class="num">3 h 00</span>
+                <span><span class="swatch data-4"></span> Contoso</span><div><div class="bar data-4" style="width:14%"></div></div><span class="num">2 h 00</span>
+                <span><span class="swatch data-5"></span> Fabrikam</span><div><div class="bar data-5" style="width:7%"></div></div><span class="num">1 h 00</span>
               </div>
             </div>
           </div>
@@ -120,6 +123,69 @@
               <span>Tue</span><div><div class="bar" style="width:100%"></div></div><span class="num">8 h 00</span>
               <span>Wed, today</span><div><div class="bar data-ink" style="width:64%"></div></div><span class="num">5 h 06</span>
             </div>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="t-heading">Stat cases</h2>
+          <p class="t-small">No data is a named dash, zero is a real 0 with its unit, loading is a skeleton. A stat that does not apply is left out.</p>
+          <div class="grid-3">
+            <div class="card"><div class="stat-label">Disputed (last 30 days)</div><div class="stat-value">0</div></div>
+            <div class="card"><div class="stat-label">Average days to pay</div><div class="stat-value"><span class="no-data" role="img" aria-label="No data">—</span></div></div>
+            <div class="card" aria-busy="true"><div class="stat-label">Forecast for December</div><div class="stat-value"><span class="skeleton" role="img" aria-label="Loading" style="width:7ch"></span></div></div>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="t-heading">Widget states</h2>
+          <p class="t-small">Every dashboard block is one widget card. Each one is designed in four states: loaded, loading, empty and error.</p>
+          <div class="grid-2">
+            <section class="widget" aria-labelledby="w-loaded">
+              <div class="widget-head"><div><h3 class="t-heading" id="w-loaded">Hours by client</h3><p class="t-meta">Last 14 days</p></div><span class="badge">3 clients</span><a class="btn btn-ghost btn-xs" href="#">View report</a></div>
+              <div class="widget-body">
+                <div class="bar-list">
+                  <span>Northwind</span><div><div class="bar" style="width:100%"></div></div><span class="num">28 h</span>
+                  <span>Halcyon Labs</span><div><div class="bar" style="width:54%"></div></div><span class="num">15 h</span>
+                  <span>Maple &amp; Co</span><div><div class="bar" style="width:21%"></div></div><span class="num">6 h</span>
+                </div>
+              </div>
+            </section>
+            <section class="widget" aria-labelledby="w-loading" aria-busy="true">
+              <div class="widget-head"><div><h3 class="t-heading" id="w-loading">Hours by client</h3><p class="t-meta">Last 14 days</p></div></div>
+              <div class="widget-body">
+                <div class="bar-list" role="img" aria-label="Loading">
+                  <span class="skeleton" style="width:6rem"></span><span class="skeleton" style="height:24px"></span><span class="skeleton" style="width:2.5rem"></span>
+                  <span class="skeleton" style="width:5rem"></span><span class="skeleton" style="height:24px"></span><span class="skeleton" style="width:2.5rem"></span>
+                  <span class="skeleton" style="width:4rem"></span><span class="skeleton" style="height:24px"></span><span class="skeleton" style="width:2.5rem"></span>
+                </div>
+              </div>
+            </section>
+            <section class="widget" aria-labelledby="w-empty">
+              <div class="widget-head"><div><h3 class="t-heading" id="w-empty">Late payments</h3><p class="t-meta">Last 14 days</p></div></div>
+              <!-- A table draws its own rows, so it sits in .widget-table, with no body padding. The column headers stay when it is empty. -->
+              <div class="widget-table" tabindex="0" role="region" aria-label="Late payments">
+                <table class="table">
+                  <thead><tr><th>Invoice</th><th>Client</th><th class="num">Days late</th></tr></thead>
+                  <tbody><tr><td colspan="3" class="t-small">No late payments in the last 14 days.</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="widget" aria-labelledby="w-error">
+              <div class="widget-head"><div><h3 class="t-heading" id="w-error">Revenue</h3><p class="t-meta">This quarter</p></div></div>
+              <div class="widget-body" role="alert">Couldn't load revenue. <button class="btn btn-secondary btn-xs">Try again</button></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="t-heading">Type</h2>
+          <div class="card card-lg">
+            <h3 class="t-title">Invoice INV-0142</h3>
+            <p class="t-body" style="margin-top:8px">Body text, 14px. Sentence case, no terminal period on labels.</p>
+            <hr class="divider" style="margin:16px 0">
+            <p class="t-heading">Heading, 16px</p>
+            <p class="t-small">Secondary text, 13px</p>
+            <p class="t-meta">Meta, 12px: Updated 5 min ago</p>
           </div>
         </section>
 
@@ -168,6 +234,16 @@
             <div class="inline">
               <div class="segmented"><button aria-pressed="true">Monthly</button><button aria-pressed="false">Yearly</button></div>
             </div>
+            <!-- Field sizes: 32 in toolbars and filters, 40 by default, 48 on marketing pages and phones. -->
+            <div class="field">
+              <label class="label" for="filter">Filter, 32</label>
+              <input class="input input-sm" id="filter" placeholder="Client or number">
+            </div>
+            <div class="field">
+              <label class="label" for="work-email">Work email, 48</label>
+              <input class="input input-lg" id="work-email" type="email" placeholder="you@company.com">
+            </div>
+            <button class="btn btn-secondary btn-block">Add a line item</button>
           </div>
 
           <div class="group">
@@ -202,6 +278,7 @@
                   <div class="command-group" id="cmd-g2">Everyone</div>
                   <div class="command-item" id="cmd-3" role="option" aria-selected="false"><span class="command-id">INV-0127</span><span class="command-label">Fabrikam</span><span class="command-meta">Marie · Overdue</span></div>
                 </div>
+                <div class="command-note">Type more to search archived invoices.</div>
               </div>
               <div class="command-foot" aria-hidden="true"><span><span class="kbd">↑</span><span class="kbd">↓</span> Move</span><span><span class="kbd">↵</span> Open</span><span><span class="kbd">esc</span> Close</span></div>
             </div>
