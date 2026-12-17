@@ -81,6 +81,9 @@ it's ugly") gets this before any code is edited, and skipping Part 1 does not sk
    costs. Reuse the project's own components first. Say which one you recommend and why.
 4. Show all of them side by side, inline (HTML render or artifact; ASCII when nothing renders), and
    stop until the user picks. Never describe a visual change in words only: the user needs to see it.
+5. A picked wireframe is not the final pick. Build two or three variants of that direction in the
+   real app, screenshot each, show them side by side and wait for a second pick before committing,
+   pushing or opening a pull request.
 
 Why: a user asked for a quick fix to wrapping tabs, got a CSS change and a text summary, and could
 not see what changed or whether something better existed.
