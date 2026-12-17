@@ -70,6 +70,24 @@ how the four reference products behave. The ones that shape structure most:
 Skip Part 1 only when the user asks to go straight to the UI, or when the task changes the look of
 an existing screen without changing its structure. Say that you are skipping it.
 
+**Before and after, for every change to an existing screen.** Even a one-line CSS fix ("fix that,
+it's ugly") gets this before any code is edited, and skipping Part 1 does not skip it:
+
+1. **Before:** the screen as it is now. Use the user's screenshot or a capture of the running app.
+   A mock that does not reproduce the problem is not a before.
+2. **After:** the minimal fix, rendered with the project's real tokens and font.
+3. **Two or three better proposals:** other UX or UI answers to the same problem (another control,
+   another structure, another layout), each with a name, one line on what it is best at and what it
+   costs. Reuse the project's own components first. Say which one you recommend and why.
+4. Show all of them side by side, inline (HTML render or artifact; ASCII when nothing renders), and
+   stop until the user picks. Never describe a visual change in words only: the user needs to see it.
+5. A picked wireframe is not the final pick. Build two or three variants of that direction in the
+   real app, screenshot each, show them side by side and wait for a second pick before committing,
+   pushing or opening a pull request.
+
+Why: a user asked for a quick fix to wrapping tabs, got a CSS change and a text summary, and could
+not see what changed or whether something better existed.
+
 For right-click or row action menus, read [Context menus](references/context-menus.md). Decide
 what the menu acts on, how users open it, and which actions need a submenu before styling it.
 
