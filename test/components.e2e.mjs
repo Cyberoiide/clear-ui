@@ -1,5 +1,6 @@
 // End-to-end check of skills/clear-ui/assets/components.html in Chromium.
-// Run: npm i --no-save playwright && npx playwright install chromium && node test/components.e2e.mjs [shots-dir]
+// Run: npm i --no-save playwright@1.65.2 && npx playwright install chromium && node test/components.e2e.mjs [shots-dir]
+// CI runs the same in .github/workflows/test.yml. With playwright installed elsewhere: PLAYWRIGHT=/path/to/node_modules/playwright/index.mjs
 // Checks, in every mode it can emulate (light, dark, OS dark, Increase Contrast, forced colours,
 // large text, iOS text sizes, touch): text contrast, the visibility of states (active rows, empty
 // controls, the selected segment), clipped or overflowing text, page overflow and touch targets.
@@ -15,6 +16,33 @@ const outDir = process.argv[2] ?? 'test/shots'; mkdirSync(outDir, { recursive: t
 const browser = await chromium.launch();
 let failures = 0;
 const fail = (m) => { failures++; console.log('FAIL', m); };
+
+// Coverage: every class tokens.css defines has an instance in the gallery, so every check below measures it.
+{
+  const css = readFileSync(new URL('../skills/clear-ui/assets/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '');
+  const html = readFileSync(new URL('../skills/clear-ui/assets/components.html', import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const used = new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(/\s+/)));
+  const missing = [...new Set([...css.matchAll(/\.([a-z][a-z0-9-]*)/g)].map(m => m[1]))].filter(c => !used.has(c));
+  if (missing.length) fail(`classes in tokens.css with no instance in components.html: ${missing.join(' ')}`);
+}
+
+// Inter comes from rsms.me. Fetch each file once per run, with retries, instead of once per page (about 70 pages):
+// a slow or rate-limited host then costs one retry, not a run measured in a fallback font. If it stays down, the font check below still fails.
+const fontCache = new Map();
+const fetchFont = async (url) => {
+  for (let i = 0; ; i++) {
+    try { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); return { status: 200, headers: { 'content-type': r.headers.get('content-type') ?? '', 'access-control-allow-origin': '*' }, body: Buffer.from(await r.arrayBuffer()) }; }
+    catch (e) { if (i === 3) { console.log(`font fetch failed: ${url} (${e.message})`); return null; } await new Promise(res => setTimeout(res, 2000 * (i + 1))); }
+  }
+};
+const newContext = async (opts) => {
+  const ctx = await browser.newContext(opts);
+  await ctx.route('https://rsms.me/**', async route => {
+    const url = route.request().url(); if (!fontCache.has(url)) fontCache.set(url, fetchFont(url));
+    const res = await fontCache.get(url); if (res) await route.fulfill(res); else await route.abort(); // a failure is kept too: one wait per run, not one per page
+  });
+  return ctx;
+};
 
 // In the page: colour parsing and WCAG contrast over the real, composited background.
 const helpers = () => {
@@ -125,7 +153,7 @@ async function clipping(page, label) {
         out.push(`${e.className} "${e.textContent.trim().slice(0, 25)}" text ${Math.round(t.width)}x${Math.round(t.height)} in ${Math.round(b.width)}x${Math.round(b.height)}`);
     }
     const scrolls = (el, stop) => { for (let a = el; a && a !== stop.parentElement; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return true; return false; };
-    for (const card of document.querySelectorAll('.card, .dialog, .menu, .command, .toast')) {
+    for (const card of document.querySelectorAll('.card, .widget, .dialog, .menu, .command, .toast')) {
       if (!visible(card)) continue; const c = card.getBoundingClientRect();
       const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
       for (let n; (n = walker.nextNode());) {
@@ -237,7 +265,7 @@ async function targets(page, label) {
 }
 
 async function open(ctxOpts, media, theme, rootFontSize, ios) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1100 }, ...ctxOpts });
+  const ctx = await newContext({ viewport: { width: 1440, height: 1100 }, ...ctxOpts });
   const page = await ctx.newPage();
   if (media) await page.emulateMedia(media);
   // Set the theme as <html> is parsed, so there is no theme transition to wait on (<html> doesn't exist yet when init scripts run).
@@ -247,7 +275,7 @@ async function open(ctxOpts, media, theme, rootFontSize, ios) {
   if (rootFontSize) await page.evaluate(s => { document.documentElement.style.fontSize = s; }, rootFontSize);
   if (ios) await page.addStyleTag({ content: iosTokens });
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
-  if (!await page.evaluate(() => [...document.fonts].some(f => f.family.includes('Inter') && f.status === 'loaded'))) fail('Inter did not load (rsms.me unreachable?): sizes below are measured in a fallback font');
+  if (!await page.evaluate(() => [...document.fonts].some(f => f.family.includes('Inter') && f.status === 'loaded'))) fail('Inter did not load (rsms.me unreachable after retries?): sizes below are measured in a fallback font');
   return { ctx, page };
 }
 const shot = (page, name) => page.screenshot({ path: `${outDir}/${name}.png`, fullPage: true });
@@ -391,7 +419,7 @@ for (const [name, device] of [['command-phone', devices['iPhone 13']], ['command
     ['inset-ipad-mini', devices['iPad Mini'], { top: 24, bottom: 20, left: 0, right: 0 }, '17px'],
     ['inset-ipad', devices['iPad Pro 11'], { top: 24, bottom: 20, left: 0, right: 0 }, '17px'],
   ]) {
-    const ctx = await browser.newContext(device); const page = await ctx.newPage(); await page.goto(copy(name, insets));
+    const ctx = await newContext(device); const page = await ctx.newPage(); await page.goto(copy(name, insets));
     await page.evaluate(s => { document.documentElement.style.fontSize = s; }, size); await page.addStyleTag({ content: iosTokens }); await page.waitForTimeout(300);
     const bad = await page.evaluate(({ top, bottom, left, right }) => {
       const out = [], W = innerWidth, H = innerHeight; scrollTo(0, 0);

@@ -5,7 +5,8 @@ options they could see. No colours, fonts or component styling are decided here.
 confusing structure still leaves the user lost, and structure is cheap to change in a wireframe and
 expensive to change in code.
 
-The rules in sections 6 to 8 come from studying how Linear, ChatGPT, Alan and Mistral behave. The
+The rules in sections 6 to 8 come from studying how Linear, ChatGPT, Alan and Mistral behave, with
+the dashboard and list rules from Sentry. The rules hold in every style, Sentry mode included. The
 product named in brackets after a rule is where it was observed; the evidence is summarised in
 `sources.md` and given in full in `research/ux/`.
 
@@ -144,6 +145,18 @@ can I do here, and what just happened? The rest is about asking less of them and
 - **Keep empty sections and say they are empty** ("No projects") so the structure stays learnable.
   A concept the user has not needed yet stays switched off or hidden until it is. [ChatGPT; Linear
   keeps Triage, Cycles and Estimates as per-team toggles]
+- **A tab or count with nothing in it shows "0".** "Replays 0" stays in its place; only a tab
+  that cannot apply to this item is left out. [Sentry]
+- **Scope the page once, apart from the filters.** What the whole page is about (project,
+  environment, period) is one joined control at the top of the content. It is set once, kept in
+  the URL and remembered across pages, and applies to everything below it and nothing above.
+  Conditions on the items (search, filters) are a separate field beside it. [Sentry]
+- **Every number says its scope.** "Events (total)" in a header that ignores the period, "Events"
+  under the scope bar that sets it, "Cost (last 30 days)". Two numbers for the same thing with
+  different scopes never sit side by side unlabelled. [Sentry: the issue header keeps lifetime
+  counts while the chart below follows the filters]
+- **Say how much is there, not just how much is shown.** "Showing 25 of 1,234", read from the
+  source, not counted from the page; "1,000+" when the source caps its count. [Sentry]
 
 ### What can I do
 
@@ -163,6 +176,22 @@ can I do here, and what just happened? The rest is about asking less of them and
 - **Locked or unavailable features stay visible and explain themselves.** Group them under a line
   such as "Log in to use…", or give a disabled control a tooltip saying why. A control must never
   look enabled and then do something else. [ChatGPT; Mistral's tooltips]
+- **Dim or hide by what the user can do about it.** "Stay visible" above is for what the user can
+  unlock. An action that cannot apply here is hidden instead, so the menu is not full of grey rows:
+
+  | The action | Show it | Example |
+  |---|---|---|
+  | Is one of a pair of states | Only the one that applies | Resolve on an open issue, Unresolve on a resolved one |
+  | Exists, but its input is missing right now | In place, dimmed, skipped by the arrow keys, with the reason | Paste with an empty clipboard; "Next release" with two projects selected |
+  | Can be unlocked by the user (log in, a plan, a role) | In place, with one line saying why and how | "Only admins can delete issues"; "Log in to use…" |
+  | Is a later step of a workflow | Hidden until the step before it is done; only the next step shows | "Deploy" appears once "Build" has passed |
+  | Belongs to a feature that is off, or an item type without it | Hidden, with its whole group | No AI actions when the AI feature is off |
+
+  [Sentry's command menu rules; ChatGPT; macOS menus]
+- **Split the primary when it has variants.** The button does the safe, common variant; a chevron
+  joined to it opens the precise ones ("Resolve", then "In the next release", "At a commit…"). A
+  variant whose effect is not obvious gets one line under it. When a variant needs something not
+  set up yet, the menu says how to set it up. [Sentry: Resolve and Archive]
 - **Show an active mode as a removable chip** in the place where the user is working, so the mode
   can be seen and switched off there. [ChatGPT: "Web search ×"]
 - **Offer outcomes, not mechanisms.** "Fast: get answers fast" and "Think: handle complex tasks"
@@ -227,6 +256,10 @@ can I do here, and what just happened? The rest is about asking less of them and
   who paid what, ending with "€0 out of your pocket". [Alan]
 - **Show a limit as what remains out of the total, in everyday units**: "5 sessions left of 5".
   Show zero explicitly instead of leaving a blank. [Alan]
+- **Missing is not zero.** Zero is a measurement and shows "0"; a value never collected shows a
+  dash; a value still loading shows a skeleton; a figure that does not apply is left out. A chart
+  leaves a gap for a missing point, never a drop to 0. Write every number the same way everywhere,
+  with its unit (`ui.md` section 3, "Numbers"). [Sentry]
 - **One definition and one running example** carried through every concept, instead of a new
   example each time. [Alan: the €30 doctor's visit]
 - **Compare options on the same few lines**, each with a one-sentence promise and a price that
@@ -277,6 +310,9 @@ it. [Benchmark run of this skill; reference dashboards supplied by the author, s
   invoice". First person is fine for the user's own things: "Get my quote". [ChatGPT, Alan]
 - **One verb through a whole flow.** Delete in the menu, the dialog title, the button and the
   toast. An ellipsis on a label means another step follows. [Linear]
+- **Define a term where it appears.** A technical term (p95, apdex, "Breached metrics") gets a
+  dotted underline and its definition on hover and focus, and the same definition in the docs.
+  Do not explain it in a paragraph above the chart. [Sentry]
 - **Size an empty state to the need.** A new concept gets two sentences, one action and a link to
   learn more; a familiar list gets three words ("No active drafts"). [Linear]
 - **A dead end becomes a direction**: say where the thing is or who can help, and keep a person
@@ -309,6 +345,16 @@ already know how they work.
   or side panel (keeps the list in view) or as a full page (more room), with next and previous
   available inside the detail. Choose one and use it everywhere.
 - **Selection bar:** selecting rows raises one floating bar with the actions for the selection.
+- **Saved views:** when a section is one list seen through different filters, the section's panel
+  in the sidebar lists views, not pages: built-in ones named by what the user is looking for
+  ("Errors & outages", "Warnings"), then the user's starred views, then "All views". Saving keeps
+  the query, the sort and the scope, and a new view starts starred so it appears at once. A view
+  whose filters have changed shows a dot and offers Save, Reset and "Save as new view". [Sentry]
+- **Folding sections:** a long record is a stack of sections, most useful first, each folding under
+  its heading. Open or closed is remembered per section across records: fold "Packages" once and it
+  stays folded on every record. A folded section shows no actions and renders nothing; rarely read
+  ones start folded. A "Jump to" row lists only the sections present, and a jump unfolds its
+  target. [Sentry: issue details]
 - **Context menu:** act on a row, card or selection in place. Group common actions first, offer
   a visible entry point, and keep the action target clear. See [Context menus](context-menus.md).
 - **Command menu:** one search box that reaches every screen and action, opened by one shortcut,
@@ -327,7 +373,11 @@ already know how they work.
 - **Dashboard:** at most three numbers the user came for, then one chart per question the user
   asked, in the order they asked, then the rows behind them. A dashboard that is only read has no
   primary action. Each chart has a sentence-case title that names what it
-  shows, and its own period control only if it differs from the page's.
+  shows, and its own period control only if it differs from the page's. The page's scope bar sits
+  above every widget. Each block is one widget card with its four states (loading, error, empty,
+  loaded; `ui.md` section 9, "Widget"), says how fresh it is when it is not live, and reflows by
+  its own width (`ui.md` section 4), so it works in a narrow column and a side panel too. A list
+  in a widget shows five rows, then "View all" with the total. [Sentry]
 - **Generated panel:** when a model writes what a panel says (a summary, a status, a question for
   the user), the model returns data for a fixed set of blocks and the app draws them with its own
   components. The app never renders model-written HTML or markdown. The first line is the outcome
@@ -337,6 +387,15 @@ already know how they work.
   itself ("read from the pipeline") is marked apart from one the model reports, because the user
   decides on it. Buttons and what they do come from the app, not from the model. [Docket: the
   panel a user opens when an agent thread needs them]
+  - **A chart block** is a line, area or bar chart with 1 to 5 series, a required title, the period
+    as its subtitle, a y unit from a fixed list (number, percent, duration in ms, bytes) and times
+    in ISO 8601. The app gives each series its tint by name (`ui.md` section 2), draws a category
+    axis as bars, and shows the numbers instead when there are fewer than four points.
+  - **Invalid data draws nothing.** A block that fails validation is left out, not drawn broken or
+    guessed at.
+  - **The model's words do not repeat a block.** No sentence restating a chart's title or values.
+    Items and times come as typed blocks (an issue, a timestamp), never as links or dates in
+    prose, so the app draws them and keeps them live. [Sentry: Seer's embedded blocks]
 - **Empty state:** what this place is for and one button to create the first item.
 - **Settings:** a full page with its own left column, replacing the app sidebar. The column starts
   at the top with "‹ Back to <app>", then a search field that filters the sections by their names

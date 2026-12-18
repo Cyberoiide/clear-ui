@@ -12,6 +12,10 @@ The skill works in two parts, in this order:
 2. **UI.** It applies a fixed visual system to the structure you chose: near-black ink on a white
    page, hairline borders, one filled button per screen, colour only to report status.
 
+Ask for a dashboard "like Sentry" and the UI step switches to **Sentry mode**: the agent builds
+with Sentry's own Scraps components from npm (`@sentry/scraps`, `@sentry/icons`) instead of the
+black-and-white system. The UX step stays the same.
+
 ![Three UX directions shown as wireframes](docs/ux-directions.png)
 
 ![The UI system in light mode](docs/ui-light.png)
@@ -65,8 +69,9 @@ skills/clear-ui/
     ux.md                   UX method, wireframe rules, rules that keep users oriented, what to avoid
     ui.md                   every token and component specification
     sources.md              what each studied product contributed, and where this system differs
-    research/ux/            four behaviour teardowns
-    research/ui/            four visual teardowns
+    sentry/                 Sentry mode: setup, Scraps components, rules, page patterns, starter.html
+    research/ux/            five behaviour teardowns
+    research/ui/            six visual teardowns
   assets/
     tokens.css              all tokens as CSS variables (light and dark) plus reference classes
     components.html         every component on one page
@@ -130,6 +135,16 @@ all screenshots and full counts: [time tracker](benchmark/README.md),
 | `frontend-design` | `ui-ux-pro-max` | `clear-ui` |
 |---|---|---|
 | ![](benchmark/2-dashboard/shots/frontend-design-final.png) | ![](benchmark/2-dashboard/shots/ui-ux-pro-max-final.png) | ![](benchmark/2-dashboard/shots/clear-ui-final.png) |
+
+### Before and after Sentry mode
+
+Three dashboards (checkout health, bookshop sales, CI/CD pipelines), each built with `clear-ui`
+1.6.1 and again with 1.7.0 in Sentry mode, from the same brief and data. Full write-up:
+[before and after](benchmark/3-sentry-mode/README.md).
+
+| Before (1.6.1) | After (1.7.0, Sentry mode) |
+|---|---|
+| ![](benchmark/3-sentry-mode/shots/checkout-before.png) | ![](benchmark/3-sentry-mode/shots/checkout-after.png) |
 
 ## Where it comes from
 
