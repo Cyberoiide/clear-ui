@@ -91,6 +91,11 @@ not see what changed or whether something better existed.
 For right-click or row action menus, read [Context menus](references/context-menus.md). Decide
 what the menu acts on, how users open it, and which actions need a submenu before styling it.
 
+For music libraries, sample browsers and audio players, use **Music library** in
+[UX §8](references/ux.md#8-patterns-to-reach-for) instead of the usual button-free rows. Show
+what keeps playing while the user browses. For waveforms and floating players see **Audio player**
+in [UI §9](references/ui.md#9-other-components).
+
 ## Part 2: UI
 
 Read `references/ui.md` before writing code. It holds every value: colour, type, spacing, radius,

@@ -308,6 +308,22 @@ already know how they work.
 - **List then detail:** a dense list of rows that carry facts and no buttons. A row opens as a peek
   or side panel (keeps the list in view) or as a full page (more room), with next and previous
   available inside the detail. Choose one and use it everywhere.
+- **Music library:** when the job is to listen while browsing, give playback a life of its own.
+  Opening a folder, searching, selecting files or inspecting a mix leaves the track, position and
+  queue alone. Show the search scope and the folder each result belongs to. Returning restores
+  filters, scroll and focus.
+  - Separate playable tracks from folders and packs. Show the folder hierarchy once. In track rows
+    keep Play visible, let the title open details and give selection its own target. Mark the current
+    track separately from checked rows. Reserve space for More so hover or focus never moves a title;
+    make it available without hover on touch. Align duration, tempo and key where they help comparison.
+  - In an empty library offer Upload or Import directly. During a transfer show one expandable status
+    line with progress, cancel and retry, so people can keep listening. For no matches offer to clear
+    the filters instead.
+  - Draw the phone with the player, a selection and an upload active together. Give the bottom edge
+    one owner. For example, put Add and upload status in the header, replace the list toolbar with
+    selection actions, and put Undo above the player. Reserve the measured stack plus safe area at
+    the end of the list and when scrolling to focus. Empty space beside the player must pass taps through.
+    Scroll to the last row and tap the centre of More: its menu must open, not Add.
 - **Selection bar:** selecting rows raises one floating bar with the actions for the selection.
 - **Context menu:** act on a row, card or selection in place. Group common actions first, offer
   a visible entry point, and keep the action target clear. See [Context menus](context-menus.md).
