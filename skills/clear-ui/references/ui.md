@@ -417,6 +417,27 @@ phones, so an amount never breaks across lines). A delta, when
 there is one, is a small status-coloured number next to it. Use stats when the numbers are what the
 user came for, not as a default page header.
 
+**Audio player.** For listening while browsing, float one compact player above the list. Put a
+shallow waveform and tabular elapsed / total time on top. Below, group artwork, title and metadata
+opposite the transport, with Play / Pause the strongest control. Show only supported actions. On a
+phone, let the title open the full player. Move secondary controls there before shrinking targets.
+
+- **Seeking.** Draw real peaks, distinguish played from remaining audio and mark the playhead. If
+  peaks are missing, use a plain progress track. Without a seekable duration, show status instead
+  of an active slider. A thin wave can have a 44px touch area; keep it clear of the buttons below.
+  Preview both time and playhead under the pointer, seek once on release and discard the preview on
+  cancellation. Let vertical swipes scroll. Give the slider a name, readable time, visible focus,
+  arrow-key steps and Home / End. Keep list shortcuts out of the focused slider.
+- **Liquid glass, only when requested for the floating player.** Keep the list, cards and menus
+  solid. Leave the space behind the player transparent so the list can scroll under it; blur on
+  top of an opaque footer only blurs the footer. Start with a tinted fill over 16px of backdrop
+  blur. Replace the usual floating shadow with one continuous 1px inset rim, a faint upper highlight,
+  a tight shadow on both sides and a slightly deeper one below. No second border or glow.
+- Check the result over white, black and busy artwork in both themes. Increase the tint until small
+  text reaches 4.5:1 and essential controls 3:1 against the composited background. Use a solid fill
+  without blur when filtering is unavailable or reduced transparency is on. In forced colours use
+  system colours and an outline, not the shadow. Recheck at 200% text with a long title.
+
 **Chart.** Sits directly on the page or in a card, under a 16/500 title that names what it shows.
 Axis labels are in `--text-3` with tabular figures, at the smallest text size already on the
 screen (12 or 13px), so a chart adds no new size; the baseline is a `--border-strong`
